@@ -193,6 +193,7 @@ a.ac:hover{border-color:var(--teal)}
   .nav .nr{order:2;margin-left:auto;gap:4px 14px;font-size:14px;flex-wrap:wrap;justify-content:flex-end}
   .nav .nr a:not(.cta):not(.bell){max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .nav a.cta{padding:7px 14px}
+  .nav .nr{flex-wrap:nowrap;gap:4px 8px;font-size:13px}.nav .nr a.lo{display:none}.nav .nr a:not(.cta):not(.bell){max-width:72px}.nav a.cta{padding:7px 12px}.brand{font-size:17px;gap:8px}
   .nav .nl{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;gap:4px 20px;white-space:nowrap;font-size:14px;padding-bottom:2px}
 }
 

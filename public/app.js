@@ -42,7 +42,7 @@ const fmtDate = (t) => new Date(t).toLocaleString('th-TH', { dateStyle: 'medium'
 
 // The header is drawn at once (nav links are static); only the login area waits for /api/me.
 // The last known login state is cached so it paints right away without flicker.
-const navRight = (u) => `${u ? `<a class="bell" href="/account/notifications" aria-label="แจ้งเตือน" aria-haspopup="dialog" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>${u.unread ? `<b>${u.unread > 9 ? '9+' : u.unread}</b>` : ''}</a><a href="/account">${esc(u.name)}</a><a href="/api/auth/logout">ออกจากระบบ</a>`
+const navRight = (u) => `${u ? `<a class="bell" href="/account/notifications" aria-label="แจ้งเตือน" aria-haspopup="dialog" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>${u.unread ? `<b>${u.unread > 9 ? '9+' : u.unread}</b>` : ''}</a><a href="/account">${esc(u.name)}</a><a class="lo" href="/api/auth/logout">ออกจากระบบ</a>`
   : `<a class="lg" href="/login?next=${encodeURIComponent(location.pathname + location.search)}">เข้าสู่ระบบ</a>`}
   <a class="cta" href="/sell">ลงงานขาย</a>`;
 // Bell panel: opens under the bell with the latest notifications; marks them read once shown.
