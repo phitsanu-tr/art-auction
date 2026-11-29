@@ -46,11 +46,11 @@ $('#em').addEventListener('submit', async (e) => {
   e.preventDefault();
   try {
     if (!sent) {
-      await api('/api/auth/email/start', { email: $('#ea').value, link: new URLSearchParams(location.search).get('link') === '1' });
+      await api('/api/auth/email-start', { email: $('#ea').value, link: new URLSearchParams(location.search).get('link') === '1' });
       sent = true; $('#cf').hidden = false; $('#eb').textContent = 'ยืนยันรหัส'; $('#ec').focus();
       showMsg($('#emsg'), 'ส่งรหัสแล้ว ตรวจกล่องจดหมาย (รวมถึงสแปม)', 'ok');
     } else {
-      await api('/api/auth/email/verify', { email: $('#ea').value, code: $('#ec').value });
+      await api('/api/auth/email-verify', { email: $('#ea').value, code: $('#ec').value });
       location.href = safeNext;
     }
   } catch (err) { showMsg($('#emsg'), err.message); }

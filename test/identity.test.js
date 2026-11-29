@@ -50,3 +50,10 @@ test('accounts created before ident existed are found by their old id', async ()
   assert.equal(u.id, 'line:U9');
   assert.equal(u.strikes, 1);
 });
+
+test('every /api/auth route Vercel serves is a single path segment (nested segments 404 on Vercel)', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'api', 'auth', '[...path].js'), 'utf8');
+  const keys = [...src.matchAll(/^\s*'?([a-z-]+(?:\/[a-z-]+)?)'?:\s*require/gm)].map((m) => m[1]);
+  assert.ok(keys.length >= 8);
+  assert.deepEqual(keys.filter((k) => k.includes('/')), []);
+});

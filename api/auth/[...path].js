@@ -6,8 +6,8 @@ const routes = {
   'fb-callback': require('../../lib/routes/fb-callback'),
   google: require('../../lib/routes/google'),
   'google-callback': require('../../lib/routes/google-callback'),
-  'email/start': require('../../lib/routes/email-start'),
-  'email/verify': require('../../lib/routes/email-verify'),
+  'email-start': require('../../lib/routes/email-start'),
+  'email-verify': require('../../lib/routes/email-verify'),
   dev: require('../../lib/routes/dev'),
   logout: require('../../lib/routes/logout'),
 };
