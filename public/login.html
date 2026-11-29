@@ -16,6 +16,13 @@
   <a class="btn fb" id="fb" href="/api/auth/facebook" hidden>เข้าสู่ระบบด้วย Facebook</a>
   <a class="btn g" id="gg" href="/api/auth/google" hidden>เข้าสู่ระบบด้วย Google</a>
   <a class="btn line" id="ln" href="/api/auth/line" hidden>เข้าสู่ระบบด้วย LINE</a>
+  <form id="em" hidden style="display:flex;flex-direction:column;gap:10px;margin-top:6px">
+    <hr style="border:0;border-top:1px solid var(--line);margin:8px 0 6px;width:100%">
+    <div class="field"><label for="ea">หรือเข้าด้วยอีเมล (ส่งรหัส 6 หลักให้)</label><input id="ea" type="email" autocomplete="email" placeholder="you@example.com"></div>
+    <div class="field" id="cf" hidden><label for="ec">รหัส 6 หลักจากอีเมล</label><input id="ec" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
+    <div id="emsg" hidden></div>
+    <button class="btn ghost" id="eb" type="submit">ส่งรหัส</button>
+  </form>
   <div id="dev" hidden>
     <hr style="border:0;border-top:1px solid var(--line);margin:8px 0 14px">
     <div class="note">โหมดทดสอบ (ใช้ได้เฉพาะตอนยังไม่ได้ตั้งค่าการเข้าสู่ระบบ)</div>
@@ -32,7 +39,22 @@ const next = new URLSearchParams(location.search).get('next') || '/';
 const safeNext = /^\/(?!\/)/.test(next) ? next : '/';
 api('/api/me').then((m) => { if (m.user) { location.href = safeNext; return; }
   $('#fb').hidden = !m.providers.facebook; $('#ln').hidden = !m.providers.line; $('#gg').hidden = !m.providers.google;
+  if (m.providers.email) $('#em').hidden = false;
   if (m.devMode) $('#dev').hidden = false; });
+let sent = false;
+$('#em').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    if (!sent) {
+      await api('/api/auth/email/start', { email: $('#ea').value, link: new URLSearchParams(location.search).get('link') === '1' });
+      sent = true; $('#cf').hidden = false; $('#eb').textContent = 'ยืนยันรหัส'; $('#ec').focus();
+      showMsg($('#emsg'), 'ส่งรหัสแล้ว ตรวจกล่องจดหมาย (รวมถึงสแปม)', 'ok');
+    } else {
+      await api('/api/auth/email/verify', { email: $('#ea').value, code: $('#ec').value });
+      location.href = safeNext;
+    }
+  } catch (err) { showMsg($('#emsg'), err.message); }
+});
 $('#devform').addEventListener('submit', (e) => {
   e.preventDefault();
   location.href = '/api/auth/dev?name=' + encodeURIComponent($('#dn').value) + '&next=' + encodeURIComponent(safeNext);

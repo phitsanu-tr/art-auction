@@ -11,6 +11,8 @@ const routes = [
   [/^\/api\/auth\/fb-callback$/, null, './api/auth/fb-callback.js'],
   [/^\/api\/auth\/google$/, null, './api/auth/google.js'],
   [/^\/api\/auth\/google-callback$/, null, './api/auth/google-callback.js'],
+  [/^\/api\/auth\/email\/start$/, null, './api/auth/email/start.js'],
+  [/^\/api\/auth\/email\/verify$/, null, './api/auth/email/verify.js'],
   [/^\/api\/auth\/dev$/, null, './api/auth/dev.js'],
   [/^\/api\/auth\/logout$/, null, './api/auth/logout.js'],
   [/^\/api\/img$/, null, './api/img.js'],

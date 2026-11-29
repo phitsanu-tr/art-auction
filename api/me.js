@@ -1,6 +1,6 @@
 const store = require('../lib/store');
 const { send, readBody, wrap, fail } = require('../lib/http');
-const { currentUser, publicUser, devMode, lineConfigured, facebookConfigured, googleConfigured } = require('../lib/auth');
+const { currentUser, publicUser, devMode, lineConfigured, facebookConfigured, googleConfigured, emailConfigured } = require('../lib/auth');
 const { isValidPhone } = require('../lib/promptpay');
 const { quotaLimit, quotaUsed } = require('../lib/auctions');
 
@@ -16,7 +16,7 @@ module.exports = wrap(async (req, res) => {
     await store.setJSON('user:' + user.id, user);
     return send(res, 200, { user: publicUser(user) });
   }
-  const out = { devMode: devMode(), providers: { line: lineConfigured(), facebook: facebookConfigured(), google: googleConfigured() }, user: publicUser(user) };
+  const out = { devMode: devMode(), providers: { line: lineConfigured(), facebook: facebookConfigured(), google: googleConfigured(), email: emailConfigured() }, user: publicUser(user) };
   if (user) out.quota = { used: await quotaUsed(user, Date.now()), limit: quotaLimit(user) };
   send(res, 200, out);
 });
