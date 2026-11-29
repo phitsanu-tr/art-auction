@@ -186,15 +186,22 @@ a.ac:hover{border-color:var(--teal)}
 
 .tk:hover div{animation-play-state:paused}
 
-/* compact header on phones: brand + account row, then the page links in one scrollable line */
+/* phones: brand, bell + CTA and a menu button in one row; page links and account in a dropdown */
+.hbtn,.nav .mo{display:none}
 @media(max-width:720px){
-  .hdr{gap:8px 12px}
+  .hdr{position:relative;flex-wrap:nowrap;gap:8px;padding:10px 14px}
   .nav{display:contents}
-  .nav .nr{order:2;margin-left:auto;gap:4px 14px;font-size:14px;flex-wrap:wrap;justify-content:flex-end}
-  .nav .nr a:not(.cta):not(.bell){max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .nav a.cta{padding:7px 14px}
-  .nav .nr{flex-wrap:nowrap;gap:4px 8px;font-size:13px}.nav .nr a.lo{display:none}.nav .nr a:not(.cta):not(.bell){max-width:72px}.nav a.cta{padding:7px 12px}.brand{font-size:17px;gap:8px}
-  .nav .nl{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;gap:4px 20px;white-space:nowrap;font-size:14px;padding-bottom:2px}
+  .brand{font-size:17px;gap:8px;order:1;margin-right:auto}
+  .nav .nr{order:2;gap:6px;flex-wrap:nowrap}
+  .nav .nr a:not(.cta):not(.bell){display:none}
+  .nav a.cta{padding:7px 12px;font-size:13px}
+  .hbtn{order:3;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer}
+  .nav .nl{display:none;position:absolute;top:100%;left:0;right:0;z-index:30;flex-direction:column;align-items:stretch;gap:0;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 12px 24px rgba(17,17,17,.1);padding:6px 14px 10px}
+  .hdr.open .nl{display:flex}
+  .nav .nl a{display:flex;align-items:center;min-height:48px;font-size:16px;border-bottom:1px solid var(--line);padding:0 2px}
+  .nav .nl .mo{display:flex;flex-direction:column;margin-top:6px;border-top:2px solid var(--ink)}
+  .nav .nl .mo a:last-child{border-bottom:0}
+}
 }
 
 

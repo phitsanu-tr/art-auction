@@ -79,6 +79,7 @@ if (!window.__bellInit) {
   window.addEventListener('resize', closeBell);
 }
 
+const mobileAcct = (u) => u ? `<a href="/account">บัญชีของฉัน · ${esc(u.name)}</a><a href="/account/notifications">แจ้งเตือน${u.unread ? ' (' + u.unread + ')' : ''}</a><a href="/api/auth/logout">ออกจากระบบ</a>` : `<a href="/login?next=${encodeURIComponent(location.pathname + location.search)}">เข้าสู่ระบบ</a>`;
 async function renderHeader() {
   let cached = null;
   try { cached = JSON.parse(sessionStorage.getItem('as_user') || 'null'); } catch { /* ignore */ }
@@ -86,13 +87,20 @@ async function renderHeader() {
   <header class="hdr">
     <a class="brand" href="/"><i></i>${esc(SITE_NAME)}<small class="tag">${esc(TAGLINE)}</small></a>
     <nav class="nav">
-      <span class="nl"><a href="/">ผลงาน</a><a href="/artists">ศิลปิน</a><a href="/how">วิธีประมูล</a><a href="/plans">แพ็กเกจ</a><a href="/about">เกี่ยวกับเรา</a></span>
+      <span class="nl"><a href="/">ผลงาน</a><a href="/artists">ศิลปิน</a><a href="/how">วิธีประมูล</a><a href="/plans">แพ็กเกจ</a><a href="/about">เกี่ยวกับเรา</a><span class="mo">${mobileAcct(cached)}</span></span>
       <span class="nr">${navRight(cached)}</span>
     </nav>
+    <button class="hbtn" type="button" aria-label="เมนู" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>`);
   let me = { user: null };
   try { me = await api('/api/me'); } catch { /* offline */ }
   try { sessionStorage.setItem('as_user', JSON.stringify(me.user ? { name: me.user.name, unread: me.unread || 0 } : null)); } catch { /* ignore */ }
+  const hdr = document.querySelector('.hdr'), hb = hdr.querySelector('.hbtn');
+  const setMenu = (open) => { hdr.classList.toggle('open', open); hb.setAttribute('aria-expanded', String(open)); };
+  hb.onclick = (e) => { e.stopPropagation(); setMenu(!hdr.classList.contains('open')); };
+  document.addEventListener('click', (e) => { if (hdr.classList.contains('open') && !e.target.closest('.nl')) setMenu(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+  const mo = hdr.querySelector('.mo'); if (mo) mo.innerHTML = mobileAcct(me.user ? { ...me.user, unread: me.unread || 0 } : null);
   const nr = document.querySelector('.hdr .nr');
   if (nr) nr.innerHTML = navRight(me.user ? { ...me.user, unread: me.unread || 0 } : null);
   return me;
