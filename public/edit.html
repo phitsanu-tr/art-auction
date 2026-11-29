@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>แก้ไขงาน · ArtShore</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&family=Prompt:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+<style>
+.ph{position:relative;width:96px;height:96px}
+.ph img{width:96px;height:96px;object-fit:cover;border:1px solid var(--line);display:block}
+.ph.off img{opacity:.25}
+.ph button{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;border:0;background:var(--ink);color:#fff;font:inherit;font-size:16px;line-height:1;cursor:pointer}
+.ph .tag{position:absolute;left:4px;bottom:4px;background:var(--ink);color:#fff;font-size:11px;padding:1px 6px}
+</style>
+</head>
+<body>
+<main class="wrap" style="max-width:720px">
+  <h1>แก้ไขงาน</h1>
+  <div id="gate"></div>
+  <form id="f" class="pane" hidden>
+    <div class="note" id="mode"></div>
+    <div id="full">
+      <div class="field"><label for="title">ชื่อผลงาน</label><input id="title" type="text" maxlength="80"></div>
+      <div class="field"><label for="cat">หมวดงาน</label><select id="cat" style="min-height:46px;border:2px solid #C9D2E3;border-radius:12px;padding:8px 14px;font-size:16px;font-family:inherit;background:#fff"><option value="animals">สัตว์ทะเล</option><option value="jelly">แมงกะพรุนและปลาดาว</option><option value="frame">กรอบภาพ</option><option value="jewelry">เครื่องประดับ</option></select></div>
+      <div class="field"><label for="desc">รายละเอียด (ขนาด วัสดุ กรอบ ฯลฯ)</label><textarea id="desc" maxlength="1000"></textarea></div>
+      <div class="field"><label>รูปผลงาน (1–4 รูป รูปแรกเป็นรูปหน้าปก)</label>
+        <div class="prev" id="cur"></div>
+        <input id="imgs" type="file" accept="image/*" multiple>
+        <div class="prev" id="newp"></div>
+      </div>
+    </div>
+    <div id="append" hidden>
+      <div class="field"><label>รายละเอียดปัจจุบัน</label><div class="note" id="curdesc" style="white-space:pre-wrap"></div></div>
+      <div class="field"><label for="extra">เพิ่มข้อความต่อท้ายรายละเอียด</label><textarea id="extra" maxlength="500"></textarea></div>
+    </div>
+    <div id="msg" hidden></div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px">
+      <button class="btn" id="go" type="submit">บันทึก</button>
+      <a class="btn ghost" id="back" href="/me">ยกเลิก</a>
+      <button class="btn ghost" id="del" type="button" hidden style="margin-left:auto;color:#8A2F08;border-color:#8A2F08">ลบงานนี้</button>
+    </div>
+    <div class="note" id="delnote" hidden>ลบได้เฉพาะงานที่ยังไม่มีคนบิท และสิทธิ์ลงงานของเดือนนี้จะคืนให้</div>
+  </form>
+</main>
+<script src="/app.js"></script>
+<script>
+const id = new URLSearchParams(location.search).get('id');
+(async () => {
+  const hp = renderHeader(); renderFooter(); const me = await hp;
+  const gate = $('#gate');
+  if (!me.user) { gate.innerHTML = `<div class="note">ต้องเข้าสู่ระบบก่อน</div><p><a class="btn" href="/login?next=${encodeURIComponent(location.pathname + location.search)}">เข้าสู่ระบบ</a></p>`; return; }
+  let a;
+  try { a = await api('/api/auctions/' + encodeURIComponent(id)); } catch (e) { gate.innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+  if (!a.isSeller) { gate.innerHTML = '<div class="err">แก้ไขได้เฉพาะผู้ขายของงานนี้</div>'; return; }
+  if (a.status !== 'open') { gate.innerHTML = '<div class="note">ประมูลนี้ปิดแล้ว แก้ไขไม่ได้</div>'; return; }
+  $('#f').hidden = false; $('#back').href = '/auction?id=' + a.id;
+  const hasBids = a.bidCount > 0;
+  const off = new Set(); let added = [];
+  const drawPhotos = () => {
+    $('#cur').innerHTML = a.images.map((u, i) => `<div class="ph ${off.has(i) ? 'off' : ''}"><img alt="" src="${esc(u)}">${i === 0 && !off.has(i) ? '<span class="tag">หน้าปก</span>' : ''}<button type="button" data-i="${i}" aria-label="${off.has(i) ? 'เอารูปกลับ' : 'เอารูปออก'}">${off.has(i) ? '+' : '×'}</button></div>`).join('');
+    $('#cur').querySelectorAll('button').forEach((b) => { b.onclick = () => { const i = +b.dataset.i; off.has(i) ? off.delete(i) : off.add(i); drawPhotos(); }; });
+    $('#newp').innerHTML = added.map((s) => `<img alt="" src="${s}">`).join('');
+  };
+  if (hasBids) {
+    $('#mode').textContent = `มีคนบิท ${a.bidCount} ครั้งแล้ว จึงแก้ชื่อ รูป ราคา และเวลาไม่ได้ เพิ่มได้เฉพาะข้อความต่อท้ายรายละเอียด`;
+    $('#full').hidden = true; $('#append').hidden = false; $('#curdesc').textContent = a.desc || '(ยังไม่มีรายละเอียด)';
+  } else {
+    $('#mode').textContent = 'ยังไม่มีคนบิท แก้ได้เต็มที่ ยกเว้นราคาเริ่มต้นและเวลาปิด (ถ้าต้องเปลี่ยนให้ลบแล้วลงใหม่)';
+    $('#title').value = a.title; $('#cat').value = a.category || 'animals'; $('#desc').value = a.desc || '';
+    drawPhotos();
+    $('#del').hidden = false; $('#delnote').hidden = false;
+  }
+  $('#imgs').onchange = async (e) => {
+    try {
+      added = [];
+      for (const f of [...e.target.files].slice(0, 4)) added.push(await resizeToJpeg(f, 1000, 450000));
+      drawPhotos(); showMsg($('#msg'), '');
+    } catch (err) { showMsg($('#msg'), err.message); }
+  };
+  $('#f').onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = $('#go'); btn.disabled = true;
+    try {
+      const body = hasBids ? { appendDesc: $('#extra').value }
+        : { title: $('#title').value, category: $('#cat').value, desc: $('#desc').value, keep: a.images.map((_, i) => i).filter((i) => !off.has(i)), add: added };
+      await api('/api/auctions/' + a.id, body, 'PUT');
+      location.href = '/auction?id=' + a.id;
+    } catch (err) { showMsg($('#msg'), err.message); btn.disabled = false; }
+  };
+  $('#del').onclick = async () => {
+    if (!confirm('ลบงานนี้ถาวร? ย้อนกลับไม่ได้')) return;
+    try { await api('/api/auctions/' + a.id, undefined, 'DELETE'); location.href = '/me'; }
+    catch (err) { showMsg($('#msg'), err.message); }
+  };
+})();
+</script>
+</body>
+</html>

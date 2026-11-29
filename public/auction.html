@@ -71,7 +71,7 @@ function renderBid() {
   const quick = [a.minNext, a.minNext + 50, a.minNext + 100];
   let action;
   if (!me.user) action = `<a class="btn" href="${loginUrl()}">เข้าสู่ระบบเพื่อบิท</a>`;
-  else if (a.isSeller) action = `<div class="note">คุณเป็นผู้ขายงานนี้ บิทเองไม่ได้</div>`;
+  else if (a.isSeller) action = `<div class="note">คุณเป็นผู้ขายงานนี้ บิทเองไม่ได้</div><a class="btn ghost" href="/edit?id=${esc(a.id)}">แก้ไขงานนี้</a>`;
   else if (me.user.blocked) action = `<div class="err">บัญชีของคุณถูกจำกัดสิทธิ์การบิท เพราะไม่ได้ชำระเงินหลายครั้ง</div>`;
   else action = `<button class="btn" id="bidbtn">บิท ${baht(amount)}</button>`;
   box.innerHTML = `

@@ -65,7 +65,7 @@
       <div style="display:flex;flex-direction:column;gap:14px">
         <div class="chips" id="chips"></div>
         <div class="list" id="mine"></div>
-        <div class="note">ตอนนี้ยังแก้ไขหรือลบงานที่ลงแล้วไม่ได้ ถ้าต้องการแก้ ติดต่อทีมงานก่อน</div>
+        <div class="note">งานที่กำลังประมูลกด "แก้ไข" ได้ ถ้ายังไม่มีคนบิทแก้ได้เต็มที่และลบได้ ถ้ามีคนบิทแล้วเพิ่มได้เฉพาะข้อความต่อท้ายรายละเอียด</div>
       </div>
     </section>
 
@@ -134,7 +134,7 @@ function badgeMine(a) {
 }
 const rowMine = (a) => { const [t, c] = badgeMine(a);
   const meta = a.status === 'open' ? `${a.bidCount} บิด · <span data-end="${a.endsAt}"></span>` : a.status === 'closed' ? `ผู้ชนะ ${esc(a.winnerName || '')}` : 'ปิดโดยไม่มีผู้บิด';
-  return `<a class="it" href="/auction?id=${esc(a.id)}">${th(a)}<div class="tt"><b>${esc(a.title)}</b><span>${meta}</span></div><div class="pr">${baht(a.current)}</div><span class="bd ${c}">${t}</span></a>`; };
+  return `<a class="it" href="/auction?id=${esc(a.id)}">${th(a)}<div class="tt"><b>${esc(a.title)}</b><span>${meta}</span></div><div class="pr">${baht(a.current)}</div><span class="bd ${c}">${t}</span>${a.status === 'open' ? `<span class="btn ghost" data-edit="${esc(a.id)}">แก้ไข</span>` : ''}</a>`; };
 const rowWon = (a) => { const p = a.payment || {}; const [t, c] = PAY[p.status] || ['ปิดแล้ว', ''];
   const label = p.status === 'awaiting' ? 'ชำระเงิน' : 'ดูรายละเอียด';
   return `<a class="it" href="/auction?id=${esc(a.id)}">${th(a)}<div class="tt"><b>${esc(a.title)}</b><span>ผู้ขาย ${esc(a.sellerName)}${p.tracking ? ' · เลขพัสดุ ' + esc(p.tracking) : ''}</span></div><div class="pr">${baht(a.current)}</div><span class="bd ${c}">${t}</span><span class="btn ${p.status === 'awaiting' ? '' : 'ghost'}">${label}</span></a>`; };
@@ -193,6 +193,7 @@ const rowWon = (a) => { const p = a.payment || {}; const [t, c] = PAY[p.status] 
     $('#chips').querySelectorAll('button').forEach((b) => { b.onclick = () => { filter = b.dataset.f; drawMine(); }; });
     const rows = mine.filter((a) => filter === 'all' || grp[filter](a));
     $('#mine').innerHTML = rows.length ? rows.map(rowMine).join('') : `<div class="it muted">${mine.length ? 'ไม่มีรายการในหมวดนี้' : 'ยังไม่มีงานที่ลงประมูล'}</div>`;
+    $('#mine').onclick = (e) => { const t = e.target.closest('[data-edit]'); if (t) { e.preventDefault(); location.href = '/edit?id=' + t.dataset.edit; } };
     $('#mine').querySelectorAll('[data-end]').forEach((el) => { const ms = +el.dataset.end - Date.now(); el.textContent = ms > 0 ? 'เหลือ ' + (ms >= 36e5 ? Math.floor(ms / 36e5) + ' ชม. ' : '') + Math.ceil((ms % 36e5) / 6e4) + ' นาที' : 'กำลังปิด'; });
   };
   $('#won').innerHTML = won.length ? won.map(rowWon).join('') : '<div class="it muted">ยังไม่มีงานที่ชนะ</div>';
