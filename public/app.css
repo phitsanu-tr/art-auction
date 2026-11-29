@@ -196,10 +196,12 @@ a.ac:hover{border-color:var(--teal)}
   .nav .nr a:not(.cta):not(.bell){display:none}
   .nav a.cta{padding:7px 12px;font-size:13px}
   .hbtn{order:3;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer}
-  .nav .nl{display:none;position:absolute;top:100%;left:0;right:0;z-index:30;flex-direction:column;align-items:stretch;gap:0;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 12px 24px rgba(17,17,17,.1);padding:6px 14px 10px}
+  .nav .nl{display:none;position:absolute;top:100%;left:0;right:0;z-index:30;flex-direction:column;align-items:stretch;gap:0;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 8px 16px rgba(17,17,17,.06);padding:0 14px 6px}
   .hdr.open .nl{display:flex}
   .nav .nl a{display:flex;align-items:center;min-height:48px;font-size:16px;border-bottom:1px solid var(--line);padding:0 2px}
-  .nav .nl .mo{display:flex;flex-direction:column;margin-top:6px;border-top:2px solid var(--ink)}
+  .nav .nl>a:last-of-type{border-bottom:1px solid var(--line)}
+  .nav .nl .mo a:first-child{font-weight:700}
+  .nav .nl .mo{display:flex;flex-direction:column;margin-top:0;border-top:0}
   .nav .nl .mo a:last-child{border-bottom:0}
 }
 }
