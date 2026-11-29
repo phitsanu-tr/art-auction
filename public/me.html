@@ -177,7 +177,7 @@ const card = (a, who, acts) => { const [t, c] = pill(a), fx = a.type === 'fixed'
   else if (a.status === 'closed') meta = who === 'buyer' ? `ผู้ขาย ${esc(a.sellerName)}${a.payment && a.payment.tracking ? ' · เลขพัสดุ ' + esc(a.payment.tracking) : ''}` : `${fx ? 'ผู้ซื้อ' : 'ผู้ชนะ'} ${esc(a.winnerName || '')}`;
   else meta = fx ? 'หมดเวลาโดยไม่มีผู้ซื้อ' : 'ปิดโดยไม่มีผู้บิท';
   const extra = a.status === 'open' ? (fx ? '' : `<div class="mm"><span data-end="${a.endsAt}"></span></div>`) : tracker(a);
-  return `<a class="mc" href="/auction?id=${esc(a.id)}"><span class="mp ${c}">${t}</span><div class="mi"><img alt="" loading="lazy" src="${img0(a)}"></div>
+  return `<a class="mc" href="/auction?id=${esc(a.id)}"><span class="mp ${c}">${t}</span><div class="mi fitbg" style="--bg:url(${img0(a)})"><img alt="" loading="lazy" src="${img0(a)}"></div>
     <div class="mb"><h3>${esc(a.title)}<span class="mk">${fx ? 'ราคาคงที่' : 'ประมูล'}</span></h3><div class="mm">${meta}</div><div class="mpr">${baht(a.current)}</div>${extra}${acts || ''}</div></a>`; };
 const rowMine = (a) => card(a, 'seller', a.status === 'open' ? `<div class="acts"><span data-edit="${esc(a.id)}">แก้ไข</span><span data-share="${esc(a.id)}">แชร์</span></div>` : '');
 const rowWon = (a) => card(a, 'buyer', '');

@@ -18,7 +18,7 @@
 <script src="/app.js"></script>
 <script>
 function cardHtml(a) {
-  return `<a class="card" href="/auction?id=${esc(a.id)}"><span class="pw"><img class="ph" alt="" loading="lazy" src="${esc(a.images[0])}">${a.status === 'open' ? '<span class="live">● Live</span>' : '<span class="live end">ปิดแล้ว</span>'}</span>
+  return `<a class="card" href="/auction?id=${esc(a.id)}"><span class="pw fitbg" style="--bg:url(${esc(a.images[0])})"><img class="ph" alt="" loading="lazy" src="${esc(a.images[0])}">${a.status === 'open' ? '<span class="live">● Live</span>' : '<span class="live end">ปิดแล้ว</span>'}</span>
   <div class="b"><div class="t">${esc(a.title)}</div><div class="r"><div><small>ราคาปัจจุบัน</small><b>${baht(a.current)}</b></div><div style="text-align:right"><small>${a.status === 'open' ? 'เหลือเวลา' : 'สถานะ'}</small>${a.status === 'open' ? `<b data-end="${a.endsAt}"></b>` : '<b>ปิดแล้ว</b>'}</div></div></div></a>`;
 }
 function tick() { document.querySelectorAll('[data-end]').forEach((el) => { el.textContent = fmtLeft(Number(el.dataset.end) - nowMs()); }); }

@@ -283,3 +283,12 @@ a.ac:hover{border-color:var(--teal)}
   .nbar .btn{flex:1}.nbar #pv{flex:0 0 auto;width:auto;padding:0 18px}.nw{padding-bottom:90px}
   .ntype,.two2{grid-template-columns:1fr}.nph{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* photos of any shape: whole picture visible, edges filled with a blurred copy of it */
+.fitbg{position:relative;overflow:hidden;isolation:isolate;background:var(--sand)}
+.fitbg::before{content:'';position:absolute;inset:-24px;background:var(--bg) center/cover no-repeat;filter:blur(22px) saturate(1.15);transform:scale(1.1);opacity:.85;z-index:0}
+.fitbg>img{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;display:block;background:transparent}
+.fitbg>.live,.fitbg>.badge{z-index:2}
+.card .pw.fitbg .ph{padding:0;aspect-ratio:1/1;object-fit:contain!important;background:transparent}
+.herow.fitbg{border-radius:18px}.herow.fitbg .hero{background:transparent;border-radius:0}
+.mc .mi.fitbg img{object-fit:contain}

@@ -14,7 +14,7 @@
   <div id="err" class="err" hidden></div>
   <div class="au" id="page" hidden>
     <div class="au-g">
-      <div class="herow"><span class="badge" id="badge"></span><img id="hero" class="hero" alt=""></div>
+      <div class="herow fitbg" id="herow"><span class="badge" id="badge"></span><img id="hero" class="hero" alt=""></div>
       <div id="thumbs" class="thumbs"></div>
     </div>
     <div class="au-p">
@@ -72,6 +72,7 @@ function setBadge() { const fx = a.type === 'fixed'; const b = $('#badge'); b.te
   document.querySelector('.au-p').classList.toggle('stick', a.status === 'open'); }
 function pick(i) {
   $("#hero").src = a.images[i];
+  $("#herow").style.setProperty('--bg', `url(${a.images[i]})`);
   $("#hero").style.viewTransitionName = 'art-' + a.id;
   document.querySelectorAll('#thumbs img').forEach((el, k) => el.classList.toggle('on', k === i));
 }
