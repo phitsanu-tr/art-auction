@@ -7,7 +7,7 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':
 module.exports = async (req, res) => {
   const base = process.env.BASE_URL || `https://${req.headers.host}`;
   const id = String(new URL(req.url, 'http://x').searchParams.get('id') || '').replace(/[^a-f0-9]/g, '').slice(0, 8);
-  let title = 'SiamCraft · ศิลปะและงานคราฟต์ไทย', desc = 'ประมูลและซื้อขายงานศิลปะและงานคราฟต์จากศิลปินไทย', image = '';
+  let title = 'SiamCraft · จากมือศิลปิน ถึงมือคุณ', desc = 'ประมูลและซื้อขายงานศิลปะและงานคราฟต์จากศิลปินไทย', image = '';
   try {
     const a = toView(await loadAuction(id, Date.now()), Date.now(), null);
     title = `${a.title} · SiamCraft`;

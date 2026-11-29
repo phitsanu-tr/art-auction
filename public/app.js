@@ -1,6 +1,6 @@
 // Shared helpers for every page.
 const SITE_NAME = 'SiamCraft';
-const TAGLINE = 'ศิลปะและงานคราฟต์ไทย';
+const TAGLINE = 'จากมือศิลปิน ถึงมือคุณ';
 // [key, name, group]; keep keys in sync with CATEGORIES in lib/auctions.js
 const CATEGORIES = [['painting', 'ภาพวาด', 'งานศิลปะ'], ['drawing', 'ภาพประกอบและวาดเส้น', 'งานศิลปะ'], ['print', 'ภาพถ่ายและภาพพิมพ์', 'งานศิลปะ'], ['clay', 'งานปั้นและเซรามิก', 'งานศิลปะ'], ['craft', 'งานคราฟต์แฮนด์เมด', 'งานศิลปะ'],
   ['animals', 'สัตว์ทะเล', 'แก้วทะเล'], ['jelly', 'แมงกะพรุนและปลาดาว', 'แก้วทะเล'], ['frame', 'กรอบภาพ', 'แก้วทะเล'], ['jewelry', 'เครื่องประดับ', 'แก้วทะเล'], ['other', 'อื่นๆ', 'งานศิลปะ']];
