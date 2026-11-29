@@ -15,33 +15,49 @@
 <link rel="stylesheet" href="/app.css">
 </head>
 <body>
+<div class="tk" aria-hidden="true"><div id="tk"></div></div>
 <section class="hero2">
   <div class="l">
     <h1>ศิลป์จากริมฝั่ง<br>งานแก้วทะเล<span class="em">ไทย</span></h1>
     <p>ประมูลงานแก้วทะเลจากศิลปินไทย ผู้ชนะโอนเงินตรงถึงศิลปิน ไม่ผ่านตัวกลาง</p>
     <div class="cta"><a class="btn" href="#live">ดูผลงาน</a><a class="btn o" href="#how">วิธีประมูล</a></div>
-    <div class="stats"><div><b>โอนตรง</b><span>เงินถึงศิลปินเต็มจำนวน</span></div><div><b>฿400</b><span>ราคาเริ่มต้น</span></div><div><b>+5 นาที</b><span>ต่อเวลาเมื่อบิดช่วงท้าย</span></div></div>
+    <div class="stats"><div><b>100%</b><span>โอนตรงถึงศิลปิน</span></div><div><b>฿400</b><span>ราคาเริ่มต้น</span></div><div><b>+5 นาที</b><span>ต่อเวลาเมื่อบิดช่วงท้าย</span></div></div>
   </div>
   <a class="feat" id="feat" href="#live" hidden></a>
 </section>
-<main class="wrap" id="live">
-  <div class="sech"><h1 style="margin:0">ประมูลที่เปิดอยู่</h1></div>
+<main class="sec" id="live">
+  <div class="sech"><h2>ประมูลที่เปิดอยู่</h2><a href="#live">ดูทั้งหมด →</a></div>
   <div id="grid" class="grid" aria-live="polite"></div>
   <p id="empty" class="muted" hidden>ยังไม่มีประมูลที่เปิดอยู่</p>
-  <section id="how" style="margin-top:56px"><h1>ประมูลง่าย ๆ ใน 3 ขั้น</h1>
-    <div class="how"><div><b>01</b>เลือกชิ้นที่ชอบแล้วบิด ราคาที่บิดต้องลงท้ายด้วย 0</div><div><b>02</b>บิดช่วง 5 นาทีสุดท้าย เวลาจะต่อให้อีก 5 นาที</div><div><b>03</b>ผู้ชนะเห็นชื่อบัญชี PromptPay ของศิลปินก่อนโอน แล้วโอนตรง ค่าส่ง ฿100 (ห่างไกล +฿30)</div></div></section>
-  <section style="margin-top:56px"><h1>ต่างจากโพสต์ในกลุ่มเฟซบุ๊กอย่างไร</h1>
-    <div class="tw"><table><thead><tr><th></th><th>โพสต์ในกลุ่ม</th><th>ArtShore</th></tr></thead><tbody>
-    <tr><td>ราคาสูงสุด</td><td>ไล่อ่านคอมเมนต์</td><td>แสดงทันที พร้อมประวัติการบิด</td></tr>
-    <tr><td>ปิดประมูล</td><td>นับเอง</td><td>ระบบปิดตามเวลา ต่อเวลาอัตโนมัติ</td></tr>
-    <tr><td>จ่ายเงิน</td><td>ส่งเลขบัญชีในแชต</td><td>QR PromptPay พร้อมชื่อบัญชี</td></tr>
-    <tr><td>ค่าส่ง</td><td>ตกลงกันเอง</td><td>คงที่ ฿100 (ห่างไกล +฿30)</td></tr></tbody></table></div></section>
-  <section class="faq" style="margin-top:56px"><h1>คำถามที่พบบ่อย</h1>
-    <details><summary>เงินผ่านเว็บไหม</summary><p>ไม่ผ่าน ผู้ชนะโอนเข้า PromptPay ของศิลปินโดยตรง และเห็นชื่อบัญชีก่อนโอน</p></details>
-    <details><summary>ล็อกอินได้ด้วยอะไร</summary><p>LINE, Facebook, Google หรืออีเมลรับรหัสยืนยัน</p></details>
-    <details><summary>บิดได้ทีละเท่าไร</summary><p>ราคาที่บิดต้องลงท้ายด้วย 0 และต้องสูงกว่าราคาปัจจุบัน</p></details>
-  </section>
 </main>
+<section class="sec" id="categories"><div class="sech"><h2>หมวดงาน</h2></div><div class="cols"><a class="catc" href="/#live"><div class="stack"><span><img src="/demo/fish-sky.svg" alt=""></span><span><img src="/demo/turtle-mint.svg" alt=""></span><span><img src="/demo/whale-blue.svg" alt=""></span></div><b>สัตว์ทะเล</b><div class="m"><span>48 ชิ้น</span><span>เริ่ม ฿400</span></div></a><a class="catc" href="/#live"><div class="stack"><span><img src="/demo/jellyfish-lilac.svg" alt=""></span><span><img src="/demo/starfish-amber.svg" alt=""></span><span><img src="/demo/crab-coral.svg" alt=""></span></div><b>แมงกะพรุนและปลาดาว</b><div class="m"><span>21 ชิ้น</span><span>เริ่ม ฿400</span></div></a><a class="catc" href="/#live"><div class="stack"><span><img src="/demo/crab-coral.svg" alt=""></span><span><img src="/demo/fish-sky.svg" alt=""></span><span><img src="/demo/starfish-amber.svg" alt=""></span></div><b>กรอบภาพ</b><div class="m"><span>15 ชิ้น</span><span>เริ่ม ฿600</span></div></a><a class="catc" href="/#live"><div class="stack"><span><img src="/demo/starfish-amber.svg" alt=""></span><span><img src="/demo/jellyfish-lilac.svg" alt=""></span><span><img src="/demo/turtle-mint.svg" alt=""></span></div><b>เครื่องประดับ</b><div class="m"><span>32 ชิ้น</span><span>เริ่ม ฿400</span></div></a></div></section>
+<section class="alt" id="about"><div class="in"><div class="sech"><h2>ArtShore คืออะไร</h2></div>
+  <div class="how"><div><b>1 ต่อ 1</b>งานแก้วทะเลทำมือแต่ละชิ้น มีชิ้นเดียวในโลก ศิลปินเล่าเรื่องและวัสดุไว้ในหน้าประมูล</div><div><b>3 วัน</b>ประมูลเปิดตามเวลาที่ศิลปินตั้ง บิดช่วง 5 นาทีสุดท้ายเวลาจะต่อให้อีก 5 นาที ไม่มีใครถูกตัดหน้า</div><div><b>ตรง</b>ผู้ชนะเห็นชื่อบัญชี PromptPay ของศิลปินก่อนโอน เงินไม่ผ่านเว็บ จึงไม่มีค่าหักรายชิ้น</div><div><b>฿100</b>ค่าส่งคงที่ทั่วไทย พื้นที่ห่างไกล +฿30 เห็นก่อนบิดทุกครั้ง</div></div></div></section>
+<section class="sec"><div class="sech"><h2>ลองประมูลดู</h2></div><div class="two">
+  <div class="box"><h3>ตัวจำลองการบิด</h3><p>ราคาต้องลงท้ายด้วย 0 และถ้าบิดตอนเหลือไม่เกิน 5 นาที เวลาจะเพิ่ม</p>
+    <div class="muted">ราคาปัจจุบัน</div><div class="bigp" id="pr">฿800</div><div class="muted">เหลือเวลา</div><div class="bigp" id="tm" style="font-size:36px">00:04:41</div>
+    <div class="btns"><button type="button" data-b="50">+฿50</button><button type="button" data-b="100">+฿100</button><button type="button" data-b="200">+฿200</button></div>
+    <div class="log" id="lg"><div>ตัวอย่างเท่านั้น ไม่ใช่การบิดจริง</div></div></div>
+  <div class="box"><h3>ศิลปินได้รับเท่าไร</h3><p>ผู้ชนะโอนตรงถึงคุณ เว็บไม่หักเปอร์เซ็นต์รายชิ้น</p>
+    <label for="sl" style="font-weight:700">ราคาปิดประมูล: <span id="sv">฿1,200</span></label><input id="sl" type="range" min="400" max="5000" step="50" value="1200">
+    <div class="rw"><span>ผู้ชนะโอนให้คุณ</span><b id="a1">฿1,200</b></div><div class="rw"><span>ค่าส่ง (ผู้ซื้อจ่าย)</span><b>฿100</b></div><div class="rw"><span>หักค่าธรรมเนียมรายชิ้น</span><b>฿0</b></div><div class="rw"><span>แพ็กเกจรายเดือน</span><b>เร็ว ๆ นี้</b></div></div>
+</div></section>
+<section class="alt" id="artists"><div class="in"><div class="sech"><h2>ศิลปินแนะนำ</h2></div><div class="cr"><div><span class="av">ร</span><span><b>ร้านริมหาด</b><br><span class="muted">24 ชิ้น · ขายแล้ว 18 ชิ้น</span></span></div><div><span class="av">ม</span><span><b>มือเล็ก Seaglass</b><br><span class="muted">17 ชิ้น · ขายแล้ว 12 ชิ้น</span></span></div><div><span class="av">บ</span><span><b>บ้านแก้วทะเล</b><br><span class="muted">31 ชิ้น · ขายแล้ว 25 ชิ้น</span></span></div><div><span class="av">ส</span><span><b>ริมฝั่งสตูดิโอ</b><br><span class="muted">9 ชิ้น · ขายแล้ว 6 ชิ้น</span></span></div><div><span class="av">ค</span><span><b>คลื่นเล็ก ๆ</b><br><span class="muted">14 ชิ้น · ขายแล้ว 9 ชิ้น</span></span></div><div><span class="av">ท</span><span><b>ทะเลใจ</b><br><span class="muted">11 ชิ้น · ขายแล้ว 8 ชิ้น</span></span></div></div></div></section>
+<section class="sec"><div class="sech"><h2>ทำไมซื้อที่ ArtShore ดีกว่าโพสต์ในกลุ่ม</h2></div>
+  <div class="tw"><table><thead><tr><th></th><th>โพสต์ในกลุ่มเฟซบุ๊ก</th><th>ArtShore</th></tr></thead><tbody>
+  <tr><td>ราคาสูงสุด</td><td>ต้องไล่อ่านคอมเมนต์</td><td>แสดงทันที เรียงประวัติบิด</td></tr>
+  <tr><td>ปิดประมูล</td><td>แอดมินหรือผู้ขายนับเอง</td><td>ระบบปิดตามเวลา ต่อเวลาอัตโนมัติ</td></tr>
+  <tr><td>จ่ายเงิน</td><td>ส่งเลขบัญชีในแชต</td><td>QR PromptPay พร้อมชื่อบัญชี</td></tr>
+  <tr><td>ค่าส่ง</td><td>ตกลงกันเอง</td><td>คงที่ ฿100 (ห่างไกล +฿30)</td></tr>
+  <tr><td>ประวัติศิลปิน</td><td>กระจายอยู่ในโพสต์</td><td>โปรไฟล์รวมงานที่ขายแล้ว</td></tr></tbody></table></div></section>
+<section class="alt" id="faq"><div class="in"><div class="faq"><div class="sech"><h2>คำถามที่พบบ่อย</h2></div>
+  <details><summary>ต้องจ่ายค่าธรรมเนียมอะไรไหม</summary><p>ผู้ซื้อจ่ายราคาที่ชนะบวกค่าส่ง ศิลปินไม่ถูกหักรายชิ้น แพ็กเกจรายเดือนสำหรับการลงประมูลจะประกาศภายหลัง</p></details>
+  <details><summary>เงินผ่านเว็บไหม</summary><p>ไม่ผ่าน ผู้ชนะโอนเข้า PromptPay ของศิลปินโดยตรง ชื่อบัญชีแสดงให้เห็นก่อนโอน</p></details>
+  <details><summary>ถ้าผู้ชนะไม่โอนเงินทำอย่างไร</summary><p>นโยบายนี้จะประกาศก่อนเปิดใช้งานจริง</p></details>
+  <details><summary>ล็อกอินได้ด้วยอะไร</summary><p>LINE, Facebook, Google หรืออีเมลรับรหัสยืนยัน</p></details>
+  <details><summary>ส่งงานอย่างไร</summary><p>ศิลปินเป็นคนส่ง ค่าส่งคงที่ ฿100 บวก ฿30 สำหรับพื้นที่ห่างไกล</p></details></div></div></section>
+<section class="sec" id="how"><div class="sech"><h2>ประมูลง่าย ๆ ใน 3 ขั้น</h2></div>
+  <div class="how"><div><b>01</b>เลือกชิ้นที่ชอบแล้วบิด ราคาที่บิดต้องลงท้ายด้วย 0</div><div><b>02</b>บิดช่วง 5 นาทีสุดท้าย เวลาจะต่อให้อีก 5 นาที</div><div><b>03</b>ผู้ชนะเห็นชื่อบัญชี PromptPay ของศิลปินก่อนโอน แล้วโอนตรง</div></div></section>
 <section class="band"><h2>เป็นศิลปิน? เปิดประมูลงานของคุณ</h2><a class="btn" href="/new">เริ่มเลย</a></section>
 <script src="/app.js"></script>
 <script>
@@ -55,14 +71,12 @@ function render() {
   grid.innerHTML = all.map((a) => `
     <a class="card" href="/auction?id=${esc(a.id)}">
       <span class="pw"><img class="ph" alt="" loading="lazy" src="${esc(a.images[0])}">
-      ${a.status === 'open' ? '<span class="chip" data-end="' + a.endsAt + '"></span>' : ''}</span>
+      ${a.status === 'open' ? '<span class="live">● Live</span>' : '<span class="live end">ปิดแล้ว</span>'}</span>
       <div class="b">
         <div class="t">${esc(a.title)}${a.demo ? ' <span class="pill demo">ตัวอย่าง</span>' : ''}</div>
-        <div class="muted">โดย ${esc(a.sellerName)}</div>
-        <div class="foot">
-          <div><div class="cap">ราคาปัจจุบัน</div><div class="price">${baht(a.current)}</div></div>
-          ${a.status === 'open' ? '<span class="go">บิดเลย</span>' : `<span class="pill end">${a.status === 'closed' ? 'ปิดประมูลแล้ว' : 'ปิดโดยไม่มีผู้บิท'}</span>`}
-        </div>
+        <div class="muted">@${esc(a.sellerName)}</div>
+        <div class="r"><div><small>ราคาปัจจุบัน</small><b>${baht(a.current)}</b></div>
+          <div style="text-align:right"><small>${a.status === 'open' ? 'เหลือเวลา' : 'สถานะ'}</small>${a.status === 'open' ? `<b data-end="${a.endsAt}"></b>` : `<b>${a.status === 'closed' ? 'ปิดประมูลแล้ว' : 'ไม่มีผู้บิท'}</b>`}</div></div>
       </div>
     </a>`).join('');
   const f = open[0], fe = $('#feat');
@@ -70,7 +84,7 @@ function render() {
   tick();
 }
 function tick() {
-  document.querySelectorAll('[data-end]').forEach((el) => { el.textContent = '⏱ ' + fmtLeft(Number(el.dataset.end) - nowMs()); });
+  document.querySelectorAll('[data-end]').forEach((el) => { el.textContent = fmtLeft(Number(el.dataset.end) - nowMs()); });
 }
 async function load() {
   try {
@@ -78,6 +92,20 @@ async function load() {
     syncClock(d.now); list = d.auctions; render();
   } catch (e) { $('#grid').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
 }
+// ตัวอย่างข้อมูลแถบวิ่ง (mock) — เปลี่ยนเป็นข้อมูลบิดจริงภายหลัง
+$('#tk').innerHTML = Array(2).fill(['สมชาย บิดปลาหยกฟ้า ฿1,200','นิดา บิดวาฬน้ำเงิน ฿1,500','อรุณ ชนะปูส้ม ฿650','มะลิ บิดเต่าทะเล ฿2,400'].join(' &nbsp;·&nbsp; ')).join(' &nbsp;·&nbsp; ');
+(function sim() {
+  let p = 800, t = 281;
+  const f = (n) => [Math.floor(n / 3600), Math.floor(n % 3600 / 60), n % 60].map((x) => String(x).padStart(2, '0')).join(':');
+  document.querySelectorAll('[data-b]').forEach((b) => { b.onclick = () => {
+    p += Number(b.dataset.b); let e = '';
+    if (t <= 300) { t += 300; e = ' · ต่อเวลา +5 นาที'; }
+    $('#pr').textContent = baht(p);
+    const d = document.createElement('div'); d.textContent = 'คุณบิด ' + baht(p) + e; $('#lg').prepend(d); $('#tm').textContent = f(t);
+  }; });
+  setInterval(() => { if (t > 0) { t--; $('#tm').textContent = f(t); } }, 1000);
+  const sl = $('#sl'); sl.oninput = () => { const v = baht(Number(sl.value)); $('#sv').textContent = v; $('#a1').textContent = v; };
+})();
 renderHeader().then(load);
 renderFooter();
 setInterval(load, 10000);

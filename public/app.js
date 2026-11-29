@@ -36,10 +36,12 @@ async function renderHeader() {
   <header class="hdr">
     <a class="brand" href="/"><i></i>${esc(SITE_NAME)}<small class="tag">${esc(TAGLINE)}</small></a>
     <nav class="nav">
-      <a href="/">ประมูลที่เปิดอยู่</a>
-      <a class="cta" href="/new">เปิดประมูล</a>
+      <span class="nl"><a href="/">ผลงาน</a><a href="/#artists">ศิลปิน</a><a href="/#how">วิธีประมูล</a><a href="/#about">เกี่ยวกับเรา</a></span>
+      <span class="nr">
       ${u ? `<a href="/me">${esc(u.name)}</a><a href="/api/auth/logout">ออกจากระบบ</a>`
-          : `<a href="/login?next=${encodeURIComponent(location.pathname + location.search)}">เข้าสู่ระบบ</a>`}
+          : `<a class="lg" href="/login?next=${encodeURIComponent(location.pathname + location.search)}">เข้าสู่ระบบ</a>`}
+      <a class="cta" href="/new">เปิดประมูล</a>
+      </span>
     </nav>
   </header>`);
   return me;
@@ -72,5 +74,11 @@ function showMsg(el, text, kind = 'err') {
 }
 
 function renderFooter() {
-  document.body.insertAdjacentHTML('beforeend', `<footer class="ftr"><span>© ${esc(SITE_NAME)} · ${esc(TAGLINE)}</span><span>ผู้ชนะโอนเงินตรงถึงศิลปิน ไม่ผ่านเว็บ</span></footer>`);
+  document.body.insertAdjacentHTML('beforeend', `<footer><div class="ft2">
+    <div><div class="flogo">${esc(SITE_NAME)}</div><p class="muted" style="max-width:320px">${esc(TAGLINE)} ประมูลงานแก้วทะเลจากศิลปินไทย ผู้ชนะโอนเงินตรงถึงศิลปิน</p>
+      <a class="btn o" style="display:inline-block;width:auto;padding:0 22px" href="https://www.facebook.com/groups/1811870232826503/" target="_blank" rel="noopener">กลุ่ม Sea Glass Thailand</a></div>
+    <div><b>ตลาด</b><a href="/">ประมูลที่เปิดอยู่</a><a href="/#live">ผลงาน</a><a href="/#categories">หมวดงาน</a></div>
+    <div><b>${esc(SITE_NAME)}</b><a href="/#about">เกี่ยวกับเรา</a><a href="/#how">วิธีประมูล</a><a href="/#faq">คำถามที่พบบ่อย</a></div>
+    <div><b>บัญชี</b><a href="/login">เข้าสู่ระบบ</a><a href="/new">เปิดประมูล</a><a href="/me">โปรไฟล์</a></div>
+  </div><div class="ftr"><span>© ${esc(SITE_NAME)} · ${esc(TAGLINE)}</span><span>ผู้ชนะโอนเงินตรงถึงศิลปิน ไม่ผ่านเว็บ</span></div></footer>`);
 }
