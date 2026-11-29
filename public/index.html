@@ -20,45 +20,25 @@
   <div class="l">
     <h1>จากมือศิลปิน<br>ถึงมือ<span class="em">คุณ</span></h1>
     <p>ตลาดงานศิลปะและงานคราฟต์ฝีมือคนไทย เห็นหน้าคนทำ รู้เรื่องของงานทุกชิ้น แล้วโอนเงินตรงถึงมือศิลปิน ไม่ผ่านตัวกลาง</p>
-    <div class="cta"><a class="btn" href="#live">ดูผลงาน</a><a class="btn o" href="#how">วิธีประมูล</a></div>
+    <div class="cta"><a class="btn" href="#live">ดูผลงาน</a><a class="btn o" href="/how">วิธีประมูล</a></div>
     <div class="stats"><div><b>100%</b><span>โอนตรงถึงศิลปิน</span></div><div><b>฿400</b><span>ราคาเริ่มต้น</span></div><div><b>+5 นาที</b><span>ต่อเวลาเมื่อบิดช่วงท้าย</span></div></div>
   </div>
   <a class="feat" id="feat" href="#live" hidden></a>
 </section>
 <main class="sec" id="live">
   <div class="sech"><h2 id="liveTitle">ประมูลที่เปิดอยู่</h2><a href="#" id="moreBtn" hidden></a></div>
+  <div class="xchips" id="cats" role="group" aria-label="หมวดงาน"></div>
+  <div class="xbar" role="search">
+    <input id="q" type="search" placeholder="ค้นหางาน ศิลปิน วัสดุ…" aria-label="ค้นหา" autocomplete="off">
+    <select id="sort" aria-label="เรียงลำดับ"><option value="end">ใกล้หมดเวลา</option><option value="new">ใหม่ล่าสุด</option><option value="low">ราคาต่ำ → สูง</option><option value="high">ราคาสูง → ต่ำ</option></select>
+    <label class="xchk"><input id="vonly" type="checkbox"> เฉพาะศิลปินที่ยืนยันแล้ว</label>
+  </div>
   <div id="grid" class="grid" aria-live="polite"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
   <p id="empty" class="muted" hidden>ยังไม่มีประมูลที่เปิดอยู่</p>
 </main>
-<section class="sec" id="categories"><div class="sech"><h2>หมวดงาน</h2></div><div class="cols" id="cats"></div></section>
-<section class="alt" id="about"><div class="in"><div class="sech"><h2>SiamCraft คืออะไร</h2></div>
-  <div class="how"><div><b>1 ต่อ 1</b>งานทำมือแต่ละชิ้น มีชิ้นเดียวในโลก ศิลปินเล่าเรื่องและวัสดุไว้ในหน้าประมูล</div><div><b>3 วัน</b>ประมูลเปิดตามเวลาที่ศิลปินตั้ง บิดช่วง 5 นาทีสุดท้ายเวลาจะต่อให้อีก 5 นาที ไม่มีใครถูกตัดหน้า</div><div><b>ตรงถึงมือ</b>ผู้ชนะเห็นชื่อบัญชี PromptPay ของศิลปินก่อนโอน เงินไม่ผ่านเว็บ จึงไม่มีค่าหักรายชิ้น</div><div><b>฿100</b>ค่าส่งคงที่ทั่วไทย พื้นที่ห่างไกล +฿30 เห็นก่อนบิดทุกครั้ง</div></div></div></section>
-<section class="sec"><div class="sech"><h2>ลองประมูลดู</h2></div><div class="two">
-  <div class="box"><h3>ตัวจำลองการบิด</h3><p>ราคาต้องลงท้ายด้วย 0 และถ้าบิดตอนเหลือไม่เกิน 5 นาที เวลาจะเพิ่ม</p>
-    <div class="muted">ราคาปัจจุบัน</div><div class="bigp" id="pr">฿800</div><div class="muted">เหลือเวลา</div><div class="bigp" id="tm" style="font-size:36px">00:04:41</div>
-    <div class="btns"><button type="button" data-b="50">+฿50</button><button type="button" data-b="100">+฿100</button><button type="button" data-b="200">+฿200</button></div>
-    <div class="log" id="lg"><div>ตัวอย่างเท่านั้น ไม่ใช่การบิดจริง</div></div></div>
-  <div class="box"><h3>ศิลปินได้รับเท่าไร</h3><p>ผู้ชนะโอนตรงถึงคุณ เว็บไม่หักเปอร์เซ็นต์รายชิ้น</p>
-    <label for="sl" style="font-weight:700">ราคาปิดประมูล: <span id="sv">฿1,200</span></label><input id="sl" type="range" min="400" max="5000" step="50" value="1200">
-    <div class="rw"><span>ผู้ชนะโอนให้คุณ</span><b id="a1">฿1,200</b></div><div class="rw"><span>ค่าส่ง (ผู้ซื้อจ่าย)</span><b>฿100</b></div><div class="rw"><span>หักค่าธรรมเนียมรายชิ้น</span><b>฿0</b></div><div class="rw"><span>แพ็กเกจรายเดือน</span><b><a href="/plans">ดูแพ็กเกจ</a></b></div></div>
-</div></section>
-<section class="alt" id="artists"><div class="in"><div class="sech"><h2>ศิลปินแนะนำ</h2></div><div class="cr" id="artistsList"></div></div></section>
-<section class="sec"><div class="sech"><h2>ทำไมซื้อที่ SiamCraft ดีกว่าโพสต์ในกลุ่ม</h2></div>
-  <div class="tw"><table><thead><tr><th></th><th>โพสต์ในกลุ่มเฟซบุ๊ก</th><th>SiamCraft</th></tr></thead><tbody>
-  <tr><td>ราคาสูงสุด</td><td>ต้องไล่อ่านคอมเมนต์</td><td>แสดงทันที เรียงประวัติบิด</td></tr>
-  <tr><td>ปิดประมูล</td><td>แอดมินหรือผู้ขายนับเอง</td><td>ระบบปิดตามเวลา ต่อเวลาอัตโนมัติ</td></tr>
-  <tr><td>จ่ายเงิน</td><td>ส่งเลขบัญชีในแชต</td><td>QR PromptPay พร้อมชื่อบัญชี</td></tr>
-  <tr><td>ค่าส่ง</td><td>ตกลงกันเอง</td><td>คงที่ ฿100 (ห่างไกล +฿30)</td></tr>
-  <tr><td>ประวัติศิลปิน</td><td>กระจายอยู่ในโพสต์</td><td>โปรไฟล์รวมงานที่ขายแล้ว</td></tr></tbody></table></div></section>
-<section class="alt" id="faq"><div class="in"><div class="faq"><div class="sech"><h2>คำถามที่พบบ่อย</h2></div>
-  <details><summary>ต้องจ่ายค่าธรรมเนียมอะไรไหม</summary><p>ผู้ซื้อจ่ายราคาที่ชนะบวกค่าส่ง ศิลปินไม่ถูกหักรายชิ้น มีแพ็กเกจรายเดือนตามจำนวนชิ้นที่ลงประมูล ดูได้ที่หน้า <a href="/plans">แพ็กเกจผู้ขาย</a></p></details>
-  <details><summary>เงินผ่านเว็บไหม</summary><p>ไม่ผ่าน ผู้ชนะโอนเข้า PromptPay ของศิลปินโดยตรง ชื่อบัญชีแสดงให้เห็นก่อนโอน</p></details>
-  <details><summary>ถ้าผู้ชนะไม่โอนเงินทำอย่างไร</summary><p>นโยบายนี้จะประกาศก่อนเปิดใช้งานจริง</p></details>
-  <details><summary>ล็อกอินได้ด้วยอะไร</summary><p>LINE, Facebook, Google หรืออีเมลรับรหัสยืนยัน</p></details>
-  <details><summary>ส่งงานอย่างไร</summary><p>ศิลปินเป็นคนส่ง ค่าส่งคงที่ ฿100 บวก ฿30 สำหรับพื้นที่ห่างไกล</p></details></div></div></section>
-<section class="sec" id="how"><div class="sech"><h2>ประมูลง่าย ๆ ใน 3 ขั้น</h2></div>
-  <div class="how"><div><b>01</b>เลือกชิ้นที่ชอบแล้วบิด ราคาที่บิดต้องลงท้ายด้วย 0</div><div><b>02</b>บิดช่วง 5 นาทีสุดท้าย เวลาจะต่อให้อีก 5 นาที</div><div><b>03</b>ผู้ชนะเห็นชื่อบัญชี PromptPay ของศิลปินก่อนโอน แล้วโอนตรง</div></div></section>
-<section class="band"><h2>เป็นศิลปิน? เปิดประมูลงานของคุณ</h2><a class="btn" href="/new">เริ่มเลย</a></section>
+<section class="alt" id="artists"><div class="in"><div class="sech"><h2>ศิลปินแนะนำ</h2><a href="/artists">ดูศิลปินทั้งหมด →</a></div><div class="cr" id="artistsList"></div></div></section>
+<section class="sec"><div class="xthree"><div><b>💸 โอนตรงถึงศิลปิน</b>เว็บไม่ถือเงินของใคร</div><div><b>✓ ป้ายยืนยันแล้ว</b>ตรวจหลักฐานว่าเป็นเจ้าของงาน</div><div><b>⚑ แจ้งงานน่าสงสัยได้</b>ครบ 3 คนระบบซ่อนงาน · <a href="/about">อ่านเพิ่ม</a></div></div></section>
+<section class="band"><h2>เป็นศิลปิน? เปิดประมูลงานของคุณ</h2><a class="btn" href="/sell">เริ่มเลย</a></section>
 <script src="/app.js"></script>
 <script>
 let list = [];
@@ -74,17 +54,28 @@ function render() {
   let all = closedOnly ? list.filter((a) => a.status !== 'open').sort((x, y) => y.endsAt - x.endsAt) : open.concat(rest);
   const cname = (CATS.find((c) => c[0] === cat) || [])[1];
   if (cname) all = all.filter((a) => a.category === cat);
+  const q = ($('#q').value || '').trim().toLowerCase(), sortBy = $('#sort').value, vonly = $('#vonly').checked;
+  const filtering = !!q || vonly || sortBy !== 'end';
+  if (filtering) { // search looks through everything, not just the open ones
+    all = list.filter((a) => (!cat || a.category === cat) && (closedOnly ? a.status !== 'open' : true));
+    if (q) all = all.filter((a) => [a.title, a.desc, a.sellerName, a.material, a.origin, a.size].join(' ').toLowerCase().includes(q));
+    if (vonly) all = all.filter((a) => a.sellerVerified);
+    const live = (x) => (x.status === 'open' ? 0 : 1);
+    const by = { end: (x, y) => live(x) - live(y) || x.endsAt - y.endsAt, new: (x, y) => y.endsAt - x.endsAt, low: (x, y) => live(x) - live(y) || x.current - y.current, high: (x, y) => live(x) - live(y) || y.current - x.current }[sortBy];
+    all.sort(by);
+  }
   $('#liveTitle').textContent = cname ? 'หมวด: ' + cname : (closedOnly ? 'ประมูลที่ปิดแล้ว' : 'ประมูลที่เปิดอยู่');
   const more = $('#moreBtn');
-  const shown = cname || showAll ? all : all.slice(0, 8);
-  more.hidden = !cname && all.length <= 8;
+  const shown = cname || showAll || filtering ? all : all.slice(0, 8);
+  more.hidden = filtering || (!cname && all.length <= 8);
   more.textContent = cname ? '← ดูทุกหมวด' : (showAll ? 'ย่อ ↑' : 'ดูทั้งหมด →');
   $('#empty').hidden = shown.length > 0;
-  const sig = shown.map((a) => a.id).join() + '|' + cat + closedOnly;
+  $('#empty').textContent = filtering ? 'ไม่พบงานที่ตรงกับคำค้น ลองเปลี่ยนคำหรือเอาตัวกรองออก' : 'ยังไม่มีประมูลที่เปิดอยู่';
+  const sig = shown.map((a) => a.id).join() + '|' + cat + closedOnly + q + sortBy + vonly;
   const fresh = grid.dataset.sig !== sig; // only animate in when the set of cards changed, not on each 10s refresh
   grid.dataset.sig = sig;
   grid.innerHTML = shown.map((a) => `
-    <a class="card ${fresh ? 'rv' : ''}" href="/auction?id=${esc(a.id)}">
+    <a class="card ${fresh ? 'rv' : ''}" href="${esc(workUrl(a))}">
       <span class="pw fitbg" style="--bg:url(${esc(a.images[0])})"><img class="ph" alt="" loading="lazy" style="view-transition-name:art-${esc(a.id)}" src="${esc(a.images[0])}">
       ${a.status === 'open' ? (a.type === 'fixed' ? '<span class="live">● พร้อมขาย</span>' : '<span class="live">● Live</span>') : `<span class="live end">${a.type === 'fixed' && a.status === 'closed' ? 'ขายแล้ว' : 'ปิดแล้ว'}</span>`}</span>
       <div class="b">
@@ -96,27 +87,26 @@ function render() {
     </a>`).join('');
   if (fresh) fxReveal(grid);
   const f = open[0], fe = $('#feat');
-  if (f) { fe.hidden = false; fe.href = '/auction?id=' + encodeURIComponent(f.id); fe.innerHTML = `<div class="im"><img alt="" src="${esc(f.images[0])}"></div><div class="r"><div><b>${esc(f.title)}</b><div class="muted">โดย ${esc(f.sellerName)}</div></div><div style="text-align:right"><div class="cap">ราคาปัจจุบัน</div><div class="price">${baht(f.current)}</div></div></div>`; } else fe.hidden = true;
-  // categories (counts from real data)
-  $('#cats').innerHTML = CATS.map(([k, n, im]) => {
-    const xs = list.filter((a) => a.category === k), min = xs.length ? Math.min(...xs.map((a) => a.startPrice)) : 0;
-    return `<a class="catc" href="/?cat=${k}#live" data-cat="${k}"><div class="stack">${(xs.length ? xs.slice(0, 3).map((a) => a.images[0]) : im.map((i) => '/demo/' + i + '.svg')).map((u) => `<span class="fitbg" style="--bg:url(${esc(u)})"><img src="${esc(u)}" alt=""></span>`).join('') || '<span class="catempty"></span>'}</div><b>${n}</b><div class="m"><span>${xs.length} ชิ้น</span><span>${min ? 'เริ่ม ' + baht(min) : 'ยังไม่มีงาน'}</span></div></a>`;
-  }).join('');
+  if (f) { fe.hidden = false; fe.href = workUrl(f); fe.innerHTML = `<div class="im"><img alt="" src="${esc(f.images[0])}"></div><div class="r"><div><b>${esc(f.title)}</b><div class="muted">โดย ${esc(f.sellerName)}</div></div><div style="text-align:right"><div class="cap">ราคาปัจจุบัน</div><div class="price">${baht(f.current)}</div></div></div>`; } else fe.hidden = true;
+  // categories as compact chips
+  $('#cats').innerHTML = `<a href="/#live" data-cat="" class="${cat ? '' : 'on'}">ทั้งหมด</a>` + CATS.map(([k, n]) => `<a href="/?cat=${k}#live" data-cat="${k}" class="${cat === k ? 'on' : ''}">${n} (${list.filter((a) => a.category === k).length})</a>`).join('');
   // artists (grouped from real data)
   const by = {};
   list.forEach((a) => { (by[a.sellerKey] = by[a.sellerKey] || { name: a.sellerName, key: a.sellerKey, n: 0, open: 0 }); by[a.sellerKey].n++; if (a.status === 'open') by[a.sellerKey].open++; });
-  $('#artistsList').innerHTML = Object.values(by).sort((x, y) => y.open - x.open || y.n - x.n).slice(0, 8).map((s) =>
-    `<a class="ac" href="/artist?k=${esc(s.key)}"><span class="av">${esc(s.name.trim().charAt(0).toUpperCase())}</span><span><b>${esc(s.name)}</b><br><span class="muted">${s.n} ชิ้น · เปิดประมูลอยู่ ${s.open} ชิ้น</span></span></a>`).join('') || '<p class="muted">ยังไม่มีศิลปิน</p>';
+  $('#artistsList').innerHTML = Object.values(by).sort((x, y) => y.open - x.open || y.n - x.n).slice(0, 6).map((s) =>
+    `<a class="ac" href="${esc(artistUrl(s))}"><span class="av">${esc(s.name.trim().charAt(0).toUpperCase())}</span><span><b>${esc(s.name)}</b><br><span class="muted">${s.n} ชิ้น · เปิดประมูลอยู่ ${s.open} ชิ้น</span></span></a>`).join('') || '<p class="muted">ยังไม่มีศิลปิน</p>';
   // ticker (open auctions, clickable)
-  const items = open.slice(0, 8).map((a) => `<a href="/auction?id=${esc(a.id)}">${esc(a.title)} ${baht(a.current)}</a>`);
+  const items = open.slice(0, 8).map((a) => `<a href="${esc(workUrl(a))}">${esc(a.title)} ${baht(a.current)}</a>`);
   if (items.length) { const t = items.join(' &nbsp;·&nbsp; '), h = t + ' &nbsp;·&nbsp; ' + t; if ($('#tk').dataset.h !== h) { $('#tk').dataset.h = h; $('#tk').innerHTML = h; } }
   tick();
 }
+let qt; $('#q').addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(render, 150); });
+$('#sort').addEventListener('change', render); $('#vonly').addEventListener('change', render);
 document.addEventListener('click', (e) => {
   const m = e.target.closest('#moreBtn');
   if (m) { e.preventDefault(); if (cat) { cat = ''; history.replaceState(null, '', '/#live'); } else showAll = !showAll; render(); }
   const c = e.target.closest('[data-cat]');
-  if (c) { e.preventDefault(); cat = c.dataset.cat; history.replaceState(null, '', '/?cat=' + cat + '#live'); render(); document.getElementById('live').scrollIntoView(); }
+  if (c) { e.preventDefault(); cat = c.dataset.cat; history.replaceState(null, '', cat ? '/?cat=' + cat + '#live' : '/#live'); render(); }
 });
 function tick() {
   document.querySelectorAll('[data-end]').forEach((el) => { el.textContent = fmtLeft(Number(el.dataset.end) - nowMs()); });
@@ -127,18 +117,7 @@ async function load() {
     syncClock(d.now); list = d.auctions; render();
   } catch (e) { $('#grid').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
 }
-(function sim() {
-  let p = 800, t = 281;
-  const f = (n) => [Math.floor(n / 3600), Math.floor(n % 3600 / 60), n % 60].map((x) => String(x).padStart(2, '0')).join(':');
-  document.querySelectorAll('[data-b]').forEach((b) => { b.onclick = () => {
-    p += Number(b.dataset.b); let e = '';
-    if (t <= 300) { t += 300; e = ' · ต่อเวลา +5 นาที'; }
-    $('#pr').textContent = baht(p);
-    const d = document.createElement('div'); d.textContent = 'คุณบิด ' + baht(p) + e; $('#lg').prepend(d); $('#tm').textContent = f(t);
-  }; });
-  setInterval(() => { if (t > 0) { t--; $('#tm').textContent = f(t); } }, 1000);
-  const sl = $('#sl'); sl.oninput = () => { const v = baht(Number(sl.value)); $('#sv').textContent = v; $('#a1').textContent = v; };
-})();
+
 renderHeader().then(load);
 renderFooter();
 let polls = 0;

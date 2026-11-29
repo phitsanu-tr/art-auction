@@ -8,13 +8,31 @@ const { loadAuction } = require('../lib/auctions');
 const sellers = require('../lib/sellers');
 const social = require('../lib/social');
 const files = require('../lib/files');
+const adm = require('../lib/admin');
 
 module.exports = wrap(async (req, res) => {
   const now = Date.now();
   if (req.method === 'GET') {
     const q = req.query || {};
     const viewer = await currentUser(req);
-    if (q.op === 'artist') return send(res, 200, await social.artistPage(q.k, viewer, now));
+    if (q.op === 'sitemap') {
+      const base = (process.env.BASE_URL || '').replace(/\/$/, '') || 'https://' + (req.headers.host || 'localhost');
+      res.statusCode = 200; res.setHeader('Content-Type', 'application/xml; charset=utf-8'); res.setHeader('Cache-Control', 'public, max-age=3600');
+      return res.end(await require('../lib/cron').sitemap(base, now));
+    }
+    if (q.op === 'cron') { // Vercel Cron sends Authorization: Bearer $CRON_SECRET
+      const secret = process.env.CRON_SECRET;
+      const prod = process.env.NODE_ENV === 'production' || process.env.VERCEL;
+      if (secret ? req.headers.authorization !== 'Bearer ' + secret : prod) throw fail(403, 'ไม่ได้รับอนุญาต');
+      return send(res, 200, await require('../lib/cron').run(now));
+    }
+    if (q.op === 'admin-stats') return send(res, 200, await require('../lib/admin').stats(await requireUser(req), now));
+    if (q.op === 'admin-users') return send(res, 200, { users: await require('../lib/admin').userList(await requireUser(req), q.q) });
+    if (q.op === 'admin-audit') return send(res, 200, { log: await require('../lib/admin').auditList(await requireUser(req)) });
+    if (q.op === 'saved') return send(res, 200, await social.savedList(await requireUser(req), now));
+    if (q.op === 'mystats') return send(res, 200, await social.myStats(await requireUser(req), now));
+    if (q.op === 'artists') return send(res, 200, await social.artistList());
+    if (q.op === 'artist') return send(res, 200, await social.artistPage(q.h ? await social.keyForHandle(String(q.h).toLowerCase()) : q.k, viewer, now));
     if (q.op === 'comments') {
       const a = await loadAuction(q.id, now);
       if (a.hidden && !(viewer && (viewer.id === a.sellerId || sellers.isAdmin(viewer)))) throw fail(404, 'ไม่พบประมูลนี้');
@@ -50,9 +68,10 @@ module.exports = wrap(async (req, res) => {
       await sellers.apply(user, b); await social.ensureKey(user.id);
       return send(res, 200, { user: publicUser(user) });
     }
-    case 'decide': { const u = await sellers.decide(user, b.uid, b.decision, b.note); return send(res, 200, { status: u.seller.status }); }
-    case 'admin-auction': return send(res, 200, await social.adminAuction(user, b.id, b.action));
-    case 'admin-ban': return send(res, 200, await social.adminBan(user, b.uid));
+    case 'decide': { const u = await sellers.decide(user, b.uid, b.decision, b.note); await adm.audit(user, 'decide:' + b.decision, b.uid, b.note); return send(res, 200, { status: u.seller.status }); }
+    case 'admin-auction': { const r = await social.adminAuction(user, b.id, b.action); await adm.audit(user, 'auction:' + b.action, b.id); return send(res, 200, r); }
+    case 'admin-dispute': { const r = await require('../lib/orders').resolve(user, b.id, b.resolution); await adm.audit(user, 'dispute:resolve', b.id, b.resolution); return send(res, 200, r); }
+    case 'admin-ban': { const r = await social.adminBan(user, b.uid); await adm.audit(user, 'ban', b.uid); return send(res, 200, r); }
     default: throw fail(400, 'คำสั่งไม่ถูกต้อง');
   }
 });

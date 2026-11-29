@@ -29,6 +29,11 @@
       <div class="two"><div class="field"><label for="size">ขนาด (ไม่บังคับ)</label><input id="size" type="text" maxlength="60"></div><div class="field"><label for="material">วัสดุ (ไม่บังคับ)</label><input id="material" type="text" maxlength="60"></div></div>
       <div class="field"><label for="origin">แหล่งที่มา (ไม่บังคับ)</label><input id="origin" type="text" maxlength="60"></div>
       <div class="field" id="priceRow" hidden><label for="price">ราคาขาย (ลงท้ายด้วย 0)</label><input id="price" type="number" step="10" min="10"></div>
+      <details class="xadv" id="advRow" hidden open><summary>ราคาซื้อเลย และการนับเวลา</summary>
+        <div class="field"><label for="buynow">ราคาซื้อเลย (ลงท้ายด้วย 0, เว้นว่างเพื่อไม่มี)</label><input id="buynow" type="number" inputmode="numeric" step="10" min="30"></div>
+        <div class="field"><label style="display:flex;gap:8px;align-items:center;font-weight:400"><input id="afb" type="checkbox" style="width:auto"> เริ่มนับถอยหลังเมื่อมีคนบิดครั้งแรก</label>
+          <select id="runh" hidden><option value="24">ปิดใน 24 ชม. หลังบิดแรก</option><option value="48" selected>ปิดใน 48 ชม. หลังบิดแรก</option><option value="72">ปิดใน 72 ชม. หลังบิดแรก</option></select>
+          <div class="hint">ปิดตัวเลือกนี้ เวลาปิดจะตั้งเป็น 7 วันนับจากตอนที่บันทึก</div></div></details>
       <div class="field"><label>รูปผลงาน (1–4 รูป รูปแรกเป็นรูปหน้าปก)</label>
         <div class="prev" id="cur"></div>
         <input id="imgs" type="file" accept="image/*" multiple>
@@ -42,7 +47,7 @@
     <div id="msg" hidden></div>
     <div style="display:flex;flex-wrap:wrap;gap:10px">
       <button class="btn" id="go" type="submit">บันทึก</button>
-      <a class="btn ghost" id="back" href="/me">ยกเลิก</a>
+      <a class="btn ghost" id="back" href="/account">ยกเลิก</a>
       <button class="btn ghost" id="del" type="button" hidden style="margin-left:auto;color:#8A2F08;border-color:#8A2F08">ลบงานนี้</button>
     </div>
     <div class="note" id="delnote" hidden>ลบได้เฉพาะงานที่ยังไม่มีคนบิทหรือซื้อ และสิทธิ์ลงงานของเดือนนี้จะคืนให้</div>
@@ -51,7 +56,7 @@
 <script src="/app.js"></script>
 <script>
 $('#cat').innerHTML = catOptions();
-const id = new URLSearchParams(location.search).get('id');
+const id = ((/^\/art\/([a-f0-9]{8})\/edit/.exec(location.pathname)) || [])[1] || '';
 (async () => {
   const hp = renderHeader(); renderFooter(); const me = await hp;
   const gate = $('#gate');
@@ -60,7 +65,7 @@ const id = new URLSearchParams(location.search).get('id');
   try { a = await api('/api/auctions/' + encodeURIComponent(id)); } catch (e) { gate.innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
   if (!a.isSeller) { gate.innerHTML = '<div class="err">แก้ไขได้เฉพาะผู้ขายของงานนี้</div>'; return; }
   if (a.status !== 'open') { gate.innerHTML = '<div class="note">ประมูลนี้ปิดแล้ว แก้ไขไม่ได้</div>'; return; }
-  $('#f').hidden = false; $('#back').href = '/auction?id=' + a.id;
+  $('#f').hidden = false; $('#back').href = workUrl(a);
   const hasBids = a.bidCount > 0;
   const off = new Set(); let added = [];
   const drawPhotos = () => {
@@ -75,6 +80,7 @@ const id = new URLSearchParams(location.search).get('id');
     const fixed = a.type === 'fixed';
     $('#mode').textContent = fixed ? 'ยังไม่มีคนซื้อ แก้ได้เต็มที่ รวมถึงราคาขาย ยกเว้นเวลาที่ลงขาย (ถ้าต้องเปลี่ยนให้ลบแล้วลงใหม่)' : 'ยังไม่มีคนบิท แก้ได้เต็มที่ ยกเว้นราคาเริ่มต้นและเวลาปิด (ถ้าต้องเปลี่ยนให้ลบแล้วลงใหม่)';
     if (fixed) { $('#priceRow').hidden = false; $('#price').value = a.current; }
+    else { $('#advRow').hidden = false; $('#buynow').value = a.buyNow || ''; $('#afb').checked = !!a.afterFirstBid; $('#runh').value = String(a.runMs ? a.runMs / 36e5 : 48); $('#runh').hidden = !a.afterFirstBid; $('#afb').onchange = () => { $('#runh').hidden = !$('#afb').checked; }; }
     $('#title').value = a.title; $('#cat').value = a.category || 'animals'; $('#desc').value = a.desc || '';
     $('#size').value = a.size || ''; $('#material').value = a.material || ''; $('#origin').value = a.origin || '';
     drawPhotos();
@@ -94,13 +100,14 @@ const id = new URLSearchParams(location.search).get('id');
       const body = hasBids ? { appendDesc: $('#extra').value }
         : { title: $('#title').value, category: $('#cat').value, desc: $('#desc').value, size: $('#size').value, material: $('#material').value, origin: $('#origin').value, keep: a.images.map((_, i) => i).filter((i) => !off.has(i)), add: added };
       if (a.type === 'fixed' && !hasBids) body.price = Number($('#price').value);
+      if (a.type !== 'fixed' && !hasBids) { body.buyNow = $('#buynow').value ? Number($('#buynow').value) : null; body.afterFirstBid = $('#afb').checked; body.runHours = Number($('#runh').value); }
       await api('/api/auctions/' + a.id, body, 'PUT');
-      location.href = '/auction?id=' + a.id;
+      location.href = workUrl(a);
     } catch (err) { showMsg($('#msg'), err.message); btn.disabled = false; }
   };
   $('#del').onclick = async () => {
     if (!confirm('ลบงานนี้ถาวร? ย้อนกลับไม่ได้')) return;
-    try { await api('/api/auctions/' + a.id, undefined, 'DELETE'); location.href = '/me'; }
+    try { await api('/api/auctions/' + a.id, undefined, 'DELETE'); location.href = '/account'; }
     catch (err) { showMsg($('#msg'), err.message); }
   };
 })();

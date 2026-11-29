@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /account
+Disallow: /review
+Disallow: /login
+Disallow: /sell
+
+Sitemap: https://siamcraft.art/sitemap.xml

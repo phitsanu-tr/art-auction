@@ -22,6 +22,7 @@ module.exports = wrap(async (req, res) => {
     const u = await currentUser(req);
     if (!u || (u.id !== a.sellerId && !(a.status === 'closed' && u.id === a.winnerId))) throw fail(403, 'ไม่มีสิทธิ์ดู QR');
     const seller = u.id === a.sellerId ? u : await store.getJSON('user:' + a.sellerId);
+    if (u.id !== a.sellerId && require('../lib/payout').holdUntil(seller)) throw fail(403, 'ผู้ขายเพิ่งเปลี่ยนข้อมูลรับเงิน ระบบพักการแสดงชั่วคราว')
     return sendImage(res, await files.readQr(seller), 'private, no-store');
   }
   if (q.slip) {

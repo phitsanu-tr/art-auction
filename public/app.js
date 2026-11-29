@@ -1,5 +1,7 @@
 // Shared helpers for every page.
 const SITE_NAME = 'SiamCraft';
+// Contact channel shown in the footer and in terms/privacy. Fill in once the real address exists.
+const SUPPORT = { email: '', line: '' };
 const TAGLINE = 'จากมือศิลปิน ถึงมือคุณ';
 // [key, name, group]; keep keys in sync with CATEGORIES in lib/auctions.js
 const CATEGORIES = [['painting', 'ภาพวาด', 'งานศิลปะ'], ['drawing', 'ภาพประกอบและวาดเส้น', 'งานศิลปะ'], ['print', 'ภาพถ่ายและภาพพิมพ์', 'งานศิลปะ'], ['clay', 'งานปั้นและเซรามิก', 'งานศิลปะ'], ['craft', 'งานคราฟต์แฮนด์เมด', 'งานศิลปะ'],
@@ -11,12 +13,15 @@ function catOptions() {
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const baht = (n) => '฿' + Number(n).toLocaleString('th-TH');
+const workUrl = (a) => '/art/' + a.id;
+const artistUrl = (s) => (s && s.handle ? '/@' + s.handle : '/artist/' + (s && s.key || s && s.sellerKey || s));
+const bahtX = (n) => '฿' + Number(n).toLocaleString('th-TH', { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 });
 
 async function api(path, body, method) {
   const opts = body === undefined && !method ? {} : { method: method || 'POST', headers: { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) };
   const r = await fetch(path, opts);
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(j.error || 'เกิดข้อผิดพลาด'), { status: r.status });
+  if (!r.ok) throw Object.assign(new Error(j.error || 'เกิดข้อผิดพลาด'), { status: r.status, data: j });
   return j;
 }
 
@@ -37,9 +42,9 @@ const fmtDate = (t) => new Date(t).toLocaleString('th-TH', { dateStyle: 'medium'
 
 // The header is drawn at once (nav links are static); only the login area waits for /api/me.
 // The last known login state is cached so it paints right away without flicker.
-const navRight = (u) => `${u ? `<a class="bell" href="/me#notif" aria-label="แจ้งเตือน" aria-haspopup="dialog" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>${u.unread ? `<b>${u.unread > 9 ? '9+' : u.unread}</b>` : ''}</a><a href="/me">${esc(u.name)}</a><a href="/api/auth/logout">ออกจากระบบ</a>`
+const navRight = (u) => `${u ? `<a class="bell" href="/account/notifications" aria-label="แจ้งเตือน" aria-haspopup="dialog" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>${u.unread ? `<b>${u.unread > 9 ? '9+' : u.unread}</b>` : ''}</a><a href="/account">${esc(u.name)}</a><a href="/api/auth/logout">ออกจากระบบ</a>`
   : `<a class="lg" href="/login?next=${encodeURIComponent(location.pathname + location.search)}">เข้าสู่ระบบ</a>`}
-  <a class="cta" href="/new">ลงงานขาย</a>`;
+  <a class="cta" href="/sell">ลงงานขาย</a>`;
 // Bell panel: opens under the bell with the latest notifications; marks them read once shown.
 function closeBell() { const p = document.getElementById('bellp'); if (p) p.remove(); const b = document.querySelector('.hdr .bell'); if (b) b.setAttribute('aria-expanded', 'false'); }
 async function openBell(bell) {
@@ -47,7 +52,7 @@ async function openBell(bell) {
   p.id = 'bellp'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'แจ้งเตือน');
   const r = bell.getBoundingClientRect(), w = Math.min(380, window.innerWidth - 16);
   p.style.cssText = `top:${Math.round(r.bottom + 8)}px;width:${w}px;left:${Math.max(8, Math.min(window.innerWidth - w - 8, Math.round(r.right - w)))}px`;
-  p.innerHTML = '<div class="bh"><b>แจ้งเตือน</b></div><div class="bl"><div class="be">กำลังโหลด...</div></div><a class="bf" href="/me#notif">ดูทั้งหมด</a>';
+  p.innerHTML = '<div class="bh"><b>แจ้งเตือน</b></div><div class="bl"><div class="be">กำลังโหลด...</div></div><a class="bf" href="/account/notifications">ดูทั้งหมด</a>';
   document.body.appendChild(p); bell.setAttribute('aria-expanded', 'true');
   const ago = (t) => { const m = Math.max(0, Math.round((Date.now() - t) / 6e4)); return m < 1 ? 'เมื่อสักครู่' : m < 60 ? m + ' นาทีที่แล้ว' : m < 1440 ? Math.round(m / 60) + ' ชม. ที่แล้ว' : fmtDate(t); };
   try {
@@ -81,7 +86,7 @@ async function renderHeader() {
   <header class="hdr">
     <a class="brand" href="/"><i></i>${esc(SITE_NAME)}<small class="tag">${esc(TAGLINE)}</small></a>
     <nav class="nav">
-      <span class="nl"><a href="/">ผลงาน</a><a href="/#artists">ศิลปิน</a><a href="/#how">วิธีประมูล</a><a href="/plans">แพ็กเกจ</a><a href="/#about">เกี่ยวกับเรา</a></span>
+      <span class="nl"><a href="/">ผลงาน</a><a href="/artists">ศิลปิน</a><a href="/how">วิธีประมูล</a><a href="/plans">แพ็กเกจ</a><a href="/about">เกี่ยวกับเรา</a></span>
       <span class="nr">${navRight(cached)}</span>
     </nav>
   </header>`);
@@ -123,10 +128,12 @@ function renderFooter() {
   document.body.insertAdjacentHTML('beforeend', `<footer><div class="ft2">
     <div><div class="flogo">${esc(SITE_NAME)}</div><p class="muted" style="max-width:320px">${esc(TAGLINE)} ประมูลและซื้อขายงานศิลปะและงานคราฟต์จากศิลปินไทย ผู้ชนะโอนเงินตรงถึงศิลปิน</p>
       <a class="btn o" style="display:inline-block;width:auto;padding:0 22px" href="https://www.facebook.com/groups/1811870232826503/" target="_blank" rel="noopener">กลุ่ม Sea Glass Thailand</a></div>
-    <div><b>ตลาด</b><a href="/#live">ประมูลที่เปิดอยู่</a><a href="/?closed=1#live">ปิดแล้ว</a><a href="/#categories">หมวดงาน</a></div>
-    <div><b>${esc(SITE_NAME)}</b><a href="/#about">เกี่ยวกับเรา</a><a href="/#how">วิธีประมูล</a><a href="/#faq">คำถามที่พบบ่อย</a><a href="/plans">แพ็กเกจผู้ขาย</a><a href="/help">ช่วยเหลือ</a><a href="/help#report">แจ้งงานละเมิด</a><a href="/terms">เงื่อนไขการใช้งาน</a><a href="/privacy">ความเป็นส่วนตัว</a></div>
-    <div><b>บัญชี</b><a href="/login">เข้าสู่ระบบ</a><a href="/new">ลงงานขาย</a><a href="/me">โปรไฟล์</a></div>
+    <div><b>ตลาด</b><a href="/#live">ประมูลที่เปิดอยู่</a><a href="/?closed=1#live">ปิดแล้ว</a><a href="/artists">ศิลปินทั้งหมด</a></div>
+    <div><b>${esc(SITE_NAME)}</b><a href="/about">เกี่ยวกับเรา</a><a href="/how">วิธีประมูล</a><a href="/how#faq">คำถามที่พบบ่อย</a><a href="/plans">แพ็กเกจผู้ขาย</a><a href="/help">ช่วยเหลือ</a><a href="/help#report">แจ้งงานละเมิด</a><a href="/terms">เงื่อนไขการใช้งาน</a><a href="/privacy">ความเป็นส่วนตัว</a></div>
+    <div><b>ติดต่อเรา</b>${SUPPORT.email ? `<a href="mailto:${esc(SUPPORT.email)}">${esc(SUPPORT.email)}</a>` : ''}${SUPPORT.line ? `<a href="${esc(SUPPORT.line.startsWith('http') ? SUPPORT.line : 'https://line.me/R/ti/p/' + SUPPORT.line)}" target="_blank" rel="noopener">LINE ${esc(SUPPORT.line.startsWith('http') ? '' : SUPPORT.line)}</a>` : ''}<a href="/help#report">ศูนย์ช่วยเหลือ</a></div>
+    <div><b>บัญชี</b><a href="/login">เข้าสู่ระบบ</a><a href="/sell">ลงงานขาย</a><a href="/account">โปรไฟล์</a></div>
   </div><div class="ftr"><span>© ${esc(SITE_NAME)} · ${esc(TAGLINE)}</span><span>ผู้ชนะโอนเงินตรงถึงศิลปิน ไม่ผ่านเว็บ</span></div></footer>`);
+  if (SUPPORT.email) document.querySelectorAll('.todo').forEach((el) => { if (el.textContent.includes('[อีเมลติดต่อ]')) el.outerHTML = `<a href="mailto:${esc(SUPPORT.email)}">${esc(SUPPORT.email)}</a>`; });
 }
 
 function planName(me) { const p = (me.plans || []).find((x) => x.id === me.user.plan); return p ? p.name : me.user.plan; }

@@ -3,7 +3,16 @@
   "outputDirectory": "public",
   "cleanUrls": true,
   "regions": ["sin1"],
-  "rewrites": [{ "source": "/a/:id", "destination": "/api/share?id=:id" }, { "source": "/s/:k", "destination": "/api/share?s=:k" }],
+  "functions": { "api/share.js": { "includeFiles": "public/*.html" } },
+  "crons": [{ "path": "/api/hub?op=cron", "schedule": "0 1 * * *" }],
+  "rewrites": [
+    { "source": "/sitemap.xml", "destination": "/api/hub?op=sitemap" },
+    { "source": "/account/:tab", "destination": "/account" },
+    { "source": "/art/:id/edit", "destination": "/edit" },
+    { "source": "/art/:slug", "destination": "/api/share?slug=:slug" },
+    { "source": "/artist/:k", "destination": "/api/share?k=:k" },
+    { "source": "/@:h", "destination": "/api/share?h=:h" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

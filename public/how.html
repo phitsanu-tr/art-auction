@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>วิธีใช้งาน · SiamCraft</title>
+<meta name="description" content="วิธีประมูล ซื้อ และขายงานบน SiamCraft พร้อมคำถามที่พบบ่อย">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&family=Noto+Serif+Thai:ital,wght@1,400&family=Prompt:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<main class="sec" style="padding-bottom:0"><div class="sech"><h1 style="font-family:var(--fd);margin:0">วิธีใช้งาน</h1></div></main>
+<section class="sec" id="how" style="padding-top:0"><div class="sech"><h2>ประมูลง่าย ๆ ใน 3 ขั้น</h2></div>
+  <div class="how"><div><b>01</b>เลือกชิ้นที่ชอบแล้วบิด ราคาที่บิดต้องลงท้ายด้วย 0</div><div><b>02</b>บิดช่วง 5 นาทีสุดท้าย เวลาจะต่อให้อีก 5 นาที</div><div><b>03</b>ผู้ชนะเห็นชื่อบัญชี PromptPay ของศิลปินก่อนโอน แล้วโอนตรง</div></div></section>
+<section class="sec"><div class="sech"><h2>ลองประมูลดู</h2></div><div class="two">
+  <div class="box"><h3>ตัวจำลองการบิด</h3><p>ราคาต้องลงท้ายด้วย 0 และถ้าบิดตอนเหลือไม่เกิน 5 นาที เวลาจะเพิ่ม</p>
+    <div class="muted">ราคาปัจจุบัน</div><div class="bigp" id="pr">฿800</div><div class="muted">เหลือเวลา</div><div class="bigp" id="tm" style="font-size:36px">00:04:41</div>
+    <div class="btns"><button type="button" data-b="50">+฿50</button><button type="button" data-b="100">+฿100</button><button type="button" data-b="200">+฿200</button></div>
+    <div class="log" id="lg"><div>ตัวอย่างเท่านั้น ไม่ใช่การบิดจริง</div></div></div>
+  <div class="box"><h3>ศิลปินได้รับเท่าไร</h3><p>ผู้ชนะโอนตรงถึงคุณ เว็บไม่หักเปอร์เซ็นต์รายชิ้น</p>
+    <label for="sl" style="font-weight:700">ราคาปิดประมูล: <span id="sv">฿1,200</span></label><input id="sl" type="range" min="400" max="5000" step="50" value="1200">
+    <div class="rw"><span>ผู้ชนะโอนให้คุณ</span><b id="a1">฿1,200</b></div><div class="rw"><span>ค่าส่ง (ผู้ซื้อจ่าย)</span><b>฿100</b></div><div class="rw"><span>หักค่าธรรมเนียมรายชิ้น</span><b>฿0</b></div><div class="rw"><span>แพ็กเกจรายเดือน</span><b><a href="/plans">ดูแพ็กเกจ</a></b></div></div>
+</div></section>
+<section class="alt" id="faq"><div class="in"><div class="faq"><div class="sech"><h2>คำถามที่พบบ่อย</h2></div>
+  <details><summary>ต้องจ่ายค่าธรรมเนียมอะไรไหม</summary><p>ผู้ซื้อจ่ายราคาที่ชนะบวกค่าส่ง ศิลปินไม่ถูกหักรายชิ้น มีแพ็กเกจรายเดือนตามจำนวนชิ้นที่ลงประมูล ดูได้ที่หน้า <a href="/plans">แพ็กเกจผู้ขาย</a></p></details>
+  <details><summary>เงินผ่านเว็บไหม</summary><p>ไม่ผ่าน ผู้ชนะโอนเข้า PromptPay ของศิลปินโดยตรง ชื่อบัญชีแสดงให้เห็นก่อนโอน</p></details>
+  <details><summary>ถ้าผู้ชนะไม่โอนเงินทำอย่างไร</summary><p>ผู้ชนะต้องโอนภายใน 24 ชั่วโมง ถ้าเลยกำหนด ศิลปินกด "ผู้ชนะไม่จ่าย" ได้ ระบบบันทึกเป็นครั้งที่ 1 และจำกัดสิทธิ์บิดเมื่อเกิดซ้ำ 2 ครั้ง งานของศิลปินนั้นยังเป็นของศิลปิน สามารถลงขายใหม่ได้</p></details>
+  <details><summary>ถ้าได้งานไม่ตรงปก หรือของไม่มา</summary><p>หลังศิลปินยืนยันรับเงิน ผู้ซื้อกด "แจ้งปัญหา" ในหน้างานได้ ระบบแจ้งศิลปินให้ชี้แจง แล้วแอดมินตรวจและสรุปผลให้ทั้งสองฝ่ายเห็น เนื่องจากเงินโอนตรงถึงศิลปิน SiamCraft ไม่ได้ถือเงินแทนและไม่สามารถบังคับคืนเงินได้ การคืนเงินต้องตกลงกันเอง แต่ผลสรุปและประวัติข้อพิพาทมีผลต่อสถานะบัญชีของผู้ขาย แนะนำให้ถ่ายวิดีโอตอนเปิดกล่องเก็บไว้เป็นหลักฐาน</p></details>
+  <details><summary>ล็อกอินได้ด้วยอะไร</summary><p>LINE, Facebook, Google หรืออีเมลรับรหัสยืนยัน</p></details>
+  <details><summary>ส่งงานอย่างไร</summary><p>ศิลปินเป็นคนส่ง ค่าส่งคงที่ ฿100 บวก ฿30 สำหรับพื้นที่ห่างไกล</p></details></div></div></section>
+<section class="band"><h2>เป็นศิลปิน? เปิดประมูลงานของคุณ</h2><a class="btn" href="/sell">เริ่มเลย</a></section>
+<script src="/app.js"></script>
+<script>
+(function sim() {
+  let p = 800, t = 281;
+  const f = (n) => [Math.floor(n / 3600), Math.floor(n % 3600 / 60), n % 60].map((x) => String(x).padStart(2, '0')).join(':');
+  document.querySelectorAll('[data-b]').forEach((b) => { b.onclick = () => {
+    p += Number(b.dataset.b); let e = '';
+    if (t <= 300) { t += 300; e = ' · ต่อเวลา +5 นาที'; }
+    $('#pr').textContent = baht(p);
+    const d = document.createElement('div'); d.textContent = 'คุณบิด ' + baht(p) + e; $('#lg').prepend(d); $('#tm').textContent = f(t);
+  }; });
+  setInterval(() => { if (t > 0) { t--; $('#tm').textContent = f(t); } }, 1000);
+  const sl = $('#sl'); sl.oninput = () => { const v = baht(Number(sl.value)); $('#sv').textContent = v; $('#a1').textContent = v; };
+})();
+renderHeader();
+renderFooter();
+</script>
+</body>
+</html>

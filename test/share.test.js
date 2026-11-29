@@ -14,7 +14,7 @@ test('share page carries Open Graph tags for a real auction and escapes text', a
   const r = res();
   await share({ headers: { host: 'x.test' }, url: '/api/share?id=' + a.id }, r);
   assert.match(r.body, /og:title/);
-  assert.ok(!r.body.includes('<b>'));
+  assert.ok(r.body.includes('ศิลปิน&lt;b&gt;'));
   assert.match(r.body, /og:image/);
   assert.match(r.body, /ปลาวาฬ &quot;น้อย&quot;/);
 });
@@ -23,4 +23,10 @@ test('unknown id still returns a generic preview, never an error page', async ()
   const r = res();
   await share({ headers: { host: 'x.test' }, url: '/api/share?id=deadbeef' }, r);
   assert.match(r.body, /SiamCraft/);
+});
+
+test('no id: redirected home', async () => {
+  const r = res(); r.statusCode = 0;
+  await share({ headers: { host: 'x.test' }, url: '/api/share' }, r);
+  assert.strictEqual(r.statusCode, 302);
 });

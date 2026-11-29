@@ -25,17 +25,18 @@
       <div id="paybox"></div>
     </div>
     <div class="au-d">
-      <div class="pane"><h2>ประวัติการบิท</h2><div id="hist"></div></div>
-      <div class="pane"><h2>เรื่องราวของผลงาน</h2><div id="desc" style="white-space:pre-wrap"></div>
+      <div class="xtabs" id="dtabs" role="tablist" style="margin-top:0"></div>
+      <div class="pane" data-d="hist"><h2>ประวัติการบิท</h2><div id="hist"></div></div>
+      <div class="pane" data-d="story"><h2>เรื่องราวของผลงาน</h2><div id="desc" style="white-space:pre-wrap"></div>
         <div id="facts"></div>
         <div class="kv"><span>การจัดส่ง</span><b id="shipinfo"></b></div></div>
-      <div class="pane" id="chpane" hidden><h2>ช่องทางของศิลปิน</h2><div id="chlist"></div><div id="chnote" class="xnote g" hidden></div></div>
-      <div class="pane"><h2>ซื้ออย่างไร</h2>
+      <div class="pane" id="chpane" data-d="story" hidden><h2>ช่องทางของศิลปิน</h2><div id="chlist"></div><div id="chnote" class="xnote g" hidden></div></div>
+      <div class="pane" data-d="story"><h2>ซื้ออย่างไร</h2>
         <ol class="how2"><li>ชนะประมูล</li><li>โอนตรงให้ศิลปิน (PromptPay หรือ QR ของศิลปิน)</li><li>แจ้งชำระพร้อมแนบสลิป</li><li>ศิลปินตรวจยอดแล้วส่งของ</li></ol>
         <div class="muted">เว็บไม่ได้ถือเงินของคุณ การโอนเป็นระหว่างคุณกับศิลปินโดยตรง</div></div>
-      <div class="pane" id="cmpane"><h2 id="cmtitle">ความเห็น</h2><div id="cmlist"></div><div id="cmform"></div></div>
-      <div class="pane" id="morepane" hidden><div class="xh3" style="margin:0"><span>งานอื่นของศิลปิน</span><a id="moreall" href="#">ดูทั้งหมด</a></div><div class="xhs" id="morelist"></div></div>
-      <div id="reportbox"></div>
+      <div class="pane" id="cmpane" data-d="cm"><h2 id="cmtitle">ความเห็น</h2><div id="cmlist"></div><div id="cmform"></div></div>
+      <div class="pane" id="morepane" data-d="more" hidden><div class="xh3" style="margin:0"><span>งานอื่นของศิลปิน</span><a id="moreall" href="#">ดูทั้งหมด</a></div><div class="xhs" id="morelist"></div></div>
+      <div id="reportbox" data-d="story"></div>
     </div>
   </div>
   <div id="bar" class="abar" hidden><div><div class="muted">ราคาปัจจุบัน</div><b id="barp"></b></div><div><div class="muted">เหลือเวลา</div><b id="bart"></b></div><button class="btn" id="barbtn" type="button">บิท</button></div>
@@ -43,7 +44,7 @@
 <script src="/vendor/qrcode.js"></script>
 <script src="/app.js"></script>
 <script>
-const id = new URLSearchParams(location.search).get('id');
+const id = ((/^\/art\/([a-f0-9]{8})/.exec(location.pathname)) || [])[1] || '';
 let a = null, me = { user: null }, amount = 0, payKey = '', remote = false, busy = false;
 
 const loginUrl = () => '/login?next=' + encodeURIComponent(location.pathname + location.search);
@@ -60,8 +61,9 @@ function renderStatic() {
   $('#facts').innerHTML = [['ขนาด', a.size], ['วัสดุ', a.material], ['แหล่งที่มา', a.origin]].filter((x) => x[1]).map((x) => `<div class="kv"><span>${x[0]}</span><b>${esc(x[1])}</b></div>`).join('');
   $('#shipinfo').textContent = baht(a.shipping) + ' (พื้นที่ห่างไกล +' + baht(a.remoteExtra) + ')';
   {
+    const cb = $('#cardbtn'); if (cb) cb.onclick = downloadCard;
     $('#sharebtn').onclick = async () => {
-      const url = location.origin + '/a/' + a.id;
+      const url = location.origin + workUrl(a);
       try { await navigator.clipboard.writeText(url); $('#sharebtn').textContent = 'คัดลอกแล้ว'; } catch { prompt('คัดลอกลิงก์นี้', url); }
     };
   }
@@ -104,7 +106,7 @@ function renderBid() {
   const waiting = a.afterFirstBid && !a.bidCount;
   let action;
   if (!me.user) action = `<a class="btn" href="${loginUrl()}">เข้าสู่ระบบเพื่อบิท</a>`;
-  else if (a.isSeller) action = `<div class="note">คุณเป็นผู้ขายงานนี้ บิทเองไม่ได้</div><a class="btn ghost" href="/edit?id=${esc(a.id)}">แก้ไขงานนี้</a>`;
+  else if (a.isSeller) action = `<div class="note">คุณเป็นผู้ขายงานนี้ บิทเองไม่ได้</div><a class="btn ghost" href="/art/${esc(a.id)}/edit">แก้ไขงานนี้</a>`;
   else if (me.user.blocked) action = `<div class="err">บัญชีของคุณถูกจำกัดสิทธิ์การบิท เพราะไม่ได้ชำระเงินหลายครั้ง</div>`;
   else if (canBuy && confirmBuy) action = `<div class="xnote"><b>ยืนยันซื้อ ${baht(a.buyNow)}?</b> จบประมูลทันที งานจะเป็นของคุณ และต้องโอนเงินภายใน 24 ชั่วโมง ถ้าไม่โอนจะถูกบันทึก</div><div class="xbtns"><button class="xbtn" id="buyno">ยกเลิก</button><button class="xbtn p" id="buyok">ยืนยันซื้อ ${baht(a.buyNow)}</button></div>`;
   else if (canBuy) action = `<div class="xbtns"><button class="xbtn" id="buybtn">ซื้อเลย ${baht(a.buyNow)}</button>${bidOk ? `<button class="xbtn p" id="bidbtn">ประมูล ${baht(amount)}</button>` : ''}</div>`;
@@ -143,7 +145,7 @@ function renderFixed(box) {
   setBadge(); syncBar();
   let action;
   if (!me.user) action = `<a class="btn" href="${loginUrl()}">เข้าสู่ระบบเพื่อซื้อ</a>`;
-  else if (a.isSeller) action = `<div class="note">คุณเป็นผู้ขายงานนี้ ซื้อเองไม่ได้</div><a class="btn ghost" href="/edit?id=${esc(a.id)}">แก้ไขงานนี้</a>`;
+  else if (a.isSeller) action = `<div class="note">คุณเป็นผู้ขายงานนี้ ซื้อเองไม่ได้</div><a class="btn ghost" href="/art/${esc(a.id)}/edit">แก้ไขงานนี้</a>`;
   else if (me.user.blocked) action = `<div class="err">บัญชีของคุณถูกจำกัดสิทธิ์ เพราะไม่ได้ชำระเงินหลายครั้ง</div>`;
   else if (confirmBuy) action = `<div class="note"><b>ยืนยันซื้อ ${baht(a.current)}?</b> งานจะเป็นของคุณทันที และต้องโอนเงินภายใน 24 ชั่วโมง ถ้าไม่โอนจะถูกบันทึกและอาจถูกจำกัดสิทธิ์</div><button class="btn" id="buyok">ยืนยันซื้อ ${baht(a.current)}</button><button class="btn ghost" id="buyno" type="button">ยกเลิก</button>`;
   else action = `<button class="btn" id="buybtn">ซื้อเลย ${baht(a.current)}</button>`;
@@ -189,7 +191,14 @@ function syncBar() {
   $('#barp').textContent = baht(a.current);
   $('#barbtn').textContent = a.type === 'fixed' ? 'ซื้อเลย ' + baht(a.current) : (a.buyNow && a.minNext >= a.buyNow ? 'ซื้อเลย ' + baht(a.buyNow) : 'บิท ' + baht(a.minNext));
 }
+const DTABS = [['story', 'เรื่องราว'], ['hist', 'ประวัติบิด'], ['cm', 'ความเห็น'], ['more', 'งานอื่น']];
+function showD(k) {
+  document.querySelectorAll('.au-d [data-d]').forEach((e) => e.classList.toggle('xg-off', e.dataset.d !== k));
+  $('#dtabs').innerHTML = DTABS.filter(([t]) => t !== 'hist' || a.type !== 'fixed').map(([t, l]) => `<button type="button" role="tab" data-k="${t}" class="${t === k ? 'on' : ''}" aria-selected="${t === k}">${l}</button>`).join('');
+  $('#dtabs').querySelectorAll('button').forEach((b) => { b.onclick = () => showD(b.dataset.k); });
+}
 function initBar() {
+  showD(location.hash === '#cm' ? 'cm' : 'story');
   if (a.type === 'fixed') new MutationObserver(renderPayWords).observe($('#paybox'), { childList: true, subtree: true });
   $('#barbtn').onclick = () => { $('#bidbox').scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'center' }); };
   if ('IntersectionObserver' in window) new IntersectionObserver((es) => { boxVisible = es[0].isIntersecting; syncBar(); }).observe($('#bidbox'));
@@ -239,10 +248,15 @@ function steps(p) {
     <li class="${done(3) ? 'done' : ''}">ศิลปินส่งของ${p.tracking ? ' · เลขพัสดุ ' + esc(p.tracking) : ''}</li></ul>`;
 }
 
+function slipCheck(p) {
+  const m = { ok: ['ok', 'สลิปผ่านการตรวจเบื้องต้น: มี QR ถูกรูปแบบและยังไม่เคยใช้กับงานอื่น'], dup: ['err', 'พบสลิปนี้ถูกใช้กับรายการอื่นแล้ว ระวังสลิปซ้ำ'], noqr: ['note', 'ไม่พบ QR บนสลิป ตรวจให้ละเอียดก่อนรับเงิน'], badqr: ['err', 'QR บนสลิปผิดรูปแบบ น่าสงสัย'] }[p.check];
+  if (!m) return '';
+  return `<div class="${m[0]}">${m[1]}<br><small>การตรวจนี้ไม่ได้ยืนยันว่าเงินเข้าจริง กรุณาเช็กยอดในแอปธนาคารก่อนกด "ได้รับเงินแล้ว" ทุกครั้ง</small></div>`;
+}
 async function renderPay() {
   const box = $('#paybox');
   if (a.status !== 'closed' || !a.payment) { box.innerHTML = ''; payKey = ''; return; }
-  const key = a.payment.status + '|' + (a.payment.tracking || '') + '|' + (nowMs() >= a.payment.deadline);
+  const key = a.payment.status + '|' + (a.payment.tracking || '') + '|' + (nowMs() >= a.payment.deadline) + '|' + (a.payment.receivedAt || 0) + '|' + (a.dispute ? a.dispute.status + (a.dispute.reply ? 'r' : '') : '') + '|' + (a.review ? 1 : 0);
   if (key === payKey && !document.hidden) return; // don't wipe a form the user is filling in
   payKey = key;
   const p = a.payment;
@@ -253,6 +267,7 @@ async function renderPay() {
       ${p.status === 'confirmed' ? '<div class="ok">ศิลปินยืนยันรับเงินแล้ว</div>' : ''}
       ${p.status === 'unpaid' ? '<div class="err">รายการนี้ถูกบันทึกว่าไม่ได้ชำระเงิน</div>' : ''}
       ${steps(p)}</div>`;
+    box.insertAdjacentHTML('beforeend', afterSale(p)); bindAfter();
   } else if (a.isSeller) {
     const hasSlip = ['reported', 'confirmed'].includes(p.status);
     const overdue = nowMs() >= p.deadline;
@@ -261,7 +276,9 @@ async function renderPay() {
       ${p.status === 'awaiting' ? `<div class="note">รอผู้ชนะโอนเงิน · กำหนด ${fmtDate(p.deadline)}</div>` : ''}
       ${p.status === 'unpaid' ? '<div class="err">บันทึกว่าผู้ชนะไม่ได้ชำระเงินแล้ว</div>' : ''}
       ${steps(p)}
-      ${hasSlip ? `<div><label>สลิปที่ผู้ชนะแนบ (ยอดที่แจ้ง ${baht(p.amount)})</label><a href="/api/img?id=${esc(a.id)}&slip=1" target="_blank" rel="noopener"><img alt="สลิป" style="max-width:240px;border-radius:12px;border:1px solid var(--line)" src="/api/img?id=${esc(a.id)}&slip=1"></a></div>` : ''}
+      ${p.satang && ['awaiting', 'reported'].includes(p.status) ? `<div class="note">ยอดที่ควรเข้าบัญชีลงท้ายด้วย <b>.${String(p.satang).padStart(2, '0')} บาท</b> (เศษสตางค์เฉพาะรายการนี้)${p.amount ? ' · ยอดเต็ม ' + bahtX(p.amount) : ''}</div>` : ''}
+      ${slipCheck(p)}
+      ${hasSlip ? `<div><label>สลิปที่ผู้ชนะแนบ (ยอดที่แจ้ง ${bahtX(p.amount)})</label><a href="/api/img?id=${esc(a.id)}&slip=1" target="_blank" rel="noopener"><img alt="สลิป" style="max-width:240px;border-radius:12px;border:1px solid var(--line)" src="/api/img?id=${esc(a.id)}&slip=1"></a></div>` : ''}
       <div id="smsg" hidden></div>
       ${p.status === 'reported' ? '<button class="btn" id="b-received">ได้รับเงินแล้ว</button>' : ''}
       ${p.status === 'confirmed' && !p.tracking ? `<div class="field"><label for="trk">เลขพัสดุ</label><input id="trk" type="text" maxlength="40"></div><button class="btn" id="b-shipped">บันทึกการส่งของ</button>` : ''}
@@ -271,7 +288,49 @@ async function renderPay() {
       const b = $('#b-' + act);
       if (b) b.onclick = () => sellerAct(act);
     }
+    box.insertAdjacentHTML('beforeend', afterSale(p)); bindAfter();
   } else box.innerHTML = '';
+}
+
+// ---- after payment: received / dispute / review ----
+const DR = { notreceived: 'ยังไม่ได้รับงาน', notasdescribed: 'งานไม่ตรงปก', damaged: 'งานเสียหายระหว่างส่ง', other: 'อื่น ๆ' };
+function afterSale(p) {
+  if (p.status !== 'confirmed') return '';
+  const d = a.dispute;
+  let h = '';
+  if (d) {
+    h += `<div class="pane" style="border-color:${d.status === 'open' ? 'var(--ink)' : 'var(--line)'}"><h2>${d.status === 'open' ? 'มีการแจ้งปัญหา' : 'ปิดเรื่องแล้ว'}</h2>
+      <div><b>${DR[d.reason] || 'อื่น ๆ'}</b> · ${fmtDate(d.at)}</div><div>${esc(d.detail)}</div>
+      ${d.reply ? `<div class="note"><b>ผู้ขายชี้แจง:</b> ${esc(d.reply)}</div>` : ''}
+      ${d.resolution ? `<div class="ok"><b>สรุปจากแอดมิน:</b> ${esc(d.resolution)}</div>` : ''}
+      ${d.status === 'open' && a.isSeller && !d.reply ? `<div class="field"><label for="drep">ชี้แจงเรื่องนี้</label><textarea id="drep" maxlength="400" rows="3"></textarea></div><button class="btn" id="b-drep">ส่งคำชี้แจง</button>` : ''}
+      ${d.status === 'open' ? '<div class="note">แอดมินจะตรวจสอบและสรุปผล เราไม่ได้ถือเงินแทนทั้งสองฝ่าย การคืนเงินให้ตกลงกันโดยตรง</div>' : ''}
+      <div id="dmsg" hidden></div></div>`;
+  }
+  if (a.isWinner) {
+    const got = p.receivedAt || p.tracking;
+    if (!p.receivedAt && !d) h += `<div class="pane"><h2>ได้รับงานแล้วหรือยัง</h2><div class="muted">กดยืนยันเมื่อของมาถึง เพื่อให้คะแนนศิลปินได้</div><div id="dmsg" hidden></div>
+      <div class="mebtns"><button class="btn" id="b-got">ได้รับงานแล้ว</button><button class="btn ghost" id="b-dis">แจ้งปัญหา</button></div></div>`;
+    if (!d) h += `<div class="pane" id="disform" hidden><h2>แจ้งปัญหา</h2>
+      <div class="field"><label for="drs">เรื่องอะไร</label><select id="drs">${Object.keys(DR).map((k) => `<option value="${k}">${DR[k]}</option>`).join('')}</select></div>
+      <div class="field"><label for="ddt">รายละเอียด (อย่างน้อย 10 ตัวอักษร)</label><textarea id="ddt" maxlength="400" rows="4"></textarea></div>
+      <button class="btn warn" id="b-dsend">ส่งเรื่องให้แอดมิน</button><div id="dmsg2" hidden></div></div>`;
+    if (got && !a.review) h += `<div class="pane"><h2>ให้คะแนนศิลปิน</h2><div class="field"><label>ความพอใจ</label><div id="stars" class="xstars">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-s="${n}" aria-label="${n} ดาว">☆</button>`).join('')}</div></div>
+      <div class="field"><label for="rvt">ข้อความ (ไม่บังคับ)</label><input id="rvt" maxlength="200"></div><button class="btn" id="b-rv">ส่งรีวิว</button><div id="rmsg" hidden></div></div>`;
+  }
+  if (a.review) h += `<div class="pane"><h2>รีวิว</h2><div class="xstars on">${'★'.repeat(a.review.stars)}${'☆'.repeat(5 - a.review.stars)}</div>${a.review.text ? '<div>' + esc(a.review.text) + '</div>' : ''}</div>`;
+  return h;
+}
+function bindAfter() {
+  const on = (sel, fn) => { const b = $(sel); if (b) b.onclick = fn; };
+  const post = async (body, msg) => { try { await api(`/api/auctions/${id}/pay`, body); payKey = ''; await refresh(true); } catch (e) { showMsg($(msg) || $('#dmsg'), e.message, 'err'); } };
+  on('#b-got', () => post({ action: 'received' }));
+  on('#b-dis', () => { $('#disform').hidden = false; $('#disform').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  on('#b-dsend', () => post({ action: 'dispute', reason: $('#drs').value, detail: $('#ddt').value }, '#dmsg2'));
+  on('#b-drep', () => post({ action: 'dispute-reply', reply: $('#drep').value }, '#dmsg'));
+  let stars = 0;
+  document.querySelectorAll('#stars button').forEach((b) => { b.onclick = () => { stars = Number(b.dataset.s); document.querySelectorAll('#stars button').forEach((x) => { x.textContent = Number(x.dataset.s) <= stars ? '★' : '☆'; }); }; });
+  on('#b-rv', () => post({ action: 'review', stars, text: $('#rvt').value }, '#rmsg'));
 }
 
 async function sellerAct(action) {
@@ -288,18 +347,20 @@ async function renderWinnerForm() {
   let info;
   try { info = await api(`/api/auctions/${id}/pay?remote=${remote ? 1 : 0}`); }
   catch (e) { box.innerHTML = `<div class="pane"><div class="err">${esc(e.message)}</div></div>`; return; }
+  if (info.method === 'hold') { box.innerHTML = `<div class="pane"><h2>ยินดีด้วย คุณชนะการประมูล</h2><div class="note">ศิลปินเพิ่งเปลี่ยนข้อมูลรับเงิน เพื่อความปลอดภัยระบบพักการแสดงช่องทางโอนจนถึง ${fmtDate(info.holdUntil)} เวลาโอนของคุณถูกขยายให้แล้ว (โอนได้ภายใน ${fmtDate(info.deadline)}) กลับมาดูอีกครั้งหลังเวลานี้</div></div>`; return; }
   box.innerHTML = `<div class="pane"><h2>ยินดีด้วย คุณชนะการประมูล</h2>
     <div>โอนภายใน ${fmtDate(info.deadline)}</div>
     <div class="two"><div>ราคาที่ชนะ</div><div style="text-align:right">${baht(a.current)}</div>
       <div>ค่าจัดส่ง</div><div style="text-align:right">${baht(a.shipping)}</div>
       <div>พื้นที่ห่างไกล <input type="checkbox" id="rem" ${remote ? 'checked' : ''}> +${baht(a.remoteExtra)}</div><div style="text-align:right">${remote ? baht(a.remoteExtra) : '—'}</div>
-      <div><b>ยอดที่ต้องโอน</b></div><div style="text-align:right"><b>${baht(info.amount)}</b></div></div>
+      <div><b>ยอดที่ต้องโอน</b></div><div style="text-align:right"><b>${bahtX(info.amount)}</b></div></div>
+    ${info.satang ? `<div class="note"><b>โอนตามยอดนี้เป๊ะ รวมเศษสตางค์ .${String(info.satang).padStart(2, '0')}</b><br>เศษสตางค์ใช้เฉพาะรายการนี้ เพื่อให้ศิลปินเช็กยอดเข้าบัญชีได้ตรงงาน</div>` : ''}
     <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
       ${info.method === 'qr'
         ? `<img id="qrimg" alt="QR รับเงินของผู้ขาย" src="${esc(info.qrUrl)}" style="width:240px;max-width:100%;border:1px solid var(--line)">`
-        : `<div class="qr" id="qr" role="img" aria-label="QR PromptPay ยอด ${info.amount} บาท"></div>`}
+        : `<div class="qr" id="qr" role="img" aria-label="QR PromptPay ยอด ${bahtX(info.amount)}"></div>`}
       <div style="display:flex;flex-direction:column;gap:10px;flex:1 1 240px"><div><b>ชื่อบัญชี: ${esc(info.accountName)}</b><br>โปรดตรวจชื่อบัญชีก่อนโอนทุกครั้ง</div>
-        ${info.method === 'qr' ? `<div class="note" style="background:#FDEBE2;border:1px solid #B53F0F;color:#8A2F08;padding:10px 12px"><b>QR นี้ไม่มียอดเงินในตัว</b><br>หลังสแกน กรุณาพิมพ์ยอด <b>${baht(info.amount)}</b> เองให้ตรงกับด้านบน</div>` : ''}</div></div>
+        ${info.method === 'qr' ? `<div class="note" style="background:#FDEBE2;border:1px solid #B53F0F;color:#8A2F08;padding:10px 12px"><b>QR นี้ไม่มียอดเงินในตัว</b><br>หลังสแกน กรุณาพิมพ์ยอด <b>${bahtX(info.amount)}</b> เองให้ตรงกับด้านบน</div>` : ''}</div></div>
     <div class="field"><label for="slip">แนบสลิปการโอน</label><input id="slip" type="file" accept="image/*"></div>
     <div id="pmsg" hidden></div>
     <button class="btn" id="paid">แจ้งว่าโอนแล้ว</button>
@@ -310,7 +371,7 @@ async function renderWinnerForm() {
     const f = $('#slip').files[0];
     if (!f) return showMsg($('#pmsg'), 'กรุณาแนบสลิปก่อน', 'err');
     try {
-      const slip = await resizeToJpeg(f, 1000, 450000);
+      const slip = await resizeToJpeg(f, 1300, 650000);
       await api(`/api/auctions/${id}/pay`, { remote, slip });
       await refresh(true);
     } catch (e) { showMsg($('#pmsg'), e.message, 'err'); }
@@ -351,14 +412,54 @@ function renderSeller() {
   const s = a.seller, name = s ? s.name : a.sellerName;
   const av = s && s.pic ? `<img alt="" referrerpolicy="no-referrer" src="${esc(s.pic)}">` : esc(String(name).trim().charAt(0).toUpperCase());
   const sc = a.social || { views: 0, likes: 0, liked: false };
-  $('#seller').innerHTML = `<div class="xwho"><span class="xav">${av}</span><div><a class="nm" href="/artist?k=${esc(a.sellerKey)}">${esc(name)}</a>${s && s.verified ? '<span class="xv">✓ ยืนยันแล้ว</span>' : ''}<small>${s ? `ขายแล้ว ${nfmt(s.sold)} ชิ้น · ผู้ติดตาม ${nfmt(s.followers)}` : 'งานตัวอย่าง'}</small></div>${a.isSeller || a.demo || !s ? '' : `<button class="xfol ${a.followingSeller ? 'on' : ''}" id="folbtn" type="button">${a.followingSeller ? 'กำลังติดตาม' : 'ติดตาม'}</button>`}</div>`;
-  $('#xstat').innerHTML = `${a.hidden ? '<div class="xnote r">งานนี้ถูกซ่อนจากผู้อื่นชั่วคราว เพราะมีผู้รายงานหลายคน แอดมินกำลังตรวจสอบ</div>' : ''}<div class="xstat"><span>👁 ${nfmt(sc.views)} คนดู</span>${a.demo ? '' : `<button id="likebtn" type="button" class="${sc.liked ? 'on' : ''}" aria-pressed="${!!sc.liked}">${sc.liked ? '♥' : '♡'} ${nfmt(sc.likes)}</button>`}<span class="r"><button class="lnk" id="sharebtn" type="button">คัดลอกลิงก์ ↗</button></span></div>`;
+  $('#seller').innerHTML = `<div class="xwho"><span class="xav">${av}</span><div><a class="nm" href="${esc(artistUrl(a))}">${esc(name)}</a>${s && s.verified ? '<span class="xv">✓ ยืนยันแล้ว</span>' : ''}<small>${s ? `ขายแล้ว ${nfmt(s.sold)} ชิ้น · ผู้ติดตาม ${nfmt(s.followers)}` : 'งานตัวอย่าง'}</small></div>${a.isSeller || a.demo || !s ? '' : `<button class="xfol ${a.followingSeller ? 'on' : ''}" id="folbtn" type="button">${a.followingSeller ? 'กำลังติดตาม' : 'ติดตาม'}</button>`}</div>`;
+  $('#xstat').innerHTML = `${a.hidden ? '<div class="xnote r">งานนี้ถูกซ่อนจากผู้อื่นชั่วคราว เพราะมีผู้รายงานหลายคน แอดมินกำลังตรวจสอบ</div>' : ''}<div class="xstat"><span>👁 ${nfmt(sc.views)} คนดู</span>${a.demo ? '' : `<button id="likebtn" type="button" class="${sc.liked ? 'on' : ''}" aria-pressed="${!!sc.liked}">${sc.liked ? '♥' : '♡'} ${nfmt(sc.likes)}</button>`}<span class="r"><button class="lnk" id="sharebtn" type="button">คัดลอกลิงก์ ↗</button> <button class="lnk" id="cardbtn" type="button">สร้างภาพแชร์ ↓</button></span></div>`;
   const f = $('#folbtn'); if (f) f.onclick = () => needLogin(async () => { const r = await api('/api/hub', { op: 'follow', k: a.sellerKey }); a.followingSeller = r.following; a.seller.followers = r.followers; renderSeller(); bindShare(); });
   const l = $('#likebtn'); if (l) l.onclick = () => needLogin(async () => { const r = await api('/api/hub', { op: 'like', id }); a.social.liked = r.liked; a.social.likes = r.likes; renderSeller(); bindShare(); });
 }
+// 1080x1350 picture to post in Facebook groups: the work, its title, price and link
+async function makeCard() {
+  const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#111'; g.fillRect(0, 0, W, 96);
+  g.fillStyle = '#fff'; g.font = '700 40px Prompt, Sarabun, sans-serif'; g.textBaseline = 'middle'; g.fillText('SiamCraft', 48, 50);
+  g.font = '400 26px Sarabun, sans-serif'; g.textAlign = 'right'; g.fillText('จากมือศิลปิน ถึงมือคุณ', W - 48, 50); g.textAlign = 'left';
+  try {
+    const im = await new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = no; i.src = a.images[0]; });
+    const box = { x: 48, y: 130, w: W - 96, h: 760 }, r = Math.max(box.w / im.width, box.h / im.height);
+    g.save(); g.beginPath(); g.roundRect(box.x, box.y, box.w, box.h, 24); g.clip();
+    g.drawImage(im, box.x + (box.w - im.width * r) / 2, box.y + (box.h - im.height * r) / 2, im.width * r, im.height * r); g.restore();
+  } catch { g.fillStyle = '#EEE'; g.fillRect(48, 130, W - 96, 760); }
+  g.fillStyle = '#111'; g.font = '700 54px Prompt, Sarabun, sans-serif';
+  const words = Array.from(a.title); let line = '', y = 960; const lines = [];
+  for (const ch of words) { if (g.measureText(line + ch).width > W - 96) { lines.push(line); line = ch; } else line += ch; }
+  lines.push(line);
+  lines.slice(0, 2).forEach((t, i) => g.fillText(t + (i === 1 && lines.length > 2 ? '…' : ''), 48, y + i * 66));
+  y += Math.min(lines.length, 2) * 66 + 24;
+  const open = a.status === 'open';
+  g.fillStyle = '#5B5B5B'; g.font = '400 30px Sarabun, sans-serif';
+  g.fillText((a.type === 'fixed' ? 'ราคา' : open ? 'ราคาปัจจุบัน' : 'ปิดที่') + ' · โดย ' + a.sellerName, 48, y + 10);
+  g.fillStyle = '#0E7C7B'; g.font = '700 84px Prompt, Sarabun, sans-serif'; g.fillText('฿' + Number(a.current).toLocaleString('th-TH'), 48, y + 90);
+  if (open && a.type !== 'fixed') { g.fillStyle = '#111'; g.font = '600 32px Sarabun, sans-serif'; g.textAlign = 'right'; g.fillText('ปิด ' + new Date(a.endsAt).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }), W - 48, y + 80); g.textAlign = 'left'; }
+  g.fillStyle = '#F4F1EA'; g.fillRect(0, H - 120, W, 120);
+  g.fillStyle = '#111'; g.font = '500 30px Sarabun, sans-serif'; g.fillText(location.host + workUrl(a), 48, H - 60);
+  const blob = await new Promise((ok) => c.toBlob(ok, 'image/png'));
+  return blob;
+}
+async function downloadCard() {
+  const b = $('#cardbtn'); b.textContent = 'กำลังสร้าง…';
+  try {
+    const blob = await makeCard(), file = new File([blob], 'siamcraft-' + a.id + '.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text: location.origin + workUrl(a) }); b.textContent = 'สร้างภาพแชร์ ↓'; return; } catch { /* cancelled: fall back to download */ } }
+    const u = URL.createObjectURL(blob), l = document.createElement('a'); l.href = u; l.download = file.name; l.click(); setTimeout(() => URL.revokeObjectURL(u), 2000);
+    b.textContent = 'บันทึกภาพแล้ว ✓';
+  } catch (e) { b.textContent = 'สร้างภาพไม่สำเร็จ'; }
+}
 function bindShare() {
+  const cb = $('#cardbtn'); if (cb) cb.onclick = downloadCard;
   $('#sharebtn').onclick = async () => {
-    const url = location.origin + '/a/' + a.id;
+    const url = location.origin + workUrl(a);
     try { await navigator.clipboard.writeText(url); $('#sharebtn').textContent = 'คัดลอกแล้ว'; } catch { prompt('คัดลอกลิงก์นี้', url); }
   };
 }
@@ -411,8 +512,8 @@ async function initCommunity() {
     const d = await api('/api/auctions');
     const mine = d.auctions.filter((x) => x.sellerKey === a.sellerKey && x.id !== a.id).sort((x, y) => (y.status === 'open') - (x.status === 'open') || y.endsAt - x.endsAt).slice(0, 8);
     if (mine.length) {
-      $('#morepane').hidden = false; $('#moreall').href = '/artist?k=' + a.sellerKey;
-      $('#morelist').innerHTML = mine.map((x) => `<a class="xmc" href="/auction?id=${esc(x.id)}"><span class="xph"><img alt="" loading="lazy" src="${esc(x.images[0])}"><span class="tg ${x.status === 'open' ? '' : 'off'}">${x.status === 'open' ? (x.type === 'fixed' ? 'พร้อมขาย' : 'ประมูล') : 'ปิดแล้ว'}</span></span><b>${esc(x.title)}</b><span class="p">${baht(x.current)}</span></a>`).join('');
+      $('#morepane').hidden = false; $('#moreall').href = artistUrl(a);
+      $('#morelist').innerHTML = mine.map((x) => `<a class="xmc" href="${esc(workUrl(x))}"><span class="xph"><img alt="" loading="lazy" src="${esc(x.images[0])}"><span class="tg ${x.status === 'open' ? '' : 'off'}">${x.status === 'open' ? (x.type === 'fixed' ? 'พร้อมขาย' : 'ประมูล') : 'ปิดแล้ว'}</span></span><b>${esc(x.title)}</b><span class="p">${baht(x.current)}</span></a>`).join('');
     }
   } catch { /* optional block */ }
 }

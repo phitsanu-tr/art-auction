@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>โปรไฟล์ · SiamCraft</title>
+<title>บัญชีของฉัน · SiamCraft</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&family=Prompt:wght@500;700&display=swap" rel="stylesheet">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -81,7 +81,7 @@
   <div id="main" hidden style="display:flex;flex-direction:column;gap:24px">
     <div class="mehead">
       <div class="mewho"><div class="av" id="av"></div><div><h1 style="margin:0"><span id="nm"></span><span class="plan" id="planchip"></span></h1><div class="muted" id="sub"></div></div></div>
-      <div class="mebtns"><a class="btn ghost" id="pub" href="#" hidden>ดูหน้าสาธารณะ</a><a class="btn" href="/new">+ ลงงานใหม่</a></div>
+      <div class="mebtns"><a class="btn ghost" id="pub" href="#" hidden>ดูหน้าสาธารณะ</a><a class="btn" href="/sell">+ ลงงานใหม่</a></div>
     </div>
     <div class="todo" id="todo" hidden></div>
     <div class="stats" id="stats"></div>
@@ -89,10 +89,15 @@
 
     <section id="t-mine" hidden>
       <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="xstat" id="mystats" hidden></div>
         <div class="chips" id="chips"></div>
         <div class="mgrid" id="mine"></div>
         <div class="note">งานที่ยังเปิดอยู่กด "แก้ไข" ได้ ถ้ายังไม่มีคนบิทหรือซื้อ แก้ได้เต็มที่และลบได้ ถ้ามีคนบิทแล้วเพิ่มได้เฉพาะข้อความต่อท้ายรายละเอียด</div>
       </div>
+    </section>
+
+    <section id="t-saved" hidden>
+      <div style="display:flex;flex-direction:column;gap:14px"><div class="mgrid" id="saved"></div><div class="note">งานที่คุณกดหัวใจไว้ แสดงตามเวลาที่ใกล้ปิดก่อน</div></div>
     </section>
 
     <section id="t-notif" hidden>
@@ -109,9 +114,10 @@
     </section>
 
     <section id="t-set" hidden>
+      <div class="xtabs" id="stabs" role="tablist" aria-label="หมวดการตั้งค่า"></div>
       <div class="two">
         <div>
-          <form id="f" class="pane">
+          <form id="f" class="pane" data-g="pay">
             <h2>ข้อมูลผู้ขาย</h2>
             <div class="field"><label for="sn">ชื่อที่แสดงในหน้าประมูลและชื่อบัญชีรับเงิน</label><input id="sn" type="text" maxlength="40"></div>
             <div class="field"><label>วิธีรับเงิน</label>
@@ -127,27 +133,39 @@
               <div class="ok" id="qrhave" hidden>อัปโหลดรูป QR แล้ว เลือกไฟล์ใหม่ถ้าต้องการเปลี่ยน</div>
               <div class="note">เปิดแอปธนาคาร เลือก "QR รับเงิน" แล้วแคปหน้าจอ (ไม่ต้องใส่ยอด) ชื่อบัญชีใน QR ต้องเป็นชื่อเดียวกับ "ชื่อที่แสดง" ผู้ซื้อจะต้องพิมพ์ยอดเอง</div>
             </div>
+            <div class="field" id="coderow" hidden><label for="pcode">รหัสยืนยัน 6 หลักจากอีเมล</label><input id="pcode" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><div class="muted" id="codehint"></div><button type="button" class="btn ghost" id="resend">ส่งรหัสอีกครั้ง</button></div>
             <div id="msg" hidden></div>
             <button class="btn" type="submit">บันทึก</button>
           </form>
-          <div class="pane" id="profilepane"><h2>โปรไฟล์ศิลปิน (แสดงในหน้าสาธารณะ)</h2>
+          <div class="pane" id="profilepane" data-g="artist"><h2>โปรไฟล์ศิลปิน (แสดงในหน้าสาธารณะ)</h2>
             <div class="field"><label for="pbio">เกี่ยวกับฉัน</label><textarea id="pbio" maxlength="400" rows="3" placeholder="เล่าสั้น ๆ ว่าคุณทำงานอะไร ทำมานานแค่ไหน"></textarea></div>
+            <div class="field"><label for="phandle">ชื่อลิงก์ของคุณ (ไม่บังคับ)</label><div style="display:flex;align-items:center;gap:4px"><span class="muted">/@</span><input id="phandle" maxlength="24" placeholder="เช่น boytey" autocapitalize="off" autocomplete="off" style="flex:1"></div><div class="muted">a-z ตัวเลข - _ ยาว 3–24 ตัว ใช้เป็นลิงก์สั้นของโปรไฟล์ เช่น siamcraft.art/@boytey</div></div>
             <div class="field"><label for="pplace">ที่ตั้ง (ไม่บังคับ)</label><input id="pplace" maxlength="60" placeholder="เช่น หัวหิน ประจวบคีรีขันธ์"></div>
             <div class="field"><label>ช่องทางที่เห็นผลงานของคุณ</label>
               <input id="lfb" maxlength="120" placeholder="Facebook: ลิงก์เพจหรือโปรไฟล์" aria-label="Facebook"><input id="lig" maxlength="60" placeholder="Instagram: @ชื่อบัญชี" aria-label="Instagram" style="margin-top:6px"><input id="ltt" maxlength="60" placeholder="TikTok: @ชื่อบัญชี" aria-label="TikTok" style="margin-top:6px"><input id="lln" maxlength="40" placeholder="LINE ID (ไม่บังคับ)" aria-label="LINE" style="margin-top:6px"></div>
             <div id="pmsg" hidden></div><button class="btn" id="psave" type="button">บันทึกโปรไฟล์</button></div>
-          <div class="pane" id="sellerpane"><h2>ยืนยันตัวตนศิลปิน</h2><div id="sbox"></div></div>
-          <div class="pane"><h2>ช่องทางเข้าสู่ระบบ</h2><div id="logins"></div><div class="note">เชื่อมหลายช่องทางเข้ากับบัญชีเดียว จะได้ใช้ประวัติ แพ็กเกจ และเบอร์รับเงินร่วมกัน</div></div>
+          <div class="pane" id="sellerpane" data-g="artist"><h2>ยืนยันตัวตนศิลปิน</h2><div id="sbox"></div></div>
+          <div class="pane" data-g="acct"><h2>ช่องทางเข้าสู่ระบบ</h2><div id="logins"></div><div class="note">เชื่อมหลายช่องทางเข้ากับบัญชีเดียว จะได้ใช้ประวัติ แพ็กเกจ และเบอร์รับเงินร่วมกัน</div></div>
         </div>
         <div>
-          <div class="pane" style="border-color:var(--ink)"><h2>แพ็กเกจของฉัน</h2><div id="plan"></div></div>
-          <div class="pane" id="adminbox" hidden><h2>แอดมิน</h2><div class="muted">ตรวจใบสมัครศิลปินและงานที่ถูกรายงาน</div><a class="btn" href="/admin">เปิดคิวตรวจสอบ</a></div>
-          <details class="pane" style="background:#F7F7F7"><summary style="cursor:pointer;font-weight:700">รหัสบัญชีของฉัน</summary><div class="lnk" id="myid" style="margin-top:8px"></div><div class="muted">ใช้ตั้งค่าแอดมิน (ADMIN_IDS) ในระบบเท่านั้น ไม่ต้องบอกใคร</div></details>
-          <div class="pane"><h2>ช่องทางแจ้งเตือน</h2>
+          <div class="pane" data-g="pay" style="border-color:var(--ink)"><h2>แพ็กเกจของฉัน</h2><div id="plan"></div></div>
+          <div class="pane" id="adminbox" data-g="acct" hidden><h2>แอดมิน</h2><div class="muted">ตรวจใบสมัครศิลปินและงานที่ถูกรายงาน</div><a class="btn" href="/review">เปิดคิวตรวจสอบ</a></div>
+          <details class="pane" data-g="acct" style="background:#F7F7F7"><summary style="cursor:pointer;font-weight:700">รหัสบัญชีของฉัน</summary><div class="lnk" id="myid" style="margin-top:8px"></div><div class="muted">ใช้ตั้งค่าแอดมิน (ADMIN_IDS) ในระบบเท่านั้น ไม่ต้องบอกใคร</div></details>
+          <div class="pane" data-g="acct"><h2>ข้อมูลส่วนตัวของฉัน</h2>
+            <div class="muted">ตามกฎหมาย PDPA คุณขอสำเนาข้อมูลหรือลบบัญชีได้เอง</div>
+            <div class="mebtns"><button class="btn ghost" type="button" id="exportBtn">ดาวน์โหลดข้อมูลของฉัน</button></div>
+            <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;color:#A33">ลบบัญชี</summary>
+              <div class="muted" style="margin:8px 0">ลบข้อมูลส่วนตัว ช่องทางรับเงิน รูปยืนยันตัวตน และการเชื่อมบัญชีออกถาวร ย้อนกลับไม่ได้ คำสั่งซื้อที่เสร็จแล้วจะเก็บไว้แบบไม่ระบุชื่อเพื่อเป็นหลักฐานธุรกรรม ลบไม่ได้ถ้ามีคำสั่งซื้อค้างอยู่</div>
+              <div id="delWhy" class="err" hidden></div>
+              <div class="field"><label for="delTxt">พิมพ์คำว่า <b>ลบบัญชี</b> เพื่อยืนยัน</label><input id="delTxt" autocomplete="off"></div>
+              <button class="btn warn" type="button" id="delBtn">ลบบัญชีถาวร</button><div id="delMsg" hidden></div>
+            </details>
+          </div>
+          <div class="pane" data-g="acct"><h2>ช่องทางแจ้งเตือน</h2>
             <div class="muted">ในเว็บ (กระดิ่ง) แจ้งเตือนเสมอ ส่วนอีเมลและ LINE เลือกเปิดปิดได้</div>
             <div id="nch"></div><div id="nmsg" hidden></div>
           </div>
-          <div class="pane" id="pubbox" style="background:#F7F7F7" hidden>
+          <div class="pane" id="pubbox" data-g="artist" style="background:#F7F7F7" hidden>
             <h2>หน้าสาธารณะของฉัน</h2>
             <div class="muted">ลิงก์นี้แสดงงานทั้งหมดของคุณ เอาไปแปะในกลุ่ม Sea Glass Thailand ได้</div>
             <div class="lnk" id="pubUrl"></div>
@@ -158,7 +176,7 @@
     </section>
   </div>
 </main>
-<a class="mfab" href="/new">+ ลงงานใหม่</a>
+<a class="mfab" href="/sell">+ ลงงานใหม่</a>
 <script src="/app.js"></script>
 <script>
 const PAY = { awaiting: ['รอโอนเงิน', 'hot'], reported: ['แจ้งโอนแล้ว', 'hot'], confirmed: ['โอนแล้ว', 'go'], unpaid: ['ไม่ได้ชำระ', ''] };
@@ -186,7 +204,7 @@ const card = (a, who, acts) => { const [t, c] = pill(a), fx = a.type === 'fixed'
   else if (a.status === 'closed') meta = who === 'buyer' ? `ผู้ขาย ${esc(a.sellerName)}${a.payment && a.payment.tracking ? ' · เลขพัสดุ ' + esc(a.payment.tracking) : ''}` : `${fx ? 'ผู้ซื้อ' : 'ผู้ชนะ'} ${esc(a.winnerName || '')}`;
   else meta = fx ? 'หมดเวลาโดยไม่มีผู้ซื้อ' : 'ปิดโดยไม่มีผู้บิท';
   const extra = a.status === 'open' ? (fx ? '' : `<div class="mm"><span data-end="${a.endsAt}"></span></div>`) : tracker(a);
-  return `<a class="mc" href="/auction?id=${esc(a.id)}"><span class="mp ${c}">${t}</span><div class="mi fitbg" style="--bg:url(${img0(a)})"><img alt="" loading="lazy" src="${img0(a)}"></div>
+  return `<a class="mc" href="${esc(workUrl(a))}"><span class="mp ${c}">${t}</span><div class="mi fitbg" style="--bg:url(${img0(a)})"><img alt="" loading="lazy" src="${img0(a)}"></div>
     <div class="mb"><h3>${esc(a.title)}<span class="mk">${fx ? 'ราคาคงที่' : 'ประมูล'}</span></h3><div class="mm">${meta}</div><div class="mpr">${baht(a.current)}</div>${extra}${acts || ''}</div></a>`; };
 const rowMine = (a) => card(a, 'seller', a.status === 'open' ? `<div class="acts"><span data-edit="${esc(a.id)}">แก้ไข</span><span data-share="${esc(a.id)}">แชร์</span></div>` : '');
 const rowWon = (a) => card(a, 'buyer', '');
@@ -205,7 +223,7 @@ function todoItems(mine, won) {
 }
 async function boot() {
   const hp = renderHeader(); renderFooter(); const me = await hp;
-  if (!me.user) { $('#gate').innerHTML = `<div class="note">ต้องเข้าสู่ระบบก่อน</div><p><a class="btn" href="/login?next=/me">เข้าสู่ระบบ</a></p>`; return; }
+  if (!me.user) { $('#gate').innerHTML = `<div class="note">ต้องเข้าสู่ระบบก่อน</div><p><a class="btn" href="/login?next=/account">เข้าสู่ระบบ</a></p>`; return; }
   $('#main').hidden = false;
   const u = me.user, name = u.sellerName || u.name;
   $('#nm').textContent = name;
@@ -230,12 +248,36 @@ async function boot() {
   const NAMES = { facebook: 'Facebook', line: 'LINE', google: 'Google', email: 'อีเมล' };
   $('#logins').innerHTML = Object.keys(NAMES).map((k) => u.logins.includes(k)
     ? `<div class="hist"><span>${NAMES[k]}</span><b>เชื่อมแล้ว</b></div>`
-    : (me.providers[k] ? `<div class="hist"><span>${NAMES[k]}</span><a class="btn ghost" href="${k === 'email' ? '/login?link=1&next=/me' : '/api/auth/' + k + '?link=1'}">เชื่อม</a></div>` : '')).join('');
+    : (me.providers[k] ? `<div class="hist"><span>${NAMES[k]}</span><a class="btn ghost" href="${k === 'email' ? '/login?link=1&next=/account' : '/api/auth/' + k + '?link=1'}">เชื่อม</a></div>` : '')).join('');
   $('#plan').innerHTML = `<div style="font-family:var(--fd);font-weight:700;font-size:24px">${esc(planName(me))}</div><div>ใช้ไป ${(me.quota||{used:0,limit:0}).used} จาก ${(me.quota||{used:0,limit:0}).limit} ครั้งในเดือนนี้</div>${me.plansOpen ? '<div class="note">ช่วงเปิดตัว ผู้ขายทุกคนลงได้ตามสิทธิ์ของแพ็กเกจสูงสุด</div>' : ''}<a class="btn ghost" href="/plans" style="align-self:flex-start">ดูแพ็กเกจ</a>`;
+  $('#exportBtn').onclick = async () => {
+    try {
+      const d = await api('/api/me', { action: 'export' });
+      const url = URL.createObjectURL(new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' }));
+      const l = document.createElement('a'); l.href = url; l.download = 'siamcraft-my-data.json'; l.click(); URL.revokeObjectURL(url);
+    } catch (e) { alert(e.message); }
+  };
+  $('#delBtn').onclick = async () => {
+    if (!confirm('ลบบัญชีถาวร ย้อนกลับไม่ได้ ยืนยัน?')) return;
+    try { await api('/api/me', { action: 'delete-account', confirm: $('#delTxt').value }); location.href = '/api/auth/logout'; }
+    catch (e) { const w = $('#delWhy'); w.hidden = !(e.data && e.data.reasons); if (!w.hidden) w.innerHTML = e.data.reasons.map(esc).join('<br>'); showMsg($('#delMsg'), e.message, 'err'); }
+  };
+  async function sendCode() {
+    try { const r = await api('/api/me', { action: 'payout-code' }); $('#codehint').textContent = 'ส่งรหัสไปที่ ' + r.to + ' แล้ว กรอกรหัสแล้วกดบันทึกอีกครั้ง'; showMsg($('#msg'), 'การเปลี่ยนข้อมูลรับเงินต้องยืนยันด้วยรหัสทางอีเมลก่อน', 'ok'); }
+    catch (err) { showMsg($('#msg'), err.message); }
+  }
+  $('#resend').onclick = sendCode;
   $('#f').onsubmit = async (e) => {
     e.preventDefault();
-    try { const r = await api('/api/me', { sellerName: $('#sn').value, promptpay: $('#pp').value, payMethod: method, payQr: qrData || undefined }); u.hasQr = r.user.hasQr; qrData = qrData;  showMsg($('#msg'), 'บันทึกแล้ว', 'ok'); }
-    catch (err) { showMsg($('#msg'), err.message); }
+    try {
+      const r = await api('/api/me', { sellerName: $('#sn').value, promptpay: $('#pp').value, payMethod: method, payQr: qrData || undefined, code: $('#coderow').hidden ? undefined : $('#pcode').value });
+      u.hasQr = r.user.hasQr; $('#coderow').hidden = true; $('#pcode').value = '';
+      const hold = r.user.payoutHoldUntil;
+      showMsg($('#msg'), 'บันทึกแล้ว' + (hold ? ' · เพื่อความปลอดภัย ผู้ซื้อจะเห็นช่องทางโอนใหม่หลัง ' + fmtDate(hold) : ''), 'ok');
+    } catch (err) {
+      if (err.status === 428) { $('#coderow').hidden = false; await sendCode(); }
+      else showMsg($('#msg'), err.message);
+    }
   };
 
   const d = await api('/api/auctions');
@@ -254,15 +296,15 @@ async function boot() {
   const tick = (root) => root.querySelectorAll('[data-end],[data-due]').forEach((el) => { const ms = +(el.dataset.end || el.dataset.due) - Date.now(); el.textContent = el.dataset.due ? (ms > 0 ? hm(ms) : 'เกินกำหนด') : leftTxt(ms); });
   if (todo.length) {
     $('#todo').hidden = false;
-    $('#todo').innerHTML = `<h2>ต้องทำตอนนี้ (${todo.length})</h2>` + todo.map(([a, t, sub, cta, hot]) => `<a class="ti" href="/auction?id=${esc(a.id)}"><img alt="" src="${img0(a)}"><div class="m"><b>${t}</b>${sub}</div><span class="btn ${hot ? '' : 'ghost'}">${cta}</span></a>`).join('');
+    $('#todo').innerHTML = `<h2>ต้องทำตอนนี้ (${todo.length})</h2>` + todo.map(([a, t, sub, cta, hot]) => `<a class="ti" href="${esc(workUrl(a))}"><img alt="" src="${img0(a)}"><div class="m"><b>${t}</b>${sub}</div><span class="btn ${hot ? '' : 'ghost'}">${cta}</span></a>`).join('');
     tick($('#todo')); setInterval(() => tick($('#todo')), 30000);
   }
 
-  const key = mine[0] && mine[0].sellerKey;
+  const key = u.key;
   if (key) {
-    const url = location.origin + '/artist?k=' + key;
-    $('#pub').href = '/artist?k=' + key; $('#pub').hidden = false;
-    $('#pubbox').hidden = false; $('#pubUrl').textContent = url; $('#pubOpen').href = '/artist?k=' + key;
+    const pth = artistUrl({ key, handle: u.profile && u.profile.handle }), url = location.origin + pth;
+    $('#pub').href = pth; $('#pub').hidden = false;
+    $('#pubbox').hidden = false; $('#pubUrl').textContent = url; $('#pubOpen').href = pth;
     $('#pubCopy').onclick = async () => { try { await navigator.clipboard.writeText(url); $('#pubCopy').textContent = 'คัดลอกแล้ว'; } catch (e) { $('#pubCopy').textContent = 'คัดลอกไม่ได้'; } };
   }
 
@@ -272,16 +314,28 @@ async function boot() {
     $('#chips').innerHTML = FL.map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="${filter === k}">${l} ${n(k)}</button>`).join('');
     $('#chips').querySelectorAll('button').forEach((b) => { b.onclick = () => { filter = b.dataset.f; drawMine(); }; });
     const rows = mine.filter((a) => filter === 'all' || grp[filter](a));
-    $('#mine').innerHTML = rows.length ? rows.map(rowMine).join('') : `<div class="muted" style="grid-column:1/-1;padding:24px 0">${mine.length ? 'ไม่มีรายการในหมวดนี้' : 'ยังไม่มีงานที่ลงขาย <a href="/new">ลงงานแรกเลย</a>'}</div>`;
+    $('#mine').innerHTML = rows.length ? rows.map(rowMine).join('') : `<div class="muted" style="grid-column:1/-1;padding:24px 0">${mine.length ? 'ไม่มีรายการในหมวดนี้' : 'ยังไม่มีงานที่ลงขาย <a href="/sell">ลงงานแรกเลย</a>'}</div>`;
     $('#mine').onclick = async (e) => {
       const t = e.target.closest('[data-edit]'), sh = e.target.closest('[data-share]');
-      if (t) { e.preventDefault(); location.href = '/edit?id=' + t.dataset.edit; }
-      else if (sh) { e.preventDefault(); try { await navigator.clipboard.writeText(location.origin + '/a/' + sh.dataset.share); sh.textContent = 'คัดลอกลิงก์แล้ว'; } catch { sh.textContent = 'คัดลอกไม่ได้'; } }
+      if (t) { e.preventDefault(); location.href = '/art/' + t.dataset.edit + '/edit'; }
+      else if (sh) { e.preventDefault(); try { await navigator.clipboard.writeText(location.origin + '/art/' + sh.dataset.share); sh.textContent = 'คัดลอกลิงก์แล้ว'; } catch { sh.textContent = 'คัดลอกไม่ได้'; } }
     };
     tick($('#mine'));
   };
   $('#won').innerHTML = won.length ? won.map(rowWon).join('') : '<div class="muted" style="grid-column:1/-1;padding:24px 0">ยังไม่มีงานที่ชนะหรือซื้อ</div>';
 
+  let savedLoaded = false;
+  async function loadSaved() {
+    if (savedLoaded) return; savedLoaded = true;
+    try {
+      const d = await api('/api/hub?op=saved');
+      $('#saved').innerHTML = d.auctions.length ? d.auctions.map((a) => `<a class="mc" href="${esc(workUrl(a))}" style="text-decoration:none;color:inherit"><div class="mi"><img alt="" src="${esc((a.images || [])[0] || '')}"></div><div><h3>${esc(a.title)}</h3><div class="muted">โดย ${esc(a.sellerName)} · ${a.status === 'open' ? 'ราคาตอนนี้ ' + bahtX(a.current) : 'ปิดแล้ว'}</div></div></a>`).join('') : '<div class="muted" style="grid-column:1/-1;padding:24px 0">ยังไม่มีงานที่บันทึกไว้ กดหัวใจที่หน้างานเพื่อเก็บไว้ดูทีหลัง</div>';
+    } catch (e) { savedLoaded = false; $('#saved').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  }
+  if (mine.length) api('/api/hub?op=mystats').then((s) => {
+    const t = s.totals, el = $('#mystats'); el.hidden = false;
+    el.innerHTML = [['ยอดเข้าชม', t.views], ['ถูกใจ', t.likes], ['ผู้ติดตาม', t.followers], ['ขายแล้ว', t.sales + ' ชิ้น'], ['รายได้ (ที่ยืนยันแล้ว)', bahtX(t.revenue)], ['คะแนนรีวิว', s.rating.count ? s.rating.avg + ' ★ (' + s.rating.count + ')' : '—']].map(([l, v]) => `<div><small>${l}</small><b>${v}</b></div>`).join('');
+  }).catch(() => {});
   const nd = await api('/api/notifications').catch(() => ({ items: [], unread: 0 }));
   const ago = (t) => { const m = Math.max(0, Math.round((Date.now() - t) / 6e4)); return m < 1 ? 'เมื่อสักครู่' : m < 60 ? m + ' นาทีที่แล้ว' : m < 1440 ? Math.round(m / 60) + ' ชม. ที่แล้ว' : fmtDate(t); };
   $('#notifs').innerHTML = nd.items.length ? nd.items.map((i) => `<a class="it nit ${i.read ? '' : 'unread'}" href="${esc(i.path)}"><div class="tt"><b>${esc(i.title)}</b><span>${esc(i.body)}</span></div><time>${ago(i.at)}</time></a>`).join('') : '<div class="it muted">ยังไม่มีการแจ้งเตือน</div>';
@@ -296,11 +350,11 @@ async function boot() {
 
   // ---- artist profile + verification ----
   const P = u.profile || { links: {} }, L = P.links || {};
-  $('#pbio').value = P.bio || ''; $('#pplace').value = P.place || '';
+  $('#pbio').value = P.bio || ''; $('#phandle').value = P.handle || ''; $('#pplace').value = P.place || '';
   $('#lfb').value = L.facebook ? L.facebook.url : ''; $('#lig').value = L.instagram ? L.instagram.label : ''; $('#ltt').value = L.tiktok ? L.tiktok.label : ''; $('#lln').value = L.line ? L.line.label : '';
   const linksNow = () => ({ facebook: $('#lfb').value, instagram: $('#lig').value, tiktok: $('#ltt').value, line: $('#lln').value });
   $('#psave').onclick = async () => {
-    try { const r = await api('/api/hub', { op: 'profile', bio: $('#pbio').value, place: $('#pplace').value, links: linksNow() }); u.profile = r.user.profile; showMsg($('#pmsg'), 'บันทึกแล้ว', 'ok'); } catch (err) { showMsg($('#pmsg'), err.message); }
+    try { const r = await api('/api/hub', { op: 'profile', handle: $('#phandle').value, bio: $('#pbio').value, place: $('#pplace').value, links: linksNow() }); u.profile = r.user.profile; showMsg($('#pmsg'), 'บันทึกแล้ว', 'ok'); } catch (err) { showMsg($('#pmsg'), err.message); }
   };
   $('#myid').textContent = u.id; $('#adminbox').hidden = !(u.seller && u.seller.isAdmin);
   let S = u.seller || {}; const proof = [null, null];
@@ -327,20 +381,36 @@ async function boot() {
   }
   drawSeller();
 
-  const TABS = [['mine', 'งานของฉัน', mine.length], ['won', 'งานที่ชนะ/ซื้อ', won.length], ['notif', 'แจ้งเตือน', nd.unread || null], ['set', 'ตั้งค่า', null]];
+  // ---- routing by path: /account, /account/won, /account/notifications, /account/payment|profile|verify|security
+  const SGRP = [['pay', 'ข้อมูลรับเงินและแพ็กเกจ'], ['artist', 'โปรไฟล์และยืนยันตัวตน'], ['acct', 'บัญชีและแจ้งเตือน']];
+  const ROUTES = { '': ['mine'], won: ['won'], saved: ['saved'], notifications: ['notif'], payment: ['set', 'pay'], profile: ['set', 'artist', 'profilepane'], verify: ['set', 'artist', 'sellerpane'], security: ['set', 'acct'] };
+  const T2K = { mine: '', won: 'won', saved: 'saved', notif: 'notifications', set: 'payment' }, G2K = { pay: 'payment', artist: 'profile', acct: 'security' };
+  const segNow = () => location.pathname.replace(/^\/account\/?/, '').replace(/\/+$/, '');
+  function showG(g) {
+    document.querySelectorAll('#t-set .pane[data-g]').forEach((e) => e.classList.toggle('xg-off', e.dataset.g !== g));
+    $('#stabs').innerHTML = SGRP.map(([k, l]) => `<button type="button" role="tab" data-g="${k}" class="${k === g ? 'on' : ''}" aria-selected="${k === g}">${l}</button>`).join('');
+    $('#stabs').querySelectorAll('button').forEach((b) => { b.onclick = () => go(G2K[b.dataset.g]); });
+  }
+  showG('pay');
+  const TABS = [['mine', 'งานของฉัน', mine.length], ['won', 'งานที่ชนะ/ซื้อ', won.length], ['saved', 'ที่บันทึกไว้', null], ['notif', 'แจ้งเตือน', nd.unread || null], ['set', 'ตั้งค่า', null]];
   const show = (id) => {
     TABS.forEach(([k]) => { $('#t-' + k).hidden = k !== id; });
     $('#tabs').innerHTML = TABS.map(([k, l, c]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${k === id}">${l}${c === null ? '' : `<em>${c}</em>`}</button>`).join('');
-    $('#tabs').querySelectorAll('button').forEach((b) => { b.onclick = () => { history.replaceState(null, '', '#' + b.dataset.t); show(b.dataset.t); }; });
+    $('#tabs').querySelectorAll('button').forEach((b) => { b.onclick = () => go(T2K[b.dataset.t]); });
     if (id === 'mine') drawMine();
+    if (id === 'saved') loadSaved();
     if (id === 'notif' && nd.unread) { nd.unread = 0; api('/api/notifications', { action: 'read' }).catch(() => {}); const bd = document.querySelector('.hdr .bell b'); if (bd) bd.remove(); }
   };
-  const tabFor = (x) => (TABS.some(([k]) => k === x) ? x : (x === 'seller' || x === 'profile' ? 'set' : null));
-  const goHash = () => { const x = location.hash.slice(1), t = tabFor(x); if (!t) return; show(t); if (t !== x) setTimeout(() => { const el = $('#' + x + 'pane'); if (el) el.scrollIntoView({ block: 'start' }); }, 0); };
-  window.addEventListener('hashchange', goHash);
-  const h = location.hash.slice(1);
-  show(tabFor(h) || (mine.length || !won.length ? 'mine' : 'won'));
-  if (tabFor(h) && tabFor(h) !== h) goHash();
+  function apply(key) {
+    const r = ROUTES[key] || ROUTES[''];
+    show(r[0]); if (r[1]) showG(r[1]);
+    if (r[2]) setTimeout(() => { const el = $('#' + r[2]); if (el) el.scrollIntoView({ block: 'start' }); }, 0);
+  }
+  function go(key) { history.pushState(null, '', '/account' + (key ? '/' + key : '')); apply(key); }
+  window.addEventListener('popstate', () => apply(segNow()));
+  const first = segNow();
+  if (ROUTES[first] !== undefined) apply(first);
+  else { const k = mine.length || !won.length ? '' : 'won'; history.replaceState(null, '', '/account' + (k ? '/' + k : '')); apply(k); }
 }
 boot().catch((e) => { console.error(e); const g = $('#gate'); if (g) { $('#main').style.display = 'none'; g.innerHTML = `<div class="note">โหลดหน้านี้ไม่สำเร็จ: ${esc(e && e.message || e)}</div><p><button class="btn" onclick="location.reload()">ลองใหม่</button></p>`; } });
 </script>

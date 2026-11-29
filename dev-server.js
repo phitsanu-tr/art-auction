@@ -20,13 +20,14 @@ const routes = [
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png',
+  '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8',
 };
 
 function createServer() {
   return http.createServer((req, res) => {
     const url = new URL(req.url, 'http://localhost');
     const p = url.pathname;
+    if (p === '/sitemap.xml') { req.query = { op: 'sitemap' }; return require('./api/hub')(req, res); }
     if (p.startsWith('/api/')) {
       for (const [re, key, file] of routes) {
         const m = re.exec(p);
@@ -37,6 +38,14 @@ function createServer() {
       }
       res.statusCode = 404;
       return res.end('{"error":"not found"}');
+    }
+    if (/^\/art\/[a-f0-9]{8}\/edit$/.test(p)) { res.setHeader('Content-Type', MIME['.html']); return fs.createReadStream(path.join(__dirname, 'public', 'edit.html')).pipe(res); }
+    if (/^\/account\/[a-z]+$/.test(p)) { res.setHeader('Content-Type', MIME['.html']); return fs.createReadStream(path.join(__dirname, 'public', 'account.html')).pipe(res); }
+    const pretty = /^\/art\/([^/]+)$/.exec(p) || /^\/artist\/([a-f0-9]+)$/.exec(p) || /^\/@([^/]+)$/.exec(p);
+    if (pretty) {
+      req.query = p.startsWith('/art/') ? { slug: decodeURIComponent(pretty[1]) } : p.startsWith('/artist/') ? { k: pretty[1] } : { h: decodeURIComponent(pretty[1]) };
+      req.url = '/api/share?' + new URLSearchParams(req.query);
+      return require('./api/share.js')(req, res);
     }
     let file = p === '/' ? '/index.html' : p;
     if (!path.extname(file)) file += '.html';

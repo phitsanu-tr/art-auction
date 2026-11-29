@@ -15,10 +15,17 @@
   <h1>คิวตรวจสอบ</h1>
   <p class="muted" id="deny" hidden>หน้านี้สำหรับแอดมินเท่านั้น <a href="/">กลับหน้าแรก</a></p>
   <div id="page" hidden>
-    <h2>ใบสมัครศิลปิน <span class="muted" id="n1"></span></h2>
+    <div class="xstat" id="ast" style="margin-bottom:24px"></div>
+    <h2>ข้อพิพาท <span class="muted" id="n3"></span></h2>
+    <div id="disp"></div>
+    <h2 style="margin-top:28px">ใบสมัครศิลปิน <span class="muted" id="n1"></span></h2>
     <div id="apps"></div>
     <h2 style="margin-top:28px">งานที่ถูกรายงาน <span class="muted" id="n2"></span></h2>
     <div id="reps"></div>
+    <h2 style="margin-top:28px">ผู้ใช้</h2>
+    <div class="xbar"><input id="uq" type="search" placeholder="ค้นหาชื่อ / อีเมล / รหัส" aria-label="ค้นหาผู้ใช้"></div>
+    <div id="users"></div>
+    <details style="margin-top:28px"><summary style="cursor:pointer;font-weight:700">บันทึกการทำงานของแอดมิน (50 รายการล่าสุด)</summary><div id="audit" style="margin-top:8px"></div></details>
   </div>
 </main>
 <script src="/app.js"></script>
@@ -36,12 +43,30 @@ function appHtml(a) {
     <div class="xbtns"><button class="btn" data-d="approve" type="button">อนุมัติ</button><button class="btn o" data-d="more" type="button">ขอข้อมูลเพิ่ม</button><button class="btn o" data-d="reject" type="button">ปฏิเสธ</button><button class="btn o" data-ban type="button">แบน</button></div><div class="msg" hidden></div></div>`;
 }
 function repHtml(r) {
-  return `<div class="pane" data-id="${esc(r.id)}"><div style="display:flex;gap:12px"><img alt="" style="width:84px;height:84px;object-fit:cover;border-radius:8px" src="${esc(r.image)}"><div><a href="/auction?id=${esc(r.id)}" target="_blank"><b>${esc(r.title)}</b></a><div class="muted">โดย ${esc(r.sellerName)} · ถูกรายงาน ${r.count} คน · ${r.reasons.map((x) => esc(RS[x] || x)).join(', ')}</div>${r.hidden ? '<span class="tag off">ซ่อนอยู่</span>' : ''}</div></div>
+  return `<div class="pane" data-id="${esc(r.id)}"><div style="display:flex;gap:12px"><img alt="" style="width:84px;height:84px;object-fit:cover;border-radius:8px" src="${esc(r.image)}"><div><a href="/art/${esc(r.id)}" target="_blank"><b>${esc(r.title)}</b></a><div class="muted">โดย ${esc(r.sellerName)} · ถูกรายงาน ${r.count} คน · ${r.reasons.map((x) => esc(RS[x] || x)).join(', ')}</div>${r.hidden ? '<span class="tag off">ซ่อนอยู่</span>' : ''}</div></div>
     <div class="xbtns" style="margin-top:8px"><button class="btn o" data-a="restore" type="button">คืนงาน (ไม่พบปัญหา)</button><button class="btn o" data-a="remove" type="button">ลบงาน</button></div><div class="msg" hidden></div></div>`;
 }
+const DRS = { notreceived: 'ยังไม่ได้รับงาน', notasdescribed: 'งานไม่ตรงปก', damaged: 'งานเสียหาย', other: 'อื่น ๆ' };
+function dispHtml(r) {
+  return `<div class="pane" data-id="${esc(r.id)}"><a href="/art/${esc(r.id)}" target="_blank"><b>${esc(r.title)}</b></a> · ${bahtX(r.amount)}
+    <div class="muted">ผู้ซื้อ ${esc(r.buyer)} ↔ ผู้ขาย ${esc(r.seller)} · ${DRS[r.reason] || ''} · ${fmtDate(r.at)}${r.tracking ? ' · พัสดุ ' + esc(r.tracking) : ''}</div>
+    <div><b>ผู้ซื้อ:</b> ${esc(r.detail)}</div>${r.reply ? `<div><b>ผู้ขาย:</b> ${esc(r.reply)}</div>` : '<div class="muted">ผู้ขายยังไม่ชี้แจง</div>'}
+    <div class="field"><label>สรุปผล (ทั้งสองฝ่ายจะเห็น)</label><input class="res" maxlength="400"></div>
+    <div class="xbtns"><button class="btn" data-r="1" type="button">ปิดเรื่อง</button></div><div class="msg" hidden></div></div>`;
+}
+const nfm = (n) => Number(n).toLocaleString('th-TH');
+async function loadExtra() {
+  const [s, u, l] = await Promise.all([api('/api/hub?op=admin-stats'), api('/api/hub?op=admin-users&q=' + encodeURIComponent($('#uq').value)), api('/api/hub?op=admin-audit')]);
+  $('#ast').innerHTML = [['ผู้ใช้', s.users], ['ใบสมัครศิลปิน', s.applicants], ['งานทั้งหมด', s.works], ['กำลังเปิด', s.open], ['ลงใหม่ 7 วัน', s.new7d], ['ซื้อขายสำเร็จ', s.paid], ['ยอดรวม', bahtX(s.gmv)], ['รอชำระ/ตรวจ', s.awaiting], ['ไม่จ่าย', s.unpaid], ['ข้อพิพาท', s.disputes], ['ถูกรายงาน', s.reported]].map(([k, v]) => `<div><small>${k}</small><b>${typeof v === 'number' ? nfm(v) : v}</b></div>`).join('');
+  $('#users').innerHTML = u.users.map((x) => `<div class="pane" data-u="${esc(x.id)}" style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px"><div><b>${esc(x.name)}</b> <span class="muted">${esc(x.email)} · ${esc(x.logins.join(','))} · ${x.createdAt ? fmtDate(x.createdAt) : ''}</span><div class="muted">แพ็กเกจ ${esc(x.plan)} · ศิลปิน: ${esc(x.seller)} · ไม่จ่าย ${x.strikes} ครั้ง${x.blocked ? ' · <b style="color:#B00">ถูกจำกัด</b>' : ''}</div></div><button class="btn o" data-ban type="button">แบน</button><div class="msg" hidden></div></div>`).join('') || '<p class="muted">ไม่พบผู้ใช้</p>';
+  $('#audit').innerHTML = l.log.slice(0, 50).map((x) => `<div class="hist"><span>${fmtDate(x.at)} · ${esc(x.byName || '')}</span><b>${esc(x.action)} ${esc(x.target)}</b></div>`).join('') || '<p class="muted">ยังไม่มีรายการ</p>';
+}
 async function load() {
+  loadExtra().catch(() => {});
   const d = await api('/api/hub?op=admin');
   $('#n1').textContent = `(${d.applicants.length})`; $('#n2').textContent = `(${d.reports.length})`;
+  $('#n3').textContent = `(${(d.disputes || []).length})`;
+  $('#disp').innerHTML = (d.disputes || []).map(dispHtml).join('') || '<p class="muted">ไม่มีข้อพิพาทค้างอยู่</p>';
   $('#apps').innerHTML = d.applicants.map(appHtml).join('') || '<p class="muted">ไม่มีใบสมัครค้างตรวจ</p>';
   $('#reps').innerHTML = d.reports.map(repHtml).join('') || '<p class="muted">ไม่มีงานที่ถูกรายงาน</p>';
 }
@@ -49,13 +74,15 @@ document.addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return;
   const box = b.closest('.pane'); if (!box) return; const m = box.querySelector('.msg');
   try {
-    if (b.dataset.d) { await api('/api/hub', { op: 'decide', uid: box.dataset.u, decision: b.dataset.d, note: box.querySelector('.note').value }); }
+    if (b.dataset.r) { await api('/api/hub', { op: 'admin-dispute', id: box.dataset.id, resolution: box.querySelector('.res').value }); }
+    else if (b.dataset.d) { await api('/api/hub', { op: 'decide', uid: box.dataset.u, decision: b.dataset.d, note: box.querySelector('.note').value }); }
     else if (b.dataset.a) { if (b.dataset.a === 'remove' && !confirm('ลบงานนี้?')) return; await api('/api/hub', { op: 'admin-auction', id: box.dataset.id, action: b.dataset.a }); }
     else if ('ban' in b.dataset) { if (!confirm('แบนผู้ใช้นี้และซ่อนงานทั้งหมด?')) return; await api('/api/hub', { op: 'admin-ban', uid: box.dataset.u }); }
     else return;
     await load();
   } catch (err) { showMsg(m, err.message); }
 });
+let uqt; $('#uq').addEventListener('input', () => { clearTimeout(uqt); uqt = setTimeout(() => loadExtra().catch(() => {}), 250); });
 (async () => {
   const me = await renderHeader();
   if (!me.user || !(me.user.seller && me.user.seller.isAdmin)) { $('#deny').hidden = false; return; }

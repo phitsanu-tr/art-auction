@@ -20,7 +20,8 @@
     <div style="padding:0 8px">
       <h1 id="nm" style="margin:8px 0 0"></h1>
       <div class="muted" id="meta"></div>
-      <div class="xps"><div><b id="n1">0</b><small>ผู้ติดตาม</small></div><div><b id="n2">0</b><small>ขายแล้ว</small></div><div><b id="n3">0</b><small>ถูกใจ</small></div></div>
+      <div class="xps"><div><b id="n1">0</b><small>ผู้ติดตาม</small></div><div><b id="n2">0</b><small>ขายแล้ว</small></div><div><b id="n3">0</b><small>ถูกใจ</small></div><div id="rvbox" hidden><b id="n4">0</b><small id="n4l">รีวิว</small></div></div>
+      <div id="reviews" hidden style="margin-top:14px"></div>
       <p id="bio" style="white-space:pre-wrap;margin:0 0 10px"></p>
       <div id="links"></div>
       <div class="xtabs" id="tabs" role="tablist"></div>
@@ -40,7 +41,7 @@ const groups = { open: (a) => a.status === 'open', sold: (a) => a.status === 'cl
 
 function card(a) {
   const [t, cls] = tagOf(a);
-  return `<a class="xmc" href="/auction?id=${esc(a.id)}"><span class="xph"><img alt="" loading="lazy" src="${esc(a.images[0])}"><span class="tg ${cls}">${t}</span></span><b>${esc(a.title)}</b><span class="p">${baht(a.current)}</span>${a.status === 'open' ? ` <small class="muted" data-end="${a.endsAt}"></small>` : ''}</a>`;
+  return `<a class="xmc" href="${esc(workUrl(a))}"><span class="xph"><img alt="" loading="lazy" src="${esc(a.images[0])}"><span class="tg ${cls}">${t}</span></span><b>${esc(a.title)}</b><span class="p">${baht(a.current)}</span>${a.status === 'open' ? ` <small class="muted" data-end="${a.endsAt}"></small>` : ''}</a>`;
 }
 function tick() { document.querySelectorAll('[data-end]').forEach((el) => { el.textContent = '· ' + fmtLeft(Number(el.dataset.end) - nowMs()); }); }
 function drawGrid() {
@@ -60,10 +61,14 @@ function drawHead() {
   const joined = d.joinedAt ? 'เข้าร่วมเมื่อ ' + new Date(d.joinedAt).toLocaleDateString('th-TH', { month: 'short', year: 'numeric' }) : '';
   $('#meta').textContent = [joined, d.place].filter(Boolean).join(' · ');
   $('#n1').textContent = nfmt(d.followers); $('#n2').textContent = nfmt(d.sold); $('#n3').textContent = nfmt(d.likes);
+  const rt = d.rating || { count: 0 };
+  $('#rvbox').hidden = !rt.count; if (rt.count) { $('#n4').textContent = rt.avg + ' ★'; $('#n4l').textContent = rt.count + ' รีวิว'; }
+  $('#reviews').hidden = !rt.count;
+  $('#reviews').innerHTML = rt.count ? '<h3 style="margin:0 0 8px">รีวิวจากผู้ซื้อ</h3>' + rt.items.map((r) => `<div class="hist" style="display:block"><div style="color:#C28A00">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)} <span class="muted">${esc(r.name)} · ${esc(r.title)}</span></div>${r.text ? '<div>' + esc(r.text) + '</div>' : ''}</div>`).join('') : '';
   $('#bio').textContent = d.bio || ''; $('#bio').hidden = !d.bio;
   $('#links').innerHTML = Object.keys(SOC).filter((k) => d.links && d.links[k]).map((k) => `<a class="xsoc" href="${esc(d.links[k].url)}" target="_blank" rel="noopener nofollow"><i>${SOC[k][0]}</i><b>${SOC[k][1]} · ${esc(d.links[k].label)}</b><small>เปิดดู ↗</small></a>`).join('');
-  $('#act').innerHTML = '<button class="btn ghost" id="shr" type="button" style="width:auto;padding:0 14px;margin-right:6px">แชร์</button>' + (d.isMe ? '<a class="btn ghost" style="width:auto;padding:0 18px" href="/me#profile">แก้ไขโปรไฟล์</a>' : `<button class="xfol ${d.following ? 'on' : ''}" id="fol" type="button">${d.following ? 'กำลังติดตาม' : 'ติดตาม'}</button>`);
-  $('#shr').onclick = async () => { const url = location.origin + '/s/' + d.key; try { await navigator.clipboard.writeText(url); $('#shr').textContent = 'คัดลอกลิงก์แล้ว'; } catch { prompt('คัดลอกลิงก์นี้', url); } };
+  $('#act').innerHTML = '<button class="btn ghost" id="shr" type="button" style="width:auto;padding:0 14px;margin-right:6px">แชร์</button>' + (d.isMe ? '<a class="btn ghost" style="width:auto;padding:0 18px" href="/account/profile">แก้ไขโปรไฟล์</a>' : `<button class="xfol ${d.following ? 'on' : ''}" id="fol" type="button">${d.following ? 'กำลังติดตาม' : 'ติดตาม'}</button>`);
+  $('#shr').onclick = async () => { const url = location.origin + artistUrl(d); try { await navigator.clipboard.writeText(url); $('#shr').textContent = 'คัดลอกลิงก์แล้ว'; } catch { prompt('คัดลอกลิงก์นี้', url); } };
   const f = $('#fol');
   if (f) f.onclick = async () => {
     if (!me.user) { location.href = '/login?next=' + encodeURIComponent(location.pathname + location.search); return; }
@@ -71,9 +76,10 @@ function drawHead() {
   };
 }
 async function load() {
-  const key = new URLSearchParams(location.search).get('k');
+  const pm = /^\/@([^/]+)/.exec(location.pathname), pk = /^\/artist\/([a-f0-9]+)/.exec(location.pathname);
+  const key = pk ? pk[1] : '', handle = pm ? decodeURIComponent(pm[1]) : '';
   try {
-    d = await api('/api/hub?op=artist&k=' + encodeURIComponent(key || '')); syncClock(d.now);
+    d = await api('/api/hub?op=artist' + (handle ? '&h=' + encodeURIComponent(handle) : '&k=' + encodeURIComponent(key))); syncClock(d.now);
   } catch (e) { $('#empty').hidden = false; return; }
   $('#page').hidden = false;
   if (!d.auctions.some(groups.open)) tab = d.auctions.some(groups.sold) ? 'sold' : 'all';
