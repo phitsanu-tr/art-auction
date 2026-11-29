@@ -1,3 +1,4 @@
+[hidden]{display:none !important}
 :root{--ink:#1F3A4D;--muted:#3F6074;--line:#D6E8EF;--bg:#F4FAFC;--card:#FFFFFF;--teal:#0E7C9B;--teal-dark:#0B6A86;--teal-soft:#E4F5FA;--coral:#B4400C;--coral-soft:#FFF4EE}
 *{box-sizing:border-box}
 body{margin:0;font-family:'Noto Sans Thai',system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
@@ -47,7 +48,7 @@ h2{font-size:18px;margin:0 0 10px}
 .opt{min-height:46px;border-radius:12px;border:2px solid #BFDCE8;background:#fff;font-weight:700;font-size:16px;font-family:inherit;color:var(--ink);cursor:pointer}
 .opt.on{border-color:var(--teal);background:var(--teal-soft)}
 label{font-size:14px;font-weight:500;display:block;margin-bottom:4px}
-input[type=text],input[type=number],input[type=tel],input[type=datetime-local],textarea{width:100%;min-height:46px;border:2px solid #BFDCE8;border-radius:12px;padding:8px 14px;font-size:16px;font-family:inherit;color:var(--ink);background:#fff}
+input[type=text],input[type=email],input[type=number],input[type=tel],input[type=datetime-local],textarea{width:100%;min-height:46px;border:2px solid #BFDCE8;border-radius:12px;padding:8px 14px;font-size:16px;font-family:inherit;color:var(--ink);background:#fff}
 textarea{min-height:110px;resize:vertical}
 .field{display:flex;flex-direction:column}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
