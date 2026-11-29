@@ -1,5 +1,6 @@
 // Shared helpers for every page.
 const SITE_NAME = 'ArtShore';
+const TAGLINE = 'ศิลป์จากริมฝั่ง';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const baht = (n) => '฿' + Number(n).toLocaleString('th-TH');
@@ -33,7 +34,7 @@ async function renderHeader() {
   const u = me.user;
   document.body.insertAdjacentHTML('afterbegin', `
   <header class="hdr">
-    <a class="brand" href="/"><i></i>${esc(SITE_NAME)}</a>
+    <a class="brand" href="/"><i></i>${esc(SITE_NAME)}<small class="tag">${esc(TAGLINE)}</small></a>
     <nav class="nav">
       <a href="/">ประมูลที่เปิดอยู่</a>
       <a href="/new">เปิดประมูล</a>

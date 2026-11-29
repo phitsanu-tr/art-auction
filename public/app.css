@@ -6,6 +6,8 @@ a{color:var(--teal-dark)}
 img{max-width:100%}
 .hdr{background:var(--card);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:var(--ink);text-decoration:none}
+.brand .tag{font-weight:400;font-size:13px;color:var(--muted);padding-left:10px;border-left:1px solid var(--line)}
+@media(max-width:560px){.brand .tag{display:none}}
 .brand i{width:30px;height:30px;border-radius:9px;background:var(--teal);display:inline-block}
 .nav{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;font-size:15px}
 .nav a{text-decoration:none;color:var(--ink);padding:6px 2px}

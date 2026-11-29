@@ -41,6 +41,13 @@ function renderStatic() {
   document.title = a.title + ' · ' + SITE_NAME;
   $('#title').textContent = a.title;
   $('#seller').textContent = 'โดย ' + a.sellerName;
+  if (!$('#sharebtn')) {
+    $('#seller').insertAdjacentHTML('afterend', '<button class="btn ghost" id="sharebtn" type="button" style="align-self:flex-start;min-height:36px;padding:4px 14px">คัดลอกลิงก์แชร์</button>');
+    $('#sharebtn').onclick = async () => {
+      const url = location.origin + '/a/' + a.id;
+      try { await navigator.clipboard.writeText(url); $('#sharebtn').textContent = 'คัดลอกแล้ว'; } catch { prompt('คัดลอกลิงก์นี้', url); }
+    };
+  }
   $('#desc').textContent = a.desc || '—';
   $('#thumbs').innerHTML = Array.from({ length: a.imageCount }, (_, i) =>
     `<img data-i="${i}" alt="รูปที่ ${i + 1}" src="${esc(a.images[i])}">`).join('');

@@ -6,6 +6,7 @@ const path = require('path');
 const routes = [
   [/^\/api\/me$/, null, './api/me.js'],
   [/^\/api\/auth\/[a-z\/-]+$/, null, './api/auth/[...path].js'],
+  [/^\/api\/share$/, null, './api/share.js'],
   [/^\/api\/img$/, null, './api/img.js'],
   [/^\/api\/auctions$/, null, './api/auctions/index.js'],
   [/^\/api\/auctions\/([a-f0-9]{8})$/, 'id', './api/auctions/[id]/index.js'],
