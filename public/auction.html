@@ -40,7 +40,6 @@
 <script src="/app.js"></script>
 <script>
 const id = new URLSearchParams(location.search).get('id');
-const CAT_NAMES = { animals: 'สัตว์ทะเล', jelly: 'แมงกะพรุนและปลาดาว', frame: 'กรอบภาพ', jewelry: 'เครื่องประดับ' };
 let a = null, me = { user: null }, amount = 0, payKey = '', remote = false, busy = false;
 
 const loginUrl = () => '/login?next=' + encodeURIComponent(location.pathname + location.search);

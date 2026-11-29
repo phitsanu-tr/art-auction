@@ -24,7 +24,7 @@
     <div class="note" id="mode"></div>
     <div id="full">
       <div class="field"><label for="title">ชื่อผลงาน</label><input id="title" type="text" maxlength="80"></div>
-      <div class="field"><label for="cat">หมวดงาน</label><select id="cat" style="min-height:46px;border:2px solid #C9D2E3;border-radius:12px;padding:8px 14px;font-size:16px;font-family:inherit;background:#fff"><option value="animals">สัตว์ทะเล</option><option value="jelly">แมงกะพรุนและปลาดาว</option><option value="frame">กรอบภาพ</option><option value="jewelry">เครื่องประดับ</option></select></div>
+      <div class="field"><label for="cat">หมวดงาน</label><select id="cat" style="min-height:46px;border:2px solid #C9D2E3;border-radius:12px;padding:8px 14px;font-size:16px;font-family:inherit;background:#fff"></select></div>
       <div class="field"><label for="desc">รายละเอียด (ขนาด วัสดุ กรอบ ฯลฯ)</label><textarea id="desc" maxlength="1000"></textarea></div>
       <div class="two"><div class="field"><label for="size">ขนาด (ไม่บังคับ)</label><input id="size" type="text" maxlength="60"></div><div class="field"><label for="material">วัสดุ (ไม่บังคับ)</label><input id="material" type="text" maxlength="60"></div></div>
       <div class="field"><label for="origin">แหล่งที่มา (ไม่บังคับ)</label><input id="origin" type="text" maxlength="60"></div>
@@ -50,6 +50,7 @@
 </main>
 <script src="/app.js"></script>
 <script>
+$('#cat').innerHTML = catOptions();
 const id = new URLSearchParams(location.search).get('id');
 (async () => {
   const hp = renderHeader(); renderFooter(); const me = await hp;

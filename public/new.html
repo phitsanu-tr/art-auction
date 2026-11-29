@@ -26,10 +26,10 @@
         <div class="nph" id="nph"></div></section>
       <section class="ns"><h2><span class="nn" data-s="3">3</span>รายละเอียด</h2>
         <div class="field"><label for="title">ชื่อผลงาน</label><input id="title" type="text" maxlength="80" autocomplete="off"></div>
-        <div class="two2"><div class="field"><label for="cat">หมวดงาน</label><select id="cat"><option value="animals">สัตว์ทะเล</option><option value="jelly">แมงกะพรุนและปลาดาว</option><option value="frame">กรอบภาพ</option><option value="jewelry">เครื่องประดับ</option></select></div>
-          <div class="field"><label for="size">ขนาด (ไม่บังคับ)</label><input id="size" type="text" maxlength="60" placeholder="เช่น 4 × 3 ซม."></div></div>
-        <div class="two2"><div class="field"><label for="material">วัสดุ (ไม่บังคับ)</label><input id="material" type="text" maxlength="60" placeholder="เช่น แก้วทะเล, เงิน 925"></div>
-          <div class="field"><label for="origin">แหล่งที่มา (ไม่บังคับ)</label><input id="origin" type="text" maxlength="60" placeholder="เช่น หาดหัวหิน"></div></div>
+        <div class="two2"><div class="field"><label for="cat">หมวดงาน</label><select id="cat"></select></div>
+          <div class="field"><label for="size">ขนาด (ไม่บังคับ)</label><input id="size" type="text" maxlength="60" placeholder="เช่น 30 × 40 ซม."></div></div>
+        <div class="two2"><div class="field"><label for="material">วัสดุ (ไม่บังคับ)</label><input id="material" type="text" maxlength="60" placeholder="เช่น สีน้ำมันบนผ้าใบ, แก้วทะเล"></div>
+          <div class="field"><label for="origin">แหล่งที่มา (ไม่บังคับ)</label><input id="origin" type="text" maxlength="60" placeholder="เช่น หาดหัวหิน, เชียงใหม่"></div></div>
         <div class="field"><label for="desc">เรื่องราวของงาน</label><textarea id="desc" maxlength="1000" placeholder="เล่าที่มา แรงบันดาลใจ วิธีทำ งานที่มีเรื่องเล่ามักได้รับความสนใจมากกว่า"></textarea><div class="hint"><span id="dc">0</span>/1000</div></div></section>
       <section class="ns"><h2><span class="nn" data-s="4">4</span>ราคาและเวลา</h2>
         <div class="two2"><div class="field"><label for="start" id="startL">ราคาเริ่มต้น (ลงท้ายด้วย 0)</label><input id="start" type="number" inputmode="numeric" step="10" min="10" value="400"><div class="nchips" id="pchips"></div></div>
@@ -52,6 +52,7 @@
 </main>
 <script src="/app.js"></script>
 <script>
+$('#cat').innerHTML = catOptions();
 let images = [], saleType = 'auction', me = null, busy = false;
 const pad = (n) => String(n).padStart(2, '0');
 const PCHIPS = { auction: [100, 300, 500, 1000], fixed: [300, 500, 1000, 2000] };

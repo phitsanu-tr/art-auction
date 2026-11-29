@@ -1,6 +1,13 @@
 // Shared helpers for every page.
 const SITE_NAME = 'ArtShore';
 const TAGLINE = 'ศิลป์จากริมฝั่ง';
+// [key, name, group]; keep keys in sync with CATEGORIES in lib/auctions.js
+const CATEGORIES = [['painting', 'ภาพวาด', 'งานศิลปะ'], ['drawing', 'ภาพประกอบและวาดเส้น', 'งานศิลปะ'], ['print', 'ภาพถ่ายและภาพพิมพ์', 'งานศิลปะ'], ['clay', 'งานปั้นและเซรามิก', 'งานศิลปะ'], ['craft', 'งานคราฟต์แฮนด์เมด', 'งานศิลปะ'],
+  ['animals', 'สัตว์ทะเล', 'แก้วทะเล'], ['jelly', 'แมงกะพรุนและปลาดาว', 'แก้วทะเล'], ['frame', 'กรอบภาพ', 'แก้วทะเล'], ['jewelry', 'เครื่องประดับ', 'แก้วทะเล'], ['other', 'อื่นๆ', 'งานศิลปะ']];
+const CAT_NAMES = Object.fromEntries(CATEGORIES.map((c) => [c[0], c[1]]));
+function catOptions() {
+  return ['งานศิลปะ', 'แก้วทะเล'].map((g) => `<optgroup label="${g}">${CATEGORIES.filter((c) => c[2] === g).map((c) => `<option value="${c[0]}">${c[1]}</option>`).join('')}</optgroup>`).join('');
+}
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const baht = (n) => '฿' + Number(n).toLocaleString('th-TH');
@@ -114,7 +121,7 @@ function showMsg(el, text, kind = 'err') {
 
 function renderFooter() {
   document.body.insertAdjacentHTML('beforeend', `<footer><div class="ft2">
-    <div><div class="flogo">${esc(SITE_NAME)}</div><p class="muted" style="max-width:320px">${esc(TAGLINE)} ประมูลงานแก้วทะเลจากศิลปินไทย ผู้ชนะโอนเงินตรงถึงศิลปิน</p>
+    <div><div class="flogo">${esc(SITE_NAME)}</div><p class="muted" style="max-width:320px">${esc(TAGLINE)} ประมูลและซื้อขายงานศิลปะจากศิลปินไทย ผู้ชนะโอนเงินตรงถึงศิลปิน</p>
       <a class="btn o" style="display:inline-block;width:auto;padding:0 22px" href="https://www.facebook.com/groups/1811870232826503/" target="_blank" rel="noopener">กลุ่ม Sea Glass Thailand</a></div>
     <div><b>ตลาด</b><a href="/#live">ประมูลที่เปิดอยู่</a><a href="/?closed=1#live">ปิดแล้ว</a><a href="/#categories">หมวดงาน</a></div>
     <div><b>${esc(SITE_NAME)}</b><a href="/#about">เกี่ยวกับเรา</a><a href="/#how">วิธีประมูล</a><a href="/#faq">คำถามที่พบบ่อย</a><a href="/plans">แพ็กเกจผู้ขาย</a></div>
