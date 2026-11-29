@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>แพ็กเกจผู้ขาย · ArtShore</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&family=Prompt:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<main class="sec" style="padding-top:48px">
+  <div style="text-align:center;margin-bottom:32px"><h1 style="margin:0 0 8px">แพ็กเกจผู้ขาย</h1>
+    <p class="sub" style="margin:0">ผู้ซื้อโอนตรงถึงคุณเต็มจำนวน ไม่หักเปอร์เซ็นต์รายชิ้น จ่ายเฉพาะค่าแพ็กเกจรายเดือน</p></div>
+  <div id="launch" class="note" hidden style="max-width:720px;margin:0 auto 24px;text-align:center"><b>ช่วงเปิดตัว:</b> ผู้ขายทุกคนลงประมูลได้ตามจำนวนของแพ็กเกจ Premium โดยไม่มีค่าใช้จ่าย</div>
+  <div id="plans" class="cols"></div>
+  <p class="muted" style="text-align:center;margin-top:24px">จำนวนชิ้นนับต่อเดือนปฏิทิน ราคาและเงื่อนไขอาจมีการปรับเปลี่ยนก่อนเริ่มเก็บค่าแพ็กเกจ</p>
+</main>
+<script src="/app.js"></script>
+<script>
+const FEATURES = { free: ['เหมาะสำหรับทดลองระบบ', 'ชำระเงินตรงผ่าน PromptPay'], standard: ['เหมาะกับผู้ขายงานอดิเรก', 'ชำระเงินตรงผ่าน PromptPay'], premium: ['เหมาะกับผู้ขายประจำ', 'ชำระเงินตรงผ่าน PromptPay'] };
+(async () => {
+  const me = await renderHeader(); renderFooter();
+  if (me.plansOpen) $('#launch').hidden = false;
+  const cur = me.user && me.user.plan;
+  $('#plans').innerHTML = (me.plans || []).map((p) => `
+    <div class="box" style="${p.id === 'standard' ? 'border:2px solid var(--teal)' : ''}">
+      <h3>${esc(p.name)}</h3>
+      <div class="bigp">${baht(p.price)}<span class="muted" style="font-size:15px;font-family:inherit"> ${p.price ? '/ เดือน' : ''}</span></div>
+      <p style="margin:12px 0"><b style="font-size:20px">${p.limit} ชิ้น</b> <span class="muted">ต่อเดือน</span></p>
+      <ul style="padding-left:18px;margin:0 0 18px;color:var(--muted)">${(FEATURES[p.id] || []).map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
+      ${cur === p.id ? '<span class="pill">แพ็กเกจของคุณ</span>' : '<button class="btn o" type="button" disabled>เร็ว ๆ นี้</button>'}
+    </div>`).join('');
+})();
+</script>
+</body>
+</html>

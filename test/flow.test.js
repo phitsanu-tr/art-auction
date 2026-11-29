@@ -8,7 +8,7 @@ let server, base;
 test.before(async () => {
   delete process.env.UPSTASH_REDIS_REST_URL;
   delete process.env.LINE_CHANNEL_ID;
-  process.env.FREE_AUCTIONS_PER_MONTH = '2';
+  process.env.FREE_AUCTIONS_PER_MONTH = '2'; process.env.PLANS_OPEN = '0';
   server = createServer();
   await new Promise((r) => server.listen(0, r));
   base = 'http://127.0.0.1:' + server.address().port;

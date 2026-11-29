@@ -41,7 +41,7 @@ const row = (a) => `<a class="hist" style="text-decoration:none;color:inherit" h
   $('#logins').innerHTML = Object.keys(NAMES).map((k) => me.user.logins.includes(k)
     ? `<div class="hist"><span>${NAMES[k]}</span><b>เชื่อมแล้ว</b></div>`
     : (me.providers[k] ? `<div class="hist"><span>${NAMES[k]}</span><a class="btn ghost" href="${k === 'email' ? '/login?link=1&next=/me' : '/api/auth/' + k + '?link=1'}">เชื่อม</a></div>` : '')).join('');
-  $('#plan').innerHTML = `แพ็กเกจ <b>${esc(me.user.plan)}</b> · ใช้ไป ${me.quota.used} จาก ${me.quota.limit} ครั้งในเดือนนี้`;
+  $('#plan').innerHTML = `แพ็กเกจ <b>${esc(planName(me))}</b> · ใช้ไป ${me.quota.used} จาก ${me.quota.limit} ครั้งในเดือนนี้ · <a href="/plans">ดูแพ็กเกจ</a>`;
   $('#f').onsubmit = async (e) => {
     e.preventDefault();
     try {
