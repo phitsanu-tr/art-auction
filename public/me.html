@@ -130,10 +130,19 @@
             <div id="msg" hidden></div>
             <button class="btn" type="submit">บันทึก</button>
           </form>
+          <div class="pane" id="profilepane"><h2>โปรไฟล์ศิลปิน (แสดงในหน้าสาธารณะ)</h2>
+            <div class="field"><label for="pbio">เกี่ยวกับฉัน</label><textarea id="pbio" maxlength="400" rows="3" placeholder="เล่าสั้น ๆ ว่าคุณทำงานอะไร ทำมานานแค่ไหน"></textarea></div>
+            <div class="field"><label for="pplace">ที่ตั้ง (ไม่บังคับ)</label><input id="pplace" maxlength="60" placeholder="เช่น หัวหิน ประจวบคีรีขันธ์"></div>
+            <div class="field"><label>ช่องทางที่เห็นผลงานของคุณ</label>
+              <input id="lfb" maxlength="120" placeholder="Facebook: ลิงก์เพจหรือโปรไฟล์" aria-label="Facebook"><input id="lig" maxlength="60" placeholder="Instagram: @ชื่อบัญชี" aria-label="Instagram" style="margin-top:6px"><input id="ltt" maxlength="60" placeholder="TikTok: @ชื่อบัญชี" aria-label="TikTok" style="margin-top:6px"><input id="lln" maxlength="40" placeholder="LINE ID (ไม่บังคับ)" aria-label="LINE" style="margin-top:6px"></div>
+            <div id="pmsg" hidden></div><button class="btn" id="psave" type="button">บันทึกโปรไฟล์</button></div>
+          <div class="pane" id="sellerpane"><h2>ยืนยันตัวตนศิลปิน</h2><div id="sbox"></div></div>
           <div class="pane"><h2>ช่องทางเข้าสู่ระบบ</h2><div id="logins"></div><div class="note">เชื่อมหลายช่องทางเข้ากับบัญชีเดียว จะได้ใช้ประวัติ แพ็กเกจ และเบอร์รับเงินร่วมกัน</div></div>
         </div>
         <div>
           <div class="pane" style="border-color:var(--ink)"><h2>แพ็กเกจของฉัน</h2><div id="plan"></div></div>
+          <div class="pane" id="adminbox" hidden><h2>แอดมิน</h2><div class="muted">ตรวจใบสมัครศิลปินและงานที่ถูกรายงาน</div><a class="btn" href="/admin">เปิดคิวตรวจสอบ</a></div>
+          <details class="pane" style="background:#F7F7F7"><summary style="cursor:pointer;font-weight:700">รหัสบัญชีของฉัน</summary><div class="lnk" id="myid" style="margin-top:8px"></div><div class="muted">ใช้ตั้งค่าแอดมิน (ADMIN_IDS) ในระบบเท่านั้น ไม่ต้องบอกใคร</div></details>
           <div class="pane"><h2>ช่องทางแจ้งเตือน</h2>
             <div class="muted">ในเว็บ (กระดิ่ง) แจ้งเตือนเสมอ ส่วนอีเมลและ LINE เลือกเปิดปิดได้</div>
             <div id="nch"></div><div id="nmsg" hidden></div>
@@ -285,6 +294,39 @@ async function boot() {
     try { await api('/api/notifications', { action: 'prefs', email: $('#nch [data-k=email]').checked, line: $('#nch [data-k=line]').checked }); showMsg($('#nmsg'), 'บันทึกแล้ว', 'ok'); } catch (err) { showMsg($('#nmsg'), err.message); }
   }; });
 
+  // ---- artist profile + verification ----
+  const P = u.profile || { links: {} }, L = P.links || {};
+  $('#pbio').value = P.bio || ''; $('#pplace').value = P.place || '';
+  $('#lfb').value = L.facebook ? L.facebook.url : ''; $('#lig').value = L.instagram ? L.instagram.label : ''; $('#ltt').value = L.tiktok ? L.tiktok.label : ''; $('#lln').value = L.line ? L.line.label : '';
+  const linksNow = () => ({ facebook: $('#lfb').value, instagram: $('#lig').value, tiktok: $('#ltt').value, line: $('#lln').value });
+  $('#psave').onclick = async () => {
+    try { const r = await api('/api/hub', { op: 'profile', bio: $('#pbio').value, place: $('#pplace').value, links: linksNow() }); u.profile = r.user.profile; showMsg($('#pmsg'), 'บันทึกแล้ว', 'ok'); } catch (err) { showMsg($('#pmsg'), err.message); }
+  };
+  $('#myid').textContent = u.id; $('#adminbox').hidden = !(u.seller && u.seller.isAdmin);
+  let S = u.seller || {}; const proof = [null, null];
+  function drawSeller() {
+    const st = S.status || 'none';
+    const banner = { approved: '<div class="ok">✓ บัญชีของคุณได้รับการยืนยันเป็นศิลปินแล้ว ผู้ซื้อจะเห็นป้าย "ยืนยันแล้ว"</div>', pending: '<div class="note">⏳ รอแอดมินตรวจสอบ ใช้เวลาประมาณ 1–2 วัน เราจะแจ้งเมื่อมีผล</div>', more: `<div class="note">แอดมินขอข้อมูลเพิ่ม: ${esc(S.note)}</div>`, rejected: `<div class="err">ใบสมัครไม่ผ่านการตรวจสอบ${S.note ? ': ' + esc(S.note) : ''} สมัครใหม่พร้อมหลักฐานเพิ่มได้</div>` }[st] || '';
+    if (st === 'approved' || st === 'pending') { $('#sbox').innerHTML = banner; return; }
+    const paper = `SiamCraft · ${esc(name)} · ${new Date().toLocaleDateString('th-TH')}`;
+    $('#sbox').innerHTML = `${banner}${S.approvalRequired ? '<div class="note">ต้องสมัครและผ่านการตรวจสอบก่อนลงงานได้ เพื่อกันการนำงานของคนอื่นมาหลอกขาย</div>' : '<div class="note">ตอนนี้ยังไม่บังคับ แต่สมัครไว้เพื่อรับป้าย "ยืนยันแล้ว" ให้ผู้ซื้อมั่นใจ</div>'}
+      <div class="xfld"><label for="slegal">ชื่อ-นามสกุลจริง</label><input id="slegal" maxlength="80" value="${esc(S.legalName || '')}"><small>ใช้ตรวจให้ตรงกับชื่อบัญชีรับเงิน ไม่แสดงให้ผู้อื่นเห็น</small></div>
+      <div class="xfld"><label>หลักฐานว่าเป็นงานของคุณ</label><small>ใช้ช่องทางโซเชียลที่ใส่ในกล่อง "โปรไฟล์ศิลปิน" ด้านบน (ต้องมีอย่างน้อย 1 ช่องทาง) แล้วแนบรูปด้านล่าง ไม่ต้องใช้บัตรประชาชน</small></div>
+      <div class="xproof"><label class="slot" id="slot0"><input type="file" accept="image/*" hidden><span>+ รูปงานคู่กับกระดาษเขียนมือ (จำเป็น)<br><span class="xpaper" style="margin-top:8px">${paper}</span></span></label>
+        <label class="slot" id="slot1"><input type="file" accept="image/*" hidden><span>+ รูประหว่างทำ (ไม่บังคับ แต่ช่วยให้ผ่านเร็ว)</span></label></div>
+      <div id="smsg" hidden></div><button class="btn" id="sapply" type="button">ส่งให้ตรวจสอบ</button><div class="muted">เราจะตรวจรูปกับงานที่มีอยู่ในเว็บอัตโนมัติ และไม่เปิดเผยรูปหลักฐานต่อสาธารณะ</div>`;
+    [0, 1].forEach((i) => { const slot = $('#slot' + i); slot.querySelector('input').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { proof[i] = await resizeToJpeg(f, 1400, 600000); slot.innerHTML = `<img alt="" src="${proof[i]}">`; } catch (err) { showMsg($('#smsg'), err.message); } }; });
+    $('#sapply').onclick = async () => {
+      const imgs = proof.filter(Boolean);
+      if (!$('#slegal').value.trim()) return showMsg($('#smsg'), 'กรุณาใส่ชื่อ-นามสกุลจริง');
+      if (!imgs.length) return showMsg($('#smsg'), 'กรุณาแนบรูปงานคู่กับกระดาษเขียนมือ');
+      $('#sapply').disabled = true;
+      try { const r = await api('/api/hub', { op: 'apply', legalName: $('#slegal').value, links: linksNow(), proof: imgs }); u.seller = S = r.user.seller; u.profile = r.user.profile; drawSeller(); }
+      catch (err) { showMsg($('#smsg'), err.message); $('#sapply').disabled = false; }
+    };
+  }
+  drawSeller();
+
   const TABS = [['mine', 'งานของฉัน', mine.length], ['won', 'งานที่ชนะ/ซื้อ', won.length], ['notif', 'แจ้งเตือน', nd.unread || null], ['set', 'ตั้งค่า', null]];
   const show = (id) => {
     TABS.forEach(([k]) => { $('#t-' + k).hidden = k !== id; });
@@ -293,9 +335,12 @@ async function boot() {
     if (id === 'mine') drawMine();
     if (id === 'notif' && nd.unread) { nd.unread = 0; api('/api/notifications', { action: 'read' }).catch(() => {}); const bd = document.querySelector('.hdr .bell b'); if (bd) bd.remove(); }
   };
-  window.addEventListener('hashchange', () => { const x = location.hash.slice(1); if (TABS.some(([k]) => k === x)) show(x); });
+  const tabFor = (x) => (TABS.some(([k]) => k === x) ? x : (x === 'seller' || x === 'profile' ? 'set' : null));
+  const goHash = () => { const x = location.hash.slice(1), t = tabFor(x); if (!t) return; show(t); if (t !== x) setTimeout(() => { const el = $('#' + x + 'pane'); if (el) el.scrollIntoView({ block: 'start' }); }, 0); };
+  window.addEventListener('hashchange', goHash);
   const h = location.hash.slice(1);
-  show(TABS.some(([k]) => k === h) ? h : (mine.length || !won.length ? 'mine' : 'won'));
+  show(tabFor(h) || (mine.length || !won.length ? 'mine' : 'won'));
+  if (tabFor(h) && tabFor(h) !== h) goHash();
 }
 boot().catch((e) => { console.error(e); const g = $('#gate'); if (g) { $('#main').style.display = 'none'; g.innerHTML = `<div class="note">โหลดหน้านี้ไม่สำเร็จ: ${esc(e && e.message || e)}</div><p><button class="btn" onclick="location.reload()">ลองใหม่</button></p>`; } });
 </script>

@@ -22,11 +22,13 @@ module.exports = wrap(async (req, res) => {
       if (rules.finalize(a, now)) { await store.setJSON('auction:' + id, a); closed = true; }
       const err = rules.validateBuy(a, user, now);
       if (err) { if (closed) await events.closed(a); throw fail(400, err); }
+      const prev = a.currentBidderId;
       rules.applyBuy(a, user, now);
       await store.setJSON('auction:' + id, a);
-      return { a, now };
+      return { a, now, prev };
     });
     await events.bought(sold.a);
+    if (sold.prev && sold.prev !== user.id) await events.outbid(sold.a, sold.prev);
     await require('../../../lib/realtime').auctionChanged(id);
     return send(res, 200, { bought: true, auction: toView(sold.a, sold.now, user) });
   }

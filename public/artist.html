@@ -10,34 +10,75 @@
 <link rel="stylesheet" href="/app.css">
 </head>
 <body>
-<main class="wrap">
-  <div style="display:flex;align-items:center;gap:16px;margin-bottom:8px"><span class="av" id="av" style="width:64px;height:64px;font-size:24px"></span><div><h1 id="nm" style="margin:0">ศิลปิน</h1><div class="muted" id="st"></div></div></div>
-  <div id="grid" class="grid" style="margin-top:24px"></div>
+<main class="wrap" style="max-width:860px">
+  <div id="page" hidden>
+    <div class="xcover"></div>
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;padding:0 8px;gap:10px">
+      <span class="xav xavl" id="av"></span>
+      <span id="act" style="margin-bottom:8px"></span>
+    </div>
+    <div style="padding:0 8px">
+      <h1 id="nm" style="margin:8px 0 0"></h1>
+      <div class="muted" id="meta"></div>
+      <div class="xps"><div><b id="n1">0</b><small>ผู้ติดตาม</small></div><div><b id="n2">0</b><small>ขายแล้ว</small></div><div><b id="n3">0</b><small>ถูกใจ</small></div></div>
+      <p id="bio" style="white-space:pre-wrap;margin:0 0 10px"></p>
+      <div id="links"></div>
+      <div class="xtabs" id="tabs" role="tablist"></div>
+      <div id="grid" class="xgr"></div>
+      <p id="none" class="muted" hidden>ยังไม่มีงานในหมวดนี้</p>
+    </div>
+  </div>
   <p id="empty" class="muted" hidden>ไม่พบศิลปินนี้ <a href="/">กลับหน้าแรก</a></p>
 </main>
 <script src="/app.js"></script>
 <script>
-function cardHtml(a) {
-  return `<a class="card" href="/auction?id=${esc(a.id)}"><span class="pw fitbg" style="--bg:url(${esc(a.images[0])})"><img class="ph" alt="" loading="lazy" src="${esc(a.images[0])}">${a.status === 'open' ? '<span class="live">● Live</span>' : '<span class="live end">ปิดแล้ว</span>'}</span>
-  <div class="b"><div class="t">${esc(a.title)}</div><div class="r"><div><small>ราคาปัจจุบัน</small><b>${baht(a.current)}</b></div><div style="text-align:right"><small>${a.status === 'open' ? 'เหลือเวลา' : 'สถานะ'}</small>${a.status === 'open' ? `<b data-end="${a.endsAt}"></b>` : '<b>ปิดแล้ว</b>'}</div></div></div></a>`;
+let d = null, me = { user: null }, tab = 'open';
+const SOC = { facebook: ['f', 'Facebook'], instagram: ['ig', 'Instagram'], tiktok: ['tt', 'TikTok'], line: ['L', 'LINE'] };
+const nfmt = (n) => Number(n || 0).toLocaleString('th-TH');
+const tagOf = (a) => (a.status === 'open' ? (a.type === 'fixed' ? ['พร้อมขาย', ''] : ['ประมูล', '']) : a.status === 'closed' ? ['ขายแล้ว', 'off'] : ['ปิดแล้ว', 'off']);
+const groups = { open: (a) => a.status === 'open', sold: (a) => a.status === 'closed', all: () => true };
+
+function card(a) {
+  const [t, cls] = tagOf(a);
+  return `<a class="xmc" href="/auction?id=${esc(a.id)}"><span class="xph"><img alt="" loading="lazy" src="${esc(a.images[0])}"><span class="tg ${cls}">${t}</span></span><b>${esc(a.title)}</b><span class="p">${baht(a.current)}</span>${a.status === 'open' ? ` <small class="muted" data-end="${a.endsAt}"></small>` : ''}</a>`;
 }
-function tick() { document.querySelectorAll('[data-end]').forEach((el) => { el.textContent = fmtLeft(Number(el.dataset.end) - nowMs()); }); }
+function tick() { document.querySelectorAll('[data-end]').forEach((el) => { el.textContent = '· ' + fmtLeft(Number(el.dataset.end) - nowMs()); }); }
+function drawGrid() {
+  const list = d.auctions.filter(groups[tab]).sort((x, y) => (y.status === 'open') - (x.status === 'open') || (x.status === 'open' ? x.endsAt - y.endsAt : y.endsAt - x.endsAt));
+  $('#grid').innerHTML = list.map(card).join(''); $('#none').hidden = list.length > 0; tick();
+}
+function drawTabs() {
+  const n = (k) => d.auctions.filter(groups[k]).length;
+  $('#tabs').innerHTML = [['open', 'กำลังขาย'], ['sold', 'ขายแล้ว'], ['all', 'ทั้งหมด']].map(([k, l]) => `<button type="button" role="tab" class="${k === tab ? 'on' : ''}" data-t="${k}">${l} (${n(k)})</button>`).join('');
+  $('#tabs').querySelectorAll('button').forEach((b) => b.onclick = () => { tab = b.dataset.t; drawTabs(); drawGrid(); });
+}
+function drawHead() {
+  const name = d.name || 'ศิลปิน';
+  document.title = name + ' · SiamCraft';
+  $('#av').innerHTML = d.pic ? `<img alt="" referrerpolicy="no-referrer" src="${esc(d.pic)}">` : esc(name.trim().charAt(0).toUpperCase());
+  $('#nm').innerHTML = esc(name) + (d.verified ? '<span class="xv">✓ ยืนยันแล้ว</span>' : '');
+  const joined = d.joinedAt ? 'เข้าร่วมเมื่อ ' + new Date(d.joinedAt).toLocaleDateString('th-TH', { month: 'short', year: 'numeric' }) : '';
+  $('#meta').textContent = [joined, d.place].filter(Boolean).join(' · ');
+  $('#n1').textContent = nfmt(d.followers); $('#n2').textContent = nfmt(d.sold); $('#n3').textContent = nfmt(d.likes);
+  $('#bio').textContent = d.bio || ''; $('#bio').hidden = !d.bio;
+  $('#links').innerHTML = Object.keys(SOC).filter((k) => d.links && d.links[k]).map((k) => `<a class="xsoc" href="${esc(d.links[k].url)}" target="_blank" rel="noopener nofollow"><i>${SOC[k][0]}</i><b>${SOC[k][1]} · ${esc(d.links[k].label)}</b><small>เปิดดู ↗</small></a>`).join('');
+  $('#act').innerHTML = d.isMe ? '<a class="btn ghost" style="width:auto;padding:0 18px" href="/me#profile">แก้ไขโปรไฟล์</a>' : `<button class="xfol ${d.following ? 'on' : ''}" id="fol" type="button">${d.following ? 'กำลังติดตาม' : 'ติดตาม'}</button>`;
+  const f = $('#fol');
+  if (f) f.onclick = async () => {
+    if (!me.user) { location.href = '/login?next=' + encodeURIComponent(location.pathname + location.search); return; }
+    try { const r = await api('/api/hub', { op: 'follow', k: d.key }); d.following = r.following; d.followers = r.followers; drawHead(); } catch (e) { alert(e.message); }
+  };
+}
 async function load() {
   const key = new URLSearchParams(location.search).get('k');
   try {
-    const d = await api('/api/auctions'); syncClock(d.now);
-    const mine = d.auctions.filter((a) => a.sellerKey === key);
-    if (!mine.length) { $('#empty').hidden = false; $('#nm').textContent = 'ไม่พบศิลปิน'; return; }
-    const name = mine[0].sellerName;
-    document.title = name + ' · SiamCraft';
-    $('#nm').textContent = name; $('#av').textContent = name.trim().charAt(0).toUpperCase();
-    const open = mine.filter((a) => a.status === 'open').length;
-    $('#st').textContent = `${mine.length} ชิ้น · เปิดประมูลอยู่ ${open} ชิ้น`;
-    $('#grid').innerHTML = mine.sort((x, y) => (y.status === 'open') - (x.status === 'open') || x.endsAt - y.endsAt).map(cardHtml).join('');
-    tick();
-  } catch (e) { $('#grid').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+    d = await api('/api/hub?op=artist&k=' + encodeURIComponent(key || '')); syncClock(d.now);
+  } catch (e) { $('#empty').hidden = false; return; }
+  $('#page').hidden = false;
+  if (!d.auctions.some(groups.open)) tab = d.auctions.some(groups.sold) ? 'sold' : 'all';
+  drawHead(); drawTabs(); drawGrid();
 }
-renderHeader().then(load); renderFooter(); setInterval(tick, 1000);
+renderHeader().then((m) => { me = m || me; return load(); }); renderFooter(); setInterval(tick, 1000);
 </script>
 </body>
 </html>

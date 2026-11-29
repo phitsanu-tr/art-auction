@@ -20,7 +20,7 @@
     <div class="au-p">
       <div id="chips" class="chips2"></div>
       <h1 id="title"></h1>
-      <div class="muted" id="seller"></div>
+      <div id="seller"></div><div id="xstat"></div>
       <div class="pane" id="bidbox"></div>
       <div id="paybox"></div>
     </div>
@@ -29,9 +29,13 @@
       <div class="pane"><h2>เรื่องราวของผลงาน</h2><div id="desc" style="white-space:pre-wrap"></div>
         <div id="facts"></div>
         <div class="kv"><span>การจัดส่ง</span><b id="shipinfo"></b></div></div>
+      <div class="pane" id="chpane" hidden><h2>ช่องทางของศิลปิน</h2><div id="chlist"></div><div id="chnote" class="xnote g" hidden></div></div>
       <div class="pane"><h2>ซื้ออย่างไร</h2>
         <ol class="how2"><li>ชนะประมูล</li><li>โอนตรงให้ศิลปิน (PromptPay หรือ QR ของศิลปิน)</li><li>แจ้งชำระพร้อมแนบสลิป</li><li>ศิลปินตรวจยอดแล้วส่งของ</li></ol>
         <div class="muted">เว็บไม่ได้ถือเงินของคุณ การโอนเป็นระหว่างคุณกับศิลปินโดยตรง</div></div>
+      <div class="pane" id="cmpane"><h2 id="cmtitle">ความเห็น</h2><div id="cmlist"></div><div id="cmform"></div></div>
+      <div class="pane" id="morepane" hidden><div class="xh3" style="margin:0"><span>งานอื่นของศิลปิน</span><a id="moreall" href="#">ดูทั้งหมด</a></div><div class="xhs" id="morelist"></div></div>
+      <div id="reportbox"></div>
     </div>
   </div>
   <div id="bar" class="abar" hidden><div><div class="muted">ราคาปัจจุบัน</div><b id="barp"></b></div><div><div class="muted">เหลือเวลา</div><b id="bart"></b></div><button class="btn" id="barbtn" type="button">บิท</button></div>
@@ -47,7 +51,7 @@ const loginUrl = () => '/login?next=' + encodeURIComponent(location.pathname + l
 function renderStatic() {
   document.title = a.title + ' · ' + SITE_NAME;
   $('#title').textContent = a.title;
-  $('#seller').innerHTML = 'โดย <a href="/artist?k=' + esc(a.sellerKey) + '"><b>' + esc(a.sellerName) + '</b></a> · <button class="lnk" id="sharebtn" type="button">คัดลอกลิงก์แชร์</button>';
+  renderSeller(); renderChannels();
   $('#chips').innerHTML = '<span class="chip2">' + esc(CAT_NAMES[a.category] || 'ผลงาน') + '</span>' + (a.type === 'fixed' ? '<span class="chip2 on">ราคาคงที่</span>' : '');
   if (a.type === 'fixed') {
     $('#hist').closest('.pane').hidden = true;
@@ -94,21 +98,26 @@ function renderBid() {
     return;
   }
   if (!amount || amount < a.minNext) amount = a.minNext;
-  const quick = [a.minNext, a.minNext + 50, a.minNext + 100];
+  const canBuy = a.buyNow > 0 && !(a.bidCount && a.current >= a.buyNow);
+  const bidOk = !canBuy || a.minNext < a.buyNow;
+  const quick = [a.minNext, a.minNext + 50, a.minNext + 100].filter((q) => !canBuy || q < a.buyNow);
+  const waiting = a.afterFirstBid && !a.bidCount;
   let action;
   if (!me.user) action = `<a class="btn" href="${loginUrl()}">เข้าสู่ระบบเพื่อบิท</a>`;
   else if (a.isSeller) action = `<div class="note">คุณเป็นผู้ขายงานนี้ บิทเองไม่ได้</div><a class="btn ghost" href="/edit?id=${esc(a.id)}">แก้ไขงานนี้</a>`;
   else if (me.user.blocked) action = `<div class="err">บัญชีของคุณถูกจำกัดสิทธิ์การบิท เพราะไม่ได้ชำระเงินหลายครั้ง</div>`;
+  else if (canBuy && confirmBuy) action = `<div class="xnote"><b>ยืนยันซื้อ ${baht(a.buyNow)}?</b> จบประมูลทันที งานจะเป็นของคุณ และต้องโอนเงินภายใน 24 ชั่วโมง ถ้าไม่โอนจะถูกบันทึก</div><div class="xbtns"><button class="xbtn" id="buyno">ยกเลิก</button><button class="xbtn p" id="buyok">ยืนยันซื้อ ${baht(a.buyNow)}</button></div>`;
+  else if (canBuy) action = `<div class="xbtns"><button class="xbtn" id="buybtn">ซื้อเลย ${baht(a.buyNow)}</button>${bidOk ? `<button class="xbtn p" id="bidbtn">ประมูล ${baht(amount)}</button>` : ''}</div>`;
   else action = `<button class="btn" id="bidbtn">บิท ${baht(amount)}</button>`;
   const outbid = !a.youAreTop && me.user && a.bids.some((b) => b.name === me.user.name);
   box.innerHTML = `
-    <div class="timer"><span>เหลือเวลา</span><b id="timer"></b><small>ปิดประมูล ${fmtDate(a.endsAt)}</small></div>
+    <div class="timer"><span>${waiting ? 'เริ่มนับถอยหลัง' : 'เหลือเวลา'}</span><b id="timer"></b><small>${waiting ? 'ปิดภายใน ' + a.runMs / 36e5 + ' ชม. หลังมีผู้บิทคนแรก' : 'ปิดประมูล ' + fmtDate(a.endsAt)}</small></div>
     <div><div class="muted">ราคาปัจจุบัน · ${a.bidCount ? a.bidCount + ' บิท' : 'ราคาเริ่มต้น'}</div><div class="big">${baht(a.current)}</div>
       ${a.youAreTop ? '<div class="st ok2">✓ คุณนำอยู่ตอนนี้</div>' : outbid ? '<div class="st bad2">คุณถูกแซงแล้ว บิทใหม่เพื่อกลับมานำ</div>' : a.topBidder ? `<div class="muted">สูงสุดโดย ${esc(a.topBidder)}</div>` : ''}</div>
     <div class="muted">บิทในช่วง ${a.extendMs / 60000} นาทีสุดท้าย ระบบต่อเวลาให้ ${a.extendMs / 60000} นาที · ราคาลงท้ายด้วย 0 เท่านั้น</div>
-    <div><label>เลือกราคาที่จะบิท</label>
+    ${bidOk ? `<div><label>เลือกราคาที่จะบิท</label>
       <div class="opts">${quick.map((q) => `<button class="opt ${q === amount ? 'on' : ''}" data-q="${q}">${baht(q)}</button>`).join('')}</div></div>
-    <div class="field"><label for="amt">หรือใส่ราคาเอง (ขั้นละ 10)</label><input id="amt" type="number" inputmode="numeric" step="10" min="${a.minNext}" value="${amount}"></div>
+    <div class="field"><label for="amt">หรือใส่ราคาเอง (ขั้นละ 10${canBuy ? ' · ต่ำกว่า ' + baht(a.buyNow) : ''})</label><input id="amt" type="number" inputmode="numeric" step="10" min="${a.minNext}"${canBuy ? ' max="' + (a.buyNow - 10) + '"' : ''} value="${amount}"></div>` : `<div class="xnote">ราคาถัดไปถึงราคาซื้อเลยแล้ว กด "ซื้อเลย" เพื่อได้งานนี้</div>`}
     <div id="bidmsg" hidden></div>
     ${action}
     <div class="note">ศิลปินและผู้ซื้อโอนเงินกันโดยตรง เว็บไม่ได้ถือเงินของคุณ ค่าจัดส่ง ${baht(a.shipping)} (พื้นที่ห่างไกล +${baht(a.remoteExtra)})</div>`;
@@ -118,9 +127,12 @@ function renderBid() {
   setBadge(); syncBar();
   box.querySelectorAll('[data-q]').forEach((b) => b.onclick = () => { amount = Number(b.dataset.q); renderBid(); });
   const inp = $('#amt');
-  inp.oninput = () => { amount = Number(inp.value); const bb = $('#bidbtn'); if (bb) bb.textContent = 'บิท ' + baht(amount); };
+  if (inp) inp.oninput = () => { amount = Number(inp.value); const bb = $('#bidbtn'); if (bb) bb.textContent = (canBuy ? 'ประมูล ' : 'บิท ') + baht(amount); };
   const bb = $('#bidbtn');
   if (bb) bb.onclick = placeBid;
+  const bu = $('#buybtn'); if (bu) bu.onclick = () => { confirmBuy = true; renderBid(); };
+  const bn = $('#buyno'); if (bn) bn.onclick = () => { confirmBuy = false; renderBid(); };
+  const bk = $('#buyok'); if (bk) bk.onclick = doBuy;
   tick();
 }
 
@@ -175,7 +187,7 @@ function syncBar() {
   bar.hidden = !(can && !boxVisible);
   if (!can) return;
   $('#barp').textContent = baht(a.current);
-  $('#barbtn').textContent = a.type === 'fixed' ? 'ซื้อเลย ' + baht(a.current) : 'บิท ' + baht(a.minNext);
+  $('#barbtn').textContent = a.type === 'fixed' ? 'ซื้อเลย ' + baht(a.current) : (a.buyNow && a.minNext >= a.buyNow ? 'ซื้อเลย ' + baht(a.buyNow) : 'บิท ' + baht(a.minNext));
 }
 function initBar() {
   if (a.type === 'fixed') new MutationObserver(renderPayWords).observe($('#paybox'), { childList: true, subtree: true });
@@ -212,8 +224,10 @@ function tick() {
   const t = $('#timer');
   if (!t || !a) return;
   const left = a.endsAt - nowMs();
-  t.textContent = fmtLeft(left);
-  const bt = $('#bart'); if (bt) bt.textContent = fmtLeft(left);
+  const waiting = a.afterFirstBid && !a.bidCount && a.status === 'open';
+  const txt = waiting ? 'เมื่อมีผู้บิทคนแรก' : fmtLeft(left);
+  t.textContent = txt;
+  const bt = $('#bart'); if (bt) bt.textContent = txt;
   if (left <= 0 && a.status === 'open') refresh();
 }
 
@@ -305,7 +319,7 @@ async function renderWinnerForm() {
 
 async function refresh(force) {
   try {
-    a = await api('/api/auctions/' + id);
+    a = keepExtras(await api('/api/auctions/' + id));
     syncClock(a.now);
     if (force) payKey = '';
     if (a.status === 'open') renderBid(); else { renderBid(); }
@@ -317,10 +331,10 @@ async function refresh(force) {
   const hp = renderHeader(); renderFooter(); me = await hp;
   if (!id) return showMsg($('#err'), 'ไม่พบประมูลนี้');
   try {
-    a = await api('/api/auctions/' + id);
+    a = await api('/api/auctions/' + id + '?full=1');
     syncClock(a.now);
     $('#page').hidden = false;
-    renderStatic(); renderBid(); renderHist(); renderPay(); initBar();
+    renderStatic(); renderBid(); renderHist(); renderPay(); initBar(); initCommunity();
   } catch (e) { return showMsg($('#err'), e.message); }
   // Polling stays as a safety net: every 4s normally, only every 20s while the realtime connection is up.
   let polls = 0;
@@ -329,11 +343,85 @@ async function refresh(force) {
   setInterval(tick, 1000);
 })();
 
+function keepExtras(n) { return { ...n, seller: a.seller, social: a.social, followingSeller: a.followingSeller }; }
+
+const SOC = { facebook: ['f', 'Facebook'], instagram: ['ig', 'Instagram'], tiktok: ['tt', 'TikTok'], line: ['L', 'LINE'] };
+const nfmt = (n) => Number(n || 0).toLocaleString('th-TH');
+function renderSeller() {
+  const s = a.seller, name = s ? s.name : a.sellerName;
+  const av = s && s.pic ? `<img alt="" referrerpolicy="no-referrer" src="${esc(s.pic)}">` : esc(String(name).trim().charAt(0).toUpperCase());
+  const sc = a.social || { views: 0, likes: 0, liked: false };
+  $('#seller').innerHTML = `<div class="xwho"><span class="xav">${av}</span><div><a class="nm" href="/artist?k=${esc(a.sellerKey)}">${esc(name)}</a>${s && s.verified ? '<span class="xv">✓ ยืนยันแล้ว</span>' : ''}<small>${s ? `ขายแล้ว ${nfmt(s.sold)} ชิ้น · ผู้ติดตาม ${nfmt(s.followers)}` : 'งานตัวอย่าง'}</small></div>${a.isSeller || a.demo || !s ? '' : `<button class="xfol ${a.followingSeller ? 'on' : ''}" id="folbtn" type="button">${a.followingSeller ? 'กำลังติดตาม' : 'ติดตาม'}</button>`}</div>`;
+  $('#xstat').innerHTML = `${a.hidden ? '<div class="xnote r">งานนี้ถูกซ่อนจากผู้อื่นชั่วคราว เพราะมีผู้รายงานหลายคน แอดมินกำลังตรวจสอบ</div>' : ''}<div class="xstat"><span>👁 ${nfmt(sc.views)} คนดู</span>${a.demo ? '' : `<button id="likebtn" type="button" class="${sc.liked ? 'on' : ''}" aria-pressed="${!!sc.liked}">${sc.liked ? '♥' : '♡'} ${nfmt(sc.likes)}</button>`}<span class="r"><button class="lnk" id="sharebtn" type="button">คัดลอกลิงก์ ↗</button></span></div>`;
+  const f = $('#folbtn'); if (f) f.onclick = () => needLogin(async () => { const r = await api('/api/hub', { op: 'follow', k: a.sellerKey }); a.followingSeller = r.following; a.seller.followers = r.followers; renderSeller(); bindShare(); });
+  const l = $('#likebtn'); if (l) l.onclick = () => needLogin(async () => { const r = await api('/api/hub', { op: 'like', id }); a.social.liked = r.liked; a.social.likes = r.likes; renderSeller(); bindShare(); });
+}
+function bindShare() {
+  $('#sharebtn').onclick = async () => {
+    const url = location.origin + '/a/' + a.id;
+    try { await navigator.clipboard.writeText(url); $('#sharebtn').textContent = 'คัดลอกแล้ว'; } catch { prompt('คัดลอกลิงก์นี้', url); }
+  };
+}
+async function needLogin(fn) {
+  if (!me.user) { location.href = loginUrl(); return; }
+  try { await fn(); } catch (e) { if (e.status === 401) location.href = loginUrl(); else alert(e.message); }
+}
+function renderChannels() {
+  const L = (a.seller && a.seller.links) || {};
+  const rows = Object.keys(SOC).filter((k) => L[k]).map((k) => `<a class="xsoc" href="${esc(L[k].url)}" target="_blank" rel="noopener nofollow"><i>${SOC[k][0]}</i><b>${SOC[k][1]} · ${esc(L[k].label)}</b><small>เปิดดู ↗</small></a>`);
+  $('#chpane').hidden = a.demo || !a.seller || !(rows.length || a.seller.verified);
+  $('#chlist').innerHTML = rows.join('') || '<div class="muted">ศิลปินยังไม่ได้ใส่ช่องทาง</div>';
+  const n = $('#chnote'); n.hidden = !(a.seller && a.seller.verified);
+  n.textContent = 'ศิลปินคนนี้ได้รับการยืนยันจากแอดมินแล้ว ก่อนโอนเงินทุกครั้ง ตรวจชื่อบัญชีผู้รับให้ตรงกับชื่อศิลปิน';
+}
+
+function cmHtml(c) { return `<div class="xcm"><span class="xav">${esc(c.name.trim().charAt(0).toUpperCase())}</span><div><b>${esc(c.name)}${c.isOwner ? '<span class="xv own">เจ้าของงาน</span>' : ''}<small>${esc(ago(c.at))}</small></b><p>${esc(c.text)}</p>${c.canDelete ? `<button type="button" data-del="${esc(c.cid)}">ลบ</button>` : ''}</div></div>`; }
+function ago(t) { const m = Math.max(0, Math.round((nowMs() - t) / 6e4)); return m < 1 ? 'เมื่อสักครู่' : m < 60 ? m + ' นาทีที่แล้ว' : m < 1440 ? Math.floor(m / 60) + ' ชม.ที่แล้ว' : Math.floor(m / 1440) + ' วันที่แล้ว'; }
+function renderComments(list) {
+  $('#cmtitle').textContent = `ความเห็น (${list.length})`;
+  $('#cmlist').innerHTML = list.length ? list.map(cmHtml).join('') : '<div class="muted">ยังไม่มีความเห็น เป็นคนแรกที่ทักศิลปินได้เลย</div>';
+  $('#cmlist').querySelectorAll('[data-del]').forEach((b) => b.onclick = () => needLogin(async () => { renderComments((await api('/api/hub', { op: 'comment-delete', id, cid: b.dataset.del })).comments); }));
+}
+async function initCommunity() {
+  if (a.demo) { $('#cmpane').hidden = true; return; }
+  bindShare();
+  try { if (!sessionStorage.getItem('v' + id)) { sessionStorage.setItem('v' + id, '1'); api('/api/hub', { op: 'view', id }).catch(() => {}); } } catch { /* private mode */ }
+  $('#cmform').innerHTML = me.user
+    ? `<div class="xcmin"><input id="cmtext" maxlength="300" placeholder="เขียนความเห็น..." aria-label="ความเห็น"><button id="cmsend" type="button">ส่ง</button></div><div id="cmmsg" hidden></div>`
+    : `<a class="btn ghost" href="${loginUrl()}">เข้าสู่ระบบเพื่อแสดงความเห็น</a>`;
+  const send = $('#cmsend');
+  if (send) send.onclick = async () => {
+    const t = $('#cmtext').value.trim(); if (!t) return;
+    send.disabled = true;
+    try { renderComments((await api('/api/hub', { op: 'comment', id, text: t })).comments); $('#cmtext').value = ''; }
+    catch (e) { showMsg($('#cmmsg'), e.message, 'err'); } finally { send.disabled = false; }
+  };
+  try { renderComments((await api('/api/hub?op=comments&id=' + id)).comments); } catch { $('#cmlist').innerHTML = ''; }
+  if (me.user && !a.isSeller) {
+    $('#reportbox').innerHTML = '<button class="xrep" id="repbtn" type="button">รายงานงานนี้</button>';
+    $('#repbtn').onclick = () => {
+      $('#reportbox').innerHTML = `<div class="xrepbox"><b>รายงานงานนี้</b><select id="repwhy"><option value="stolen">ใช้รูปงานของคนอื่น</option><option value="fake">ไม่ใช่งานจริง / น่าจะหลอกขาย</option><option value="scam">พฤติกรรมผู้ขายน่าสงสัย</option><option value="abuse">เนื้อหาไม่เหมาะสม</option><option value="other">อื่น ๆ</option></select><input id="repdet" maxlength="200" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"><button class="btn" id="repsend" type="button">ส่งรายงาน</button><div id="repmsg" hidden></div></div>`;
+      $('#repsend').onclick = async () => {
+        try { await api('/api/hub', { op: 'report', id, reason: $('#repwhy').value, detail: $('#repdet').value }); $('#reportbox').innerHTML = '<div class="xnote g">ขอบคุณ เราได้รับรายงานแล้ว แอดมินจะตรวจสอบ</div>'; }
+        catch (e) { showMsg($('#repmsg'), e.message, 'err'); }
+      };
+    };
+  }
+  try { // other works by the same artist
+    const d = await api('/api/auctions');
+    const mine = d.auctions.filter((x) => x.sellerKey === a.sellerKey && x.id !== a.id).sort((x, y) => (y.status === 'open') - (x.status === 'open') || y.endsAt - x.endsAt).slice(0, 8);
+    if (mine.length) {
+      $('#morepane').hidden = false; $('#moreall').href = '/artist?k=' + a.sellerKey;
+      $('#morelist').innerHTML = mine.map((x) => `<a class="xmc" href="/auction?id=${esc(x.id)}"><span class="xph"><img alt="" loading="lazy" src="${esc(x.images[0])}"><span class="tg ${x.status === 'open' ? '' : 'off'}">${x.status === 'open' ? (x.type === 'fixed' ? 'พร้อมขาย' : 'ประมูล') : 'ปิดแล้ว'}</span></span><b>${esc(x.title)}</b><span class="p">${baht(x.current)}</span></a>`).join('');
+    }
+  } catch { /* optional block */ }
+}
+
 async function refreshQuiet() {
   if (busy || document.activeElement === $('#amt')) return;
   const prev = a.current + '|' + a.endsAt + '|' + a.status;
   try {
-    const n = await api('/api/auctions/' + id);
+    const n = keepExtras(await api('/api/auctions/' + id));
     syncClock(n.now); a = n;
     if (prev !== a.current + '|' + a.endsAt + '|' + a.status) { renderBid(); renderHist(); }
     await renderPay(); renderPayWords();

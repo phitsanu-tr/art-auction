@@ -34,6 +34,10 @@
       <section class="ns"><h2><span class="nn" data-s="4">4</span>ราคาและเวลา</h2>
         <div class="two2"><div class="field"><label for="start" id="startL">ราคาเริ่มต้น (ลงท้ายด้วย 0)</label><input id="start" type="number" inputmode="numeric" step="10" min="10" value="400"><div class="nchips" id="pchips"></div></div>
           <div class="field"><label for="end" id="endL">ปิดประมูลเมื่อ</label><input id="end" type="datetime-local"><div class="nchips" id="dchips"><button type="button" data-h="24">1 วัน</button><button type="button" data-h="72">3 วัน</button><button type="button" data-h="168">7 วัน</button><button type="button" data-h="336">14 วัน</button></div></div></div>
+        <div id="aopt" class="two2" style="margin-top:12px">
+          <div class="field"><label for="buynow">ราคาซื้อเลย (ไม่บังคับ · ลงท้ายด้วย 0)</label><input id="buynow" type="number" inputmode="numeric" step="10" min="30" placeholder="เช่น 1500"><div class="hint">ผู้ซื้อกดซื้อทันทีในราคานี้ ประมูลจบเลย</div></div>
+          <div class="field"><label>การนับเวลา</label><label style="display:flex;gap:8px;align-items:center;font-weight:400"><input id="afb" type="checkbox" style="width:auto"> เริ่มนับถอยหลังเมื่อมีผู้บิทคนแรก</label>
+            <select id="runh" hidden><option value="24">ปิดใน 24 ชม. หลังบิดแรก</option><option value="48" selected>ปิดใน 48 ชม. หลังบิดแรก</option><option value="72">ปิดใน 72 ชม. หลังบิดแรก</option></select></div></div>
         <div class="hint" id="rulehint">บิทในช่วง 5 นาทีสุดท้าย ระบบต่อเวลาให้อีก 5 นาที · ราคาและเวลาแก้ไม่ได้หลังลง</div></section>
       <section class="ns"><h2><span class="nn" data-s="5">5</span>การจัดส่ง</h2>
         <div class="two2"><div class="field"><label for="ship">ค่าจัดส่ง (บาท)</label><input id="ship" type="number" inputmode="numeric" min="0" max="1000" value="100"><div class="nchips" id="schips"><button type="button" data-v="50">ส่งปกติ 50</button><button type="button" data-v="100">EMS 100</button><button type="button" data-v="0">รับเอง 0</button></div></div>
@@ -68,6 +72,7 @@ function setType(t) {
   $('#startL').textContent = f ? 'ราคาขาย (ลงท้ายด้วย 0)' : 'ราคาเริ่มต้น (ลงท้ายด้วย 0)';
   $('#endL').textContent = f ? 'ลงขายถึงวันที่ (ไม่มีคนซื้อ จะหมดอายุ)' : 'ปิดประมูลเมื่อ';
   $('#rulehint').textContent = f ? 'คนแรกที่กดซื้อได้งานไปเลย ต้องโอนภายใน 24 ชั่วโมง ถ้าไม่โอนงานจะกลับมาขายต่อ · แก้ราคาได้จนกว่าจะมีคนซื้อ' : 'บิทในช่วง 5 นาทีสุดท้าย ระบบต่อเวลาให้อีก 5 นาที · ราคาและเวลาแก้ไม่ได้หลังลง';
+  $('#aopt').hidden = f;
   $('#go').textContent = $('#go2').textContent = f ? 'ลงขาย' : 'เปิดประมูล';
   $('#h1').textContent = f ? 'ลงขายงานราคาคงที่' : 'ลงงานใหม่';
   $('#paynote').textContent = f ? 'เว็บไม่ได้ถือเงิน ผู้ซื้อโอนตรงถึงคุณ' : 'เว็บไม่ได้ถือเงิน ผู้ชนะโอนตรงถึงคุณ';
@@ -107,12 +112,18 @@ function sync() {
   const hp = renderHeader(); renderFooter(); me = await hp;
   const gate = $('#gate');
   if (!me.user) { gate.innerHTML = `<div class="note">ต้องเข้าสู่ระบบก่อนลงงาน</div><p><a class="btn" href="/login?next=/new">เข้าสู่ระบบ</a></p>`; return; }
+  const sl = me.user.seller || {};
+  if (sl.approvalRequired && !sl.canSell) {
+    const msg = { none: 'ลงงานได้หลังสมัครเป็นศิลปินและแอดมินตรวจสอบแล้ว เพื่อกันการใช้รูปงานของคนอื่นมาหลอกขาย ใช้เวลาประมาณ 1–2 วัน', pending: 'ใบสมัครศิลปินของคุณกำลังรอแอดมินตรวจสอบ เมื่อผ่านแล้วเราจะแจ้งทางกระดิ่ง/LINE/อีเมล', more: 'แอดมินขอข้อมูลเพิ่ม: ' + (sl.note || ''), rejected: 'ใบสมัครไม่ผ่านการตรวจสอบ' + (sl.note ? ': ' + sl.note : '') }[sl.status] || '';
+    gate.innerHTML = `<div class="note">${esc(msg)}</div><p><a class="btn" href="/me#seller">${sl.status === 'none' || sl.status === 'more' ? 'สมัคร / ส่งข้อมูลเพิ่ม' : 'ดูสถานะใบสมัคร'}</a></p>`; return;
+  }
   if (!me.user.payReady) { gate.innerHTML = `<div class="note">ตั้งวิธีรับเงิน (เบอร์ PromptPay หรือรูป QR) ก่อน แล้วค่อยลงงานได้</div><p><a class="btn" href="/me">ไปตั้งค่าโปรไฟล์</a></p>`; return; }
   gate.innerHTML = `<p class="sub">ใช้ไปแล้ว ${me.quota.used} จาก ${me.quota.limit} ครั้งในเดือนนี้ (แพ็กเกจ ${esc(planName(me))})</p>`;
   $('#f').hidden = false;
   setType(new URLSearchParams(location.search).get('type') === 'fixed' ? 'fixed' : 'auction');
   setEnd(168);
   document.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => setType(b.dataset.t));
+  $('#afb').onchange = () => { $('#runh').hidden = !$('#afb').checked; $('#end').closest('.field').hidden = $('#afb').checked; };
   $('#dchips').onclick = (e) => { const b = e.target.closest('[data-h]'); if (b) setEnd(Number(b.dataset.h)); };
   $('#schips').onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) { $('#ship').value = b.dataset.v; sync(); } };
   $('#f').addEventListener('input', sync);
@@ -138,6 +149,7 @@ function sync() {
       const r = await api('/api/auctions', {
         type: saleType, price: Number($('#start').value), startPrice: Number($('#start').value), title: $('#title').value, category: $('#cat').value, desc: $('#desc').value,
         size: $('#size').value, material: $('#material').value, origin: $('#origin').value,
+        buyNow: isFixed() ? undefined : ($('#buynow').value ? Number($('#buynow').value) : undefined), afterFirstBid: !isFixed() && $('#afb').checked, runHours: Number($('#runh').value),
         endsAt: new Date($('#end').value).getTime(), shipping: Number($('#ship').value), remoteExtra: Number($('#remote').value), images,
       });
       location.href = '/auction?id=' + r.id;
