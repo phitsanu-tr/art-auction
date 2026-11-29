@@ -26,6 +26,8 @@
       <div class="field"><label for="title">ชื่อผลงาน</label><input id="title" type="text" maxlength="80"></div>
       <div class="field"><label for="cat">หมวดงาน</label><select id="cat" style="min-height:46px;border:2px solid #C9D2E3;border-radius:12px;padding:8px 14px;font-size:16px;font-family:inherit;background:#fff"><option value="animals">สัตว์ทะเล</option><option value="jelly">แมงกะพรุนและปลาดาว</option><option value="frame">กรอบภาพ</option><option value="jewelry">เครื่องประดับ</option></select></div>
       <div class="field"><label for="desc">รายละเอียด (ขนาด วัสดุ กรอบ ฯลฯ)</label><textarea id="desc" maxlength="1000"></textarea></div>
+      <div class="two"><div class="field"><label for="size">ขนาด (ไม่บังคับ)</label><input id="size" type="text" maxlength="60"></div><div class="field"><label for="material">วัสดุ (ไม่บังคับ)</label><input id="material" type="text" maxlength="60"></div></div>
+      <div class="field"><label for="origin">แหล่งที่มา (ไม่บังคับ)</label><input id="origin" type="text" maxlength="60"></div>
       <div class="field" id="priceRow" hidden><label for="price">ราคาขาย (ลงท้ายด้วย 0)</label><input id="price" type="number" step="10" min="10"></div>
       <div class="field"><label>รูปผลงาน (1–4 รูป รูปแรกเป็นรูปหน้าปก)</label>
         <div class="prev" id="cur"></div>
@@ -73,6 +75,7 @@ const id = new URLSearchParams(location.search).get('id');
     $('#mode').textContent = fixed ? 'ยังไม่มีคนซื้อ แก้ได้เต็มที่ รวมถึงราคาขาย ยกเว้นเวลาที่ลงขาย (ถ้าต้องเปลี่ยนให้ลบแล้วลงใหม่)' : 'ยังไม่มีคนบิท แก้ได้เต็มที่ ยกเว้นราคาเริ่มต้นและเวลาปิด (ถ้าต้องเปลี่ยนให้ลบแล้วลงใหม่)';
     if (fixed) { $('#priceRow').hidden = false; $('#price').value = a.current; }
     $('#title').value = a.title; $('#cat').value = a.category || 'animals'; $('#desc').value = a.desc || '';
+    $('#size').value = a.size || ''; $('#material').value = a.material || ''; $('#origin').value = a.origin || '';
     drawPhotos();
     $('#del').hidden = false; $('#delnote').hidden = false;
   }
@@ -88,7 +91,7 @@ const id = new URLSearchParams(location.search).get('id');
     const btn = $('#go'); btn.disabled = true;
     try {
       const body = hasBids ? { appendDesc: $('#extra').value }
-        : { title: $('#title').value, category: $('#cat').value, desc: $('#desc').value, keep: a.images.map((_, i) => i).filter((i) => !off.has(i)), add: added };
+        : { title: $('#title').value, category: $('#cat').value, desc: $('#desc').value, size: $('#size').value, material: $('#material').value, origin: $('#origin').value, keep: a.images.map((_, i) => i).filter((i) => !off.has(i)), add: added };
       if (a.type === 'fixed' && !hasBids) body.price = Number($('#price').value);
       await api('/api/auctions/' + a.id, body, 'PUT');
       location.href = '/auction?id=' + a.id;

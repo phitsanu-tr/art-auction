@@ -10,83 +10,137 @@
 <link rel="stylesheet" href="/app.css">
 </head>
 <body>
-<main class="wrap" style="max-width:720px">
+<main class="wrap nw">
   <h1 id="h1">ลงงานใหม่</h1>
   <div id="gate"></div>
-  <form id="f" class="pane" hidden>
-    <div class="field"><label>รูปแบบการขาย</label>
-      <div class="opts" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button type="button" class="opt on" data-t="auction">ประมูล</button><button type="button" class="opt" data-t="fixed">ขายราคาคงที่</button></div>
-      <div class="muted" id="thint">ผู้ซื้อบิทแข่งกัน ราคาสูงสุดชนะเมื่อหมดเวลา</div></div>
-    <div class="field"><label for="title">ชื่อผลงาน</label><input id="title" type="text" maxlength="80" required></div>
-    <div class="field"><label for="cat">หมวดงาน</label><select id="cat" style="min-height:46px;border:2px solid #C9D2E3;border-radius:12px;padding:8px 14px;font-size:16px;font-family:inherit;background:#fff"><option value="animals">สัตว์ทะเล</option><option value="jelly">แมงกะพรุนและปลาดาว</option><option value="frame">กรอบภาพ</option><option value="jewelry">เครื่องประดับ</option></select></div>
-    <div class="field"><label for="desc">รายละเอียด (ขนาด วัสดุ กรอบ ฯลฯ)</label><textarea id="desc" maxlength="1000"></textarea></div>
-    <div class="two">
-      <div class="field"><label for="start" id="startL">ราคาเริ่มต้น (ลงท้ายด้วย 0)</label><input id="start" type="number" step="10" min="10" value="400" required></div>
-      <div class="field"><label for="end" id="endL">ปิดประมูลเมื่อ</label><input id="end" type="datetime-local" required></div>
+  <form id="f" class="ng" hidden novalidate>
+    <div class="ncol">
+      <section class="ns"><h2><span class="nn" data-s="1">1</span>รูปแบบการขาย</h2><p class="sub">เลือกวิธีที่เหมาะกับงานชิ้นนี้</p>
+        <div class="ntype">
+          <button type="button" class="on" data-t="auction"><b>ประมูล</b><span>ผู้ซื้อบิทแข่งกัน ราคาสูงสุดชนะเมื่อหมดเวลา เหมาะกับงานที่คนอยากได้</span></button>
+          <button type="button" data-t="fixed"><b>ขายราคาคงที่</b><span>คนแรกที่กด "ซื้อเลย" ได้งานไป ไม่ต้องรอ</span></button>
+        </div></section>
+      <section class="ns"><h2><span class="nn" data-s="2">2</span>รูปผลงาน</h2><p class="sub">1–4 รูป รูปแรกเป็นหน้าปก กด "ตั้งเป็นหน้าปก" เพื่อสลับ</p>
+        <label class="drop" id="drop" for="imgs">ลากรูปมาวางที่นี่ หรือ <b>เลือกรูปจากเครื่อง</b></label>
+        <input id="imgs" type="file" accept="image/*" multiple hidden>
+        <div class="nph" id="nph"></div></section>
+      <section class="ns"><h2><span class="nn" data-s="3">3</span>รายละเอียด</h2>
+        <div class="field"><label for="title">ชื่อผลงาน</label><input id="title" type="text" maxlength="80" autocomplete="off"></div>
+        <div class="two2"><div class="field"><label for="cat">หมวดงาน</label><select id="cat"><option value="animals">สัตว์ทะเล</option><option value="jelly">แมงกะพรุนและปลาดาว</option><option value="frame">กรอบภาพ</option><option value="jewelry">เครื่องประดับ</option></select></div>
+          <div class="field"><label for="size">ขนาด (ไม่บังคับ)</label><input id="size" type="text" maxlength="60" placeholder="เช่น 4 × 3 ซม."></div></div>
+        <div class="two2"><div class="field"><label for="material">วัสดุ (ไม่บังคับ)</label><input id="material" type="text" maxlength="60" placeholder="เช่น แก้วทะเล, เงิน 925"></div>
+          <div class="field"><label for="origin">แหล่งที่มา (ไม่บังคับ)</label><input id="origin" type="text" maxlength="60" placeholder="เช่น หาดหัวหิน"></div></div>
+        <div class="field"><label for="desc">เรื่องราวของงาน</label><textarea id="desc" maxlength="1000" placeholder="เล่าที่มา แรงบันดาลใจ วิธีทำ งานที่มีเรื่องเล่ามักได้รับความสนใจมากกว่า"></textarea><div class="hint"><span id="dc">0</span>/1000</div></div></section>
+      <section class="ns"><h2><span class="nn" data-s="4">4</span>ราคาและเวลา</h2>
+        <div class="two2"><div class="field"><label for="start" id="startL">ราคาเริ่มต้น (ลงท้ายด้วย 0)</label><input id="start" type="number" inputmode="numeric" step="10" min="10" value="400"><div class="nchips" id="pchips"></div></div>
+          <div class="field"><label for="end" id="endL">ปิดประมูลเมื่อ</label><input id="end" type="datetime-local"><div class="nchips" id="dchips"><button type="button" data-h="24">1 วัน</button><button type="button" data-h="72">3 วัน</button><button type="button" data-h="168">7 วัน</button><button type="button" data-h="336">14 วัน</button></div></div></div>
+        <div class="hint" id="rulehint">บิทในช่วง 5 นาทีสุดท้าย ระบบต่อเวลาให้อีก 5 นาที · ราคาและเวลาแก้ไม่ได้หลังลง</div></section>
+      <section class="ns"><h2><span class="nn" data-s="5">5</span>การจัดส่ง</h2>
+        <div class="two2"><div class="field"><label for="ship">ค่าจัดส่ง (บาท)</label><input id="ship" type="number" inputmode="numeric" min="0" max="1000" value="100"><div class="nchips" id="schips"><button type="button" data-v="50">ส่งปกติ 50</button><button type="button" data-v="100">EMS 100</button><button type="button" data-v="0">รับเอง 0</button></div></div>
+          <div class="field"><label for="remote">พื้นที่ห่างไกลเพิ่ม (บาท)</label><input id="remote" type="number" inputmode="numeric" min="0" max="1000" value="30"></div></div></section>
     </div>
-    <div class="opts" aria-label="ตั้งเวลาปิดแบบเร็ว">
-      <button type="button" class="opt" data-h="24">อีก 1 วัน</button>
-      <button type="button" class="opt" data-h="72">อีก 3 วัน</button>
-      <button type="button" class="opt" data-h="168">อีก 7 วัน</button>
-    </div>
-    <div class="two">
-      <div class="field"><label for="ship">ค่าจัดส่ง (บาท)</label><input id="ship" type="number" min="0" max="1000" value="100"></div>
-      <div class="field"><label for="remote">พื้นที่ห่างไกลเพิ่ม (บาท)</label><input id="remote" type="number" min="0" max="1000" value="30"></div>
-    </div>
-    <div class="field"><label for="imgs">รูปผลงาน (1–4 รูป รูปแรกเป็นรูปหน้าปก)</label><input id="imgs" type="file" accept="image/*" multiple></div>
-    <div id="prev" class="prev"></div>
-    <div id="msg" hidden></div>
-    <button class="btn" id="go" type="submit">เปิดประมูล</button>
-    <div class="note" id="paynote">ผู้ชนะจะโอนเงินเข้าบัญชี PromptPay ของคุณโดยตรง ระบบสร้าง QR พร้อมยอดให้อัตโนมัติ</div>
+    <aside class="nprev" id="nprev">
+      <div class="muted">ตัวอย่างที่ผู้ซื้อจะเห็น</div>
+      <div class="card nstatic" id="pc"></div>
+      <div class="nsum"><b>เช็กก่อนลง</b><div class="chk" id="chk"></div><div class="row2"><span id="paylabel"></span><b id="paytot"></b></div></div>
+      <div id="msg" hidden></div>
+      <button class="btn" id="go" type="submit">เปิดประมูล</button>
+      <div class="hint" style="text-align:center" id="paynote"></div>
+    </aside>
+    <div class="nbar"><button class="btn ghost" type="button" id="pv">ตัวอย่าง</button><button class="btn" id="go2" type="submit">เปิดประมูล</button></div>
   </form>
 </main>
 <script src="/app.js"></script>
 <script>
-let images = [], saleType = 'auction';
-function setType(t) {
-  saleType = t; const f = t === 'fixed';
-  document.querySelectorAll('[data-t]').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
-  $('#thint').textContent = f ? 'ผู้ซื้อคนแรกที่กด "ซื้อเลย" ได้งานไปเลย ไม่ต้องรอ แล้วโอนตรงให้คุณ' : 'ผู้ซื้อบิทแข่งกัน ราคาสูงสุดชนะเมื่อหมดเวลา';
-  $('#startL').textContent = f ? 'ราคาขาย (ลงท้ายด้วย 0)' : 'ราคาเริ่มต้น (ลงท้ายด้วย 0)';
-  $('#endL').textContent = f ? 'ลงขายถึงวันที่ (ไม่มีคนซื้อ จะหมดอายุ)' : 'ปิดประมูลเมื่อ';
-  $('#go').textContent = f ? 'ลงขาย' : 'เปิดประมูล'; $('#h1').textContent = f ? 'ลงขายงานราคาคงที่' : 'เปิดประมูลใหม่';
-  $('#paynote').textContent = f ? 'ผู้ซื้อโอนเงินเข้าบัญชีของคุณโดยตรงภายใน 24 ชั่วโมงหลังกดซื้อ ถ้าไม่โอน งานจะกลับมาขายต่อให้อัตโนมัติ' : 'ผู้ชนะจะโอนเงินเข้าบัญชี PromptPay ของคุณโดยตรง ระบบสร้าง QR พร้อมยอดให้อัตโนมัติ';
-}
+let images = [], saleType = 'auction', me = null, busy = false;
 const pad = (n) => String(n).padStart(2, '0');
+const PCHIPS = { auction: [100, 300, 500, 1000], fixed: [300, 500, 1000, 2000] };
+const isFixed = () => saleType === 'fixed';
 function setEnd(hours) {
   const d = new Date(Date.now() + hours * 3600e3);
   $('#end').value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  sync();
+}
+function setType(t) {
+  saleType = t; const f = isFixed();
+  document.querySelectorAll('[data-t]').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
+  $('#startL').textContent = f ? 'ราคาขาย (ลงท้ายด้วย 0)' : 'ราคาเริ่มต้น (ลงท้ายด้วย 0)';
+  $('#endL').textContent = f ? 'ลงขายถึงวันที่ (ไม่มีคนซื้อ จะหมดอายุ)' : 'ปิดประมูลเมื่อ';
+  $('#rulehint').textContent = f ? 'คนแรกที่กดซื้อได้งานไปเลย ต้องโอนภายใน 24 ชั่วโมง ถ้าไม่โอนงานจะกลับมาขายต่อ · แก้ราคาได้จนกว่าจะมีคนซื้อ' : 'บิทในช่วง 5 นาทีสุดท้าย ระบบต่อเวลาให้อีก 5 นาที · ราคาและเวลาแก้ไม่ได้หลังลง';
+  $('#go').textContent = $('#go2').textContent = f ? 'ลงขาย' : 'เปิดประมูล';
+  $('#h1').textContent = f ? 'ลงขายงานราคาคงที่' : 'ลงงานใหม่';
+  $('#paynote').textContent = f ? 'เว็บไม่ได้ถือเงิน ผู้ซื้อโอนตรงถึงคุณ' : 'เว็บไม่ได้ถือเงิน ผู้ชนะโอนตรงถึงคุณ';
+  $('#paylabel').textContent = f ? 'ผู้ซื้อจ่าย (รวมส่ง)' : 'ผู้ชนะจ่ายอย่างน้อย (รวมส่ง)';
+  $('#pchips').innerHTML = PCHIPS[t].map((v) => `<button type="button" data-p="${v}">${baht(v)}</button>`).join('');
+  $('#pchips').onclick = (e) => { const b = e.target.closest('[data-p]'); if (b) { $('#start').value = b.dataset.p; sync(); } };
+  sync();
+}
+function drawPhotos() {
+  $('#nph').innerHTML = images.map((s, i) => `<div class="np"><img alt="" src="${s}">${i === 0 ? '<span class="tag">หน้าปก</span>' : `<button type="button" class="mk" data-c="${i}">ตั้งเป็นหน้าปก</button>`}<button type="button" class="rm" data-r="${i}" aria-label="เอารูปออก">×</button></div>`).join('')
+    + (images.length < 4 ? '<label class="np add" for="imgs" aria-label="เพิ่มรูป">＋</label>' : '');
+}
+async function addFiles(files) {
+  try {
+    for (const f of [...files].slice(0, 4 - images.length)) images.push(await resizeToJpeg(f, 1000, 450000));
+    showMsg($('#msg'), ''); drawPhotos(); sync();
+  } catch (err) { showMsg($('#msg'), err.message); }
+}
+const priceOk = () => { const n = Number($('#start').value); return Number.isInteger(n) && n >= 10 && n % 10 === 0; };
+function sync() {
+  const f = isFixed(), t = $('#title').value.trim(), price = Number($('#start').value) || 0, ship = Number($('#ship').value) || 0;
+  $('#dc').textContent = $('#desc').value.length;
+  const left = (new Date($('#end').value).getTime() || Date.now()) - Date.now();
+  const imgSrc = images[0] || '/favicon.svg';
+  $('#pc').innerHTML = `<span class="pw"><img class="ph" alt="" src="${esc(imgSrc)}" ${images.length ? '' : 'style="object-fit:contain;padding:30%;opacity:.25"'}><span class="live">${f ? '● พร้อมขาย' : '● Live'}</span></span>
+    <div class="b"><div class="t">${esc(t) || '<span class="muted">ชื่อผลงาน</span>'}</div><div class="muted">@${esc((me && me.user && (me.user.sellerName || me.user.name)) || '')}</div>
+    <div class="r"><div><small>${f ? 'ราคาขาย' : 'ราคาเริ่มต้น'}</small><b>${baht(price)}</b></div><div style="text-align:right">${f ? '<small>รูปแบบ</small><b>ราคาคงที่</b>' : `<small>เหลือเวลา</small><b>${left > 0 ? fmtLeft(left) : '—'}</b>`}</div></div></div>`;
+  const checks = [[images.length > 0, 'มีรูปอย่างน้อย 1 รูป'], [t.length >= 2, 'ตั้งชื่อผลงานแล้ว'], [priceOk(), f ? 'ตั้งราคาขายแล้ว (ลงท้ายด้วย 0)' : 'ตั้งราคาเริ่มต้นแล้ว (ลงท้ายด้วย 0)'], [left >= 10 * 60e3 && left <= 14 * 864e5, 'เวลาอยู่ระหว่าง 10 นาที – 14 วัน'], [true, 'ตั้งวิธีรับเงินแล้ว']];
+  const story = $('#desc').value.trim().length >= 20;
+  $('#chk').innerHTML = checks.map(([ok, s]) => `<div><span class="${ok ? 'd' : 't'}">${ok ? '✓' : '○'}</span>${s}</div>`).join('') + `<div><span class="${story ? 'd' : 't'}">${story ? '✓' : '○'}</span>เล่าเรื่องของงาน (แนะนำ)</div>`;
+  $('#paytot').textContent = baht(price + ship);
+  const done = { 1: true, 2: images.length > 0, 3: t.length >= 2, 4: priceOk() && checks[3][0], 5: true };
+  document.querySelectorAll('[data-s]').forEach((e) => e.classList.toggle('ok', !!done[e.dataset.s]));
+  return checks.every((c) => c[0]);
 }
 (async () => {
-  const hp = renderHeader(); renderFooter(); const me = await hp;
+  const hp = renderHeader(); renderFooter(); me = await hp;
   const gate = $('#gate');
   if (!me.user) { gate.innerHTML = `<div class="note">ต้องเข้าสู่ระบบก่อนลงงาน</div><p><a class="btn" href="/login?next=/new">เข้าสู่ระบบ</a></p>`; return; }
   if (!me.user.payReady) { gate.innerHTML = `<div class="note">ตั้งวิธีรับเงิน (เบอร์ PromptPay หรือรูป QR) ก่อน แล้วค่อยลงงานได้</div><p><a class="btn" href="/me">ไปตั้งค่าโปรไฟล์</a></p>`; return; }
   gate.innerHTML = `<p class="sub">ใช้ไปแล้ว ${me.quota.used} จาก ${me.quota.limit} ครั้งในเดือนนี้ (แพ็กเกจ ${esc(planName(me))})</p>`;
   $('#f').hidden = false;
-  setEnd(24);
+  setType(new URLSearchParams(location.search).get('type') === 'fixed' ? 'fixed' : 'auction');
+  setEnd(168);
   document.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => setType(b.dataset.t));
-  if (new URLSearchParams(location.search).get('type') === 'fixed') setType('fixed');
-  document.querySelectorAll('[data-h]').forEach((b) => b.onclick = () => setEnd(Number(b.dataset.h)));
-  $('#imgs').onchange = async (e) => {
-    try {
-      images = [];
-      for (const f of [...e.target.files].slice(0, 4)) images.push(await resizeToJpeg(f, 1000, 450000));
-      $('#prev').innerHTML = images.map((s) => `<img alt="" src="${s}">`).join('');
-      showMsg($('#msg'), '');
-    } catch (err) { showMsg($('#msg'), err.message); }
+  $('#dchips').onclick = (e) => { const b = e.target.closest('[data-h]'); if (b) setEnd(Number(b.dataset.h)); };
+  $('#schips').onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) { $('#ship').value = b.dataset.v; sync(); } };
+  $('#f').addEventListener('input', sync);
+  $('#imgs').onchange = (e) => { addFiles(e.target.files); e.target.value = ''; };
+  const drop = $('#drop');
+  ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', (e) => addFiles(e.dataTransfer.files));
+  $('#nph').onclick = (e) => {
+    const r = e.target.closest('[data-r]'), c = e.target.closest('[data-c]');
+    if (r) images.splice(Number(r.dataset.r), 1);
+    else if (c) { const [im] = images.splice(Number(c.dataset.c), 1); images.unshift(im); } else return;
+    drawPhotos(); sync();
   };
+  $('#pv').onclick = () => $('#nprev').scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
+  drawPhotos(); sync();
   $('#f').onsubmit = async (e) => {
     e.preventDefault();
-    const btn = $('#go'); btn.disabled = true;
+    if (busy) return;
+    if (!sync()) { showMsg($('#msg'), 'ยังไม่ครบ ดูรายการ "เช็กก่อนลง" ที่ยังไม่มีเครื่องหมายถูก'); $('#nprev').scrollIntoView({ block: 'center' }); return; }
+    busy = true; $('#go').disabled = $('#go2').disabled = true;
     try {
       const r = await api('/api/auctions', {
-        type: saleType, price: Number($('#start').value), title: $('#title').value, category: $('#cat').value, desc: $('#desc').value, startPrice: Number($('#start').value),
-        endsAt: new Date($('#end').value).getTime(), shipping: Number($('#ship').value),
-        remoteExtra: Number($('#remote').value), images,
+        type: saleType, price: Number($('#start').value), startPrice: Number($('#start').value), title: $('#title').value, category: $('#cat').value, desc: $('#desc').value,
+        size: $('#size').value, material: $('#material').value, origin: $('#origin').value,
+        endsAt: new Date($('#end').value).getTime(), shipping: Number($('#ship').value), remoteExtra: Number($('#remote').value), images,
       });
       location.href = '/auction?id=' + r.id;
-    } catch (err) { showMsg($('#msg'), err.message); btn.disabled = false; }
+    } catch (err) { showMsg($('#msg'), err.message); busy = false; $('#go').disabled = $('#go2').disabled = false; }
   };
 })();
 </script>

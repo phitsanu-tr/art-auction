@@ -27,6 +27,7 @@
     <div class="au-d">
       <div class="pane"><h2>ประวัติการบิท</h2><div id="hist"></div></div>
       <div class="pane"><h2>เรื่องราวของผลงาน</h2><div id="desc" style="white-space:pre-wrap"></div>
+        <div id="facts"></div>
         <div class="kv"><span>การจัดส่ง</span><b id="shipinfo"></b></div></div>
       <div class="pane"><h2>ซื้ออย่างไร</h2>
         <ol class="how2"><li>ชนะประมูล</li><li>โอนตรงให้ศิลปิน (PromptPay หรือ QR ของศิลปิน)</li><li>แจ้งชำระพร้อมแนบสลิป</li><li>ศิลปินตรวจยอดแล้วส่งของ</li></ol>
@@ -53,6 +54,7 @@ function renderStatic() {
     $('#hist').closest('.pane').hidden = true;
     document.querySelector('.how2').innerHTML = '<li>กด "ซื้อเลย" คนแรกที่กดได้งานไป</li><li>โอนตรงให้ศิลปินภายใน 24 ชั่วโมง (PromptPay หรือ QR ของศิลปิน)</li><li>แจ้งชำระพร้อมแนบสลิป</li><li>ศิลปินตรวจยอดแล้วส่งของ</li>';
   }
+  $('#facts').innerHTML = [['ขนาด', a.size], ['วัสดุ', a.material], ['แหล่งที่มา', a.origin]].filter((x) => x[1]).map((x) => `<div class="kv"><span>${x[0]}</span><b>${esc(x[1])}</b></div>`).join('');
   $('#shipinfo').textContent = baht(a.shipping) + ' (พื้นที่ห่างไกล +' + baht(a.remoteExtra) + ')';
   {
     $('#sharebtn').onclick = async () => {

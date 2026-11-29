@@ -79,3 +79,18 @@ test('auctions are unaffected: buy flag on an auction is refused', async () => {
   assert.strictEqual((await call(buyer, 'POST', `/api/auctions/${id}/bid`, { buy: true })).status, 400);
   assert.strictEqual((await call(buyer, 'POST', `/api/auctions/${id}/bid`, { amount: 100 })).status, 200);
 });
+
+test('optional size / material / origin are saved, shown, editable and length-limited', async () => {
+  const seller = await login('factSeller');
+  await call(seller, 'POST', '/api/me', { sellerName: 'ร้านข้อมูล', promptpay: '0812345678' });
+  const mk2 = (extra) => call(seller, 'POST', '/api/auctions', { title: 'งานมีข้อมูล', startPrice: 100, endsAt: Date.now() + 3_600_000, images: [IMG], ...extra });
+  assert.strictEqual((await mk2({ size: 'x'.repeat(61) })).status, 400);
+  const id = (await mk2({ size: '4 × 3 ซม.', material: 'แก้วทะเล', origin: 'หาดหัวหิน' })).json.id;
+  let v = (await call(seller, 'GET', '/api/auctions/' + id)).json;
+  assert.deepStrictEqual([v.size, v.material, v.origin], ['4 × 3 ซม.', 'แก้วทะเล', 'หาดหัวหิน']);
+  await call(seller, 'PUT', `/api/auctions/${id}`, { size: '', material: 'เงิน 925' });
+  v = (await call(seller, 'GET', '/api/auctions/' + id)).json;
+  assert.deepStrictEqual([v.size, v.material, v.origin], ['', 'เงิน 925', 'หาดหัวหิน']);
+  const plain = (await mk2({})).json.id;
+  assert.strictEqual((await call(seller, 'GET', '/api/auctions/' + plain)).json.size, '');
+});
