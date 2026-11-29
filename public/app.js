@@ -123,3 +123,33 @@ function renderFooter() {
 }
 
 function planName(me) { const p = (me.plans || []).find((x) => x.id === me.user.plan); return p ? p.name : me.user.plan; }
+
+
+// ---- small effects (no libraries). All of them are skipped for people who prefer reduced motion.
+const reduceMotion = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.documentElement.classList.add('js');
+let revealIO = null;
+// Fade-up when an element scrolls into view. Elements stay visible if IntersectionObserver is missing.
+function fxReveal(root) {
+  const els = [...(root || document).querySelectorAll('.rv:not(.in)')];
+  if (!els.length) return;
+  if (reduceMotion() || !('IntersectionObserver' in window)) { els.forEach((e) => e.classList.add('in')); return; }
+  revealIO = revealIO || new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); revealIO.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  els.forEach((e, i) => { e.style.transitionDelay = Math.min(i % 8, 7) * 40 + 'ms'; revealIO.observe(e); });
+}
+// Counts a baht amount from one number to another (the price on the auction page).
+function fxCount(el, from, to, ms = 650) {
+  if (reduceMotion() || from === to) { el.textContent = baht(to); return; }
+  const t0 = performance.now();
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / ms);
+    el.textContent = baht(Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))));
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function fxFlash(el) { if (!el || reduceMotion()) return; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.sec .sech, .catc, .how > div, .box, .faq details, .tw, .band, .feat, .alt .in > *').forEach((e) => e.classList.add('rv'));
+  fxReveal();
+});

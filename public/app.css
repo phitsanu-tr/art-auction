@@ -194,3 +194,30 @@ a.ac:hover{border-color:var(--teal)}
   .nav a.cta{padding:7px 14px}
   .nav .nl{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;gap:4px 20px;white-space:nowrap;font-size:14px;padding-bottom:2px}
 }
+
+
+/* ---- effects ---- */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+.card{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(17,17,17,.12)}
+.card .pw{overflow:hidden}
+.card .ph{transition:transform .4s ease}
+.card:hover .ph{transform:scale(1.05)}
+.btn,.opt,.chips button,.tabs button{transition:transform .12s ease,background-color .15s ease,color .15s ease}
+.btn:active,.opt:active{transform:scale(.97)}
+.card .live:not(.end){animation:livePulse 2s ease-in-out infinite}
+@keyframes livePulse{50%{opacity:.55}}
+.js .rv{opacity:0;transform:translateY(16px)}
+.js .rv.in{opacity:1;transform:none;transition:opacity .5s ease,transform .5s ease}
+.flash{animation:flashPrice .9s ease}
+@keyframes flashPrice{0%{color:var(--teal);transform:scale(1.06)}100%{transform:scale(1)}}
+.big{transform-origin:left center;display:inline-block}
+.big.pending{opacity:.55}
+.sk{border:1px solid var(--line);border-radius:16px;aspect-ratio:3/4;background:linear-gradient(100deg,#f4f4f4 30%,#fafafa 50%,#f4f4f4 70%);background-size:200% 100%;animation:shimmer 1.2s linear infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .js .rv{opacity:1;transform:none}
+  @view-transition{navigation:none}
+}

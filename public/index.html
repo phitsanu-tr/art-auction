@@ -27,7 +27,7 @@
 </section>
 <main class="sec" id="live">
   <div class="sech"><h2 id="liveTitle">ประมูลที่เปิดอยู่</h2><a href="#" id="moreBtn" hidden></a></div>
-  <div id="grid" class="grid" aria-live="polite"></div>
+  <div id="grid" class="grid" aria-live="polite"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
   <p id="empty" class="muted" hidden>ยังไม่มีประมูลที่เปิดอยู่</p>
 </main>
 <section class="sec" id="categories"><div class="sech"><h2>หมวดงาน</h2></div><div class="cols" id="cats"></div></section>
@@ -79,9 +79,12 @@ function render() {
   more.hidden = !cname && all.length <= 8;
   more.textContent = cname ? '← ดูทุกหมวด' : (showAll ? 'ย่อ ↑' : 'ดูทั้งหมด →');
   $('#empty').hidden = shown.length > 0;
+  const sig = shown.map((a) => a.id).join() + '|' + cat + closedOnly;
+  const fresh = grid.dataset.sig !== sig; // only animate in when the set of cards changed, not on each 10s refresh
+  grid.dataset.sig = sig;
   grid.innerHTML = shown.map((a) => `
-    <a class="card" href="/auction?id=${esc(a.id)}">
-      <span class="pw"><img class="ph" alt="" loading="lazy" src="${esc(a.images[0])}">
+    <a class="card ${fresh ? 'rv' : ''}" href="/auction?id=${esc(a.id)}">
+      <span class="pw"><img class="ph" alt="" loading="lazy" style="view-transition-name:art-${esc(a.id)}" src="${esc(a.images[0])}">
       ${a.status === 'open' ? '<span class="live">● Live</span>' : '<span class="live end">ปิดแล้ว</span>'}</span>
       <div class="b">
         <div class="t">${esc(a.title)}${a.demo ? ' <span class="pill demo">ตัวอย่าง</span>' : ''}</div>
@@ -90,6 +93,7 @@ function render() {
           <div style="text-align:right"><small>${a.status === 'open' ? 'เหลือเวลา' : 'สถานะ'}</small>${a.status === 'open' ? `<b data-end="${a.endsAt}"></b>` : `<b>${a.status === 'closed' ? 'ปิดประมูลแล้ว' : 'ไม่มีผู้บิท'}</b>`}</div></div>
       </div>
     </a>`).join('');
+  if (fresh) fxReveal(grid);
   const f = open[0], fe = $('#feat');
   if (f) { fe.hidden = false; fe.href = '/auction?id=' + encodeURIComponent(f.id); fe.innerHTML = `<div class="im"><img alt="" src="${esc(f.images[0])}"></div><div class="r"><div><b>${esc(f.title)}</b><div class="muted">โดย ${esc(f.sellerName)}</div></div><div style="text-align:right"><div class="cap">ราคาปัจจุบัน</div><div class="price">${baht(f.current)}</div></div></div>`; } else fe.hidden = true;
   // categories (counts from real data)

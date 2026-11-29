@@ -56,9 +56,11 @@ function renderStatic() {
 }
 function pick(i) {
   $("#hero").src = a.images[i];
+  $("#hero").style.viewTransitionName = 'art-' + a.id;
   document.querySelectorAll('#thumbs img').forEach((el, k) => el.classList.toggle('on', k === i));
 }
 
+let lastCur;
 function renderBid() {
   const box = $('#bidbox');
   if (a.demo) { box.innerHTML = `<div class="note">นี่คืองานตัวอย่าง (ข้อมูลสมมติ) ยังไม่เปิดให้บิทจริง</div><div class="muted">ราคาปัจจุบัน</div><div class="big">${baht(a.current)}</div>`; return; }
@@ -87,6 +89,9 @@ function renderBid() {
     <div id="bidmsg" hidden></div>
     ${action}
     <div class="note">ศิลปินและผู้ซื้อโอนเงินกันโดยตรง เว็บไม่ได้ถือเงินของคุณ ค่าจัดส่ง ${baht(a.shipping)} (พื้นที่ห่างไกล +${baht(a.remoteExtra)})</div>`;
+  const bigEl = box.querySelector('.big');
+  if (bigEl && lastCur !== undefined && lastCur !== a.current) { fxCount(bigEl, lastCur, a.current); fxFlash(bigEl); }
+  lastCur = a.current;
   box.querySelectorAll('[data-q]').forEach((b) => b.onclick = () => { amount = Number(b.dataset.q); renderBid(); });
   const inp = $('#amt');
   inp.oninput = () => { amount = Number(inp.value); const bb = $('#bidbtn'); if (bb) bb.textContent = 'บิท ' + baht(amount); };
@@ -97,6 +102,10 @@ function renderBid() {
 
 async function placeBid() {
   if (busy) return; busy = true;
+  const prevCur = a.current, big = document.querySelector('#bidbox .big'), btn = $('#bidbtn');
+  if (big) { fxCount(big, prevCur, amount, 400); big.classList.add('pending'); } // show the new price at once, confirm after
+  if (btn) { btn.disabled = true; btn.textContent = 'กำลังบิท...'; }
+  lastCur = amount;
   try {
     const r = await api(`/api/auctions/${id}/bid`, { amount });
     a = r.auction; syncClock(a.now);
@@ -104,6 +113,7 @@ async function placeBid() {
     showMsg($('#bidmsg'), r.extended ? `บิทสำเร็จ เวลาถูกต่อออกไป ${a.extendMs / 60000} นาที` : 'บิทสำเร็จ', 'ok');
   } catch (e) {
     if (e.status === 401) { location.href = loginUrl(); return; }
+    lastCur = prevCur; // the optimistic price was wrong: count back to the real one
     await refresh(); // re-draws the bid box, so show the message afterwards
     showMsg($('#bidmsg'), e.message, 'err');
   } finally { busy = false; }
