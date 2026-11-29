@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ประมูลงานศิลปะ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<main class="wrap">
+  <div id="err" class="err" hidden></div>
+  <div class="row" id="page" hidden>
+    <div class="col">
+      <img id="hero" class="hero" alt="">
+      <div id="thumbs" class="thumbs"></div>
+      <div class="pane"><h2>รายละเอียดผลงาน</h2><div id="desc" style="white-space:pre-wrap"></div></div>
+    </div>
+    <div class="col">
+      <div class="pane">
+        <h1 id="title"></h1>
+        <div class="muted" id="seller"></div>
+        <div id="bidbox"></div>
+      </div>
+      <div id="paybox"></div>
+      <div class="pane"><h2>ประวัติการบิท</h2><div id="hist"></div></div>
+    </div>
+  </div>
+</main>
+<script src="/vendor/qrcode.js"></script>
+<script src="/app.js"></script>
+<script>
+const id = new URLSearchParams(location.search).get('id');
+let a = null, me = { user: null }, amount = 0, payKey = '', remote = false, busy = false;
+
+const loginUrl = () => '/login?next=' + encodeURIComponent(location.pathname + location.search);
+
+function renderStatic() {
+  document.title = a.title + ' · ' + SITE_NAME;
+  $('#title').textContent = a.title;
+  $('#seller').textContent = 'โดย ' + a.sellerName;
+  $('#desc').textContent = a.desc || '—';
+  $('#thumbs').innerHTML = Array.from({ length: a.imageCount }, (_, i) =>
+    `<img data-i="${i}" alt="รูปที่ ${i + 1}" src="/api/img?id=${esc(a.id)}&n=${i}">`).join('');
+  $('#thumbs').onclick = (e) => { if (e.target.dataset.i !== undefined) pick(Number(e.target.dataset.i)); };
+  pick(0);
+}
+function pick(i) {
+  $('#hero').src = `/api/img?id=${a.id}&n=${i}`;
+  document.querySelectorAll('#thumbs img').forEach((el, k) => el.classList.toggle('on', k === i));
+}
+
+function renderBid() {
+  const box = $('#bidbox');
+  if (a.status === 'no-bids') { box.innerHTML = `<div class="note">ประมูลนี้ปิดโดยไม่มีผู้บิท</div>`; return; }
+  if (a.status === 'closed') {
+    box.innerHTML = `<div class="muted">ปิดประมูลแล้ว · ราคาสุดท้าย</div><div class="big">${baht(a.current)}</div><div>ผู้ชนะ: <b>${esc(a.winnerName)}</b></div>`;
+    return;
+  }
+  if (!amount || amount < a.minNext) amount = a.minNext;
+  const quick = [a.minNext, a.minNext + 50, a.minNext + 100];
+  let action;
+  if (!me.user) action = `<a class="btn" href="${loginUrl()}">เข้าสู่ระบบเพื่อบิท</a>`;
+  else if (a.isSeller) action = `<div class="note">คุณเป็นผู้ขายงานนี้ บิทเองไม่ได้</div>`;
+  else if (me.user.blocked) action = `<div class="err">บัญชีของคุณถูกจำกัดสิทธิ์การบิท เพราะไม่ได้ชำระเงินหลายครั้ง</div>`;
+  else action = `<button class="btn" id="bidbtn">บิท ${baht(amount)}</button>`;
+  box.innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;gap:16px">
+      <div style="flex:1 1 150px"><div class="muted">ราคาปัจจุบัน${a.bidCount ? '' : ' (ราคาเริ่มต้น)'}</div><div class="big">${baht(a.current)}</div>
+        ${a.topBidder ? `<div class="muted">สูงสุดโดย ${esc(a.topBidder)}${a.youAreTop ? ' (คุณ)' : ''}</div>` : ''}</div>
+      <div class="timer" style="flex:1 1 150px"><span>เหลือเวลา</span><b id="timer"></b></div>
+    </div>
+    <div class="muted">บิทในช่วง ${a.extendMs / 60000} นาทีสุดท้าย ระบบต่อเวลาให้ ${a.extendMs / 60000} นาที · ราคาลงท้ายด้วย 0 เท่านั้น</div>
+    <div><label>เลือกราคาที่จะบิท</label>
+      <div class="opts">${quick.map((q) => `<button class="opt ${q === amount ? 'on' : ''}" data-q="${q}">${baht(q)}</button>`).join('')}</div></div>
+    <div class="field"><label for="amt">หรือใส่ราคาเอง (ขั้นละ 10)</label><input id="amt" type="number" inputmode="numeric" step="10" min="${a.minNext}" value="${amount}"></div>
+    <div id="bidmsg" hidden></div>
+    ${action}
+    <div class="note">ศิลปินและผู้ซื้อโอนเงินกันโดยตรง เว็บไม่ได้ถือเงินของคุณ ค่าจัดส่ง ${baht(a.shipping)} (พื้นที่ห่างไกล +${baht(a.remoteExtra)})</div>`;
+  box.querySelectorAll('[data-q]').forEach((b) => b.onclick = () => { amount = Number(b.dataset.q); renderBid(); });
+  const inp = $('#amt');
+  inp.oninput = () => { amount = Number(inp.value); const bb = $('#bidbtn'); if (bb) bb.textContent = 'บิท ' + baht(amount); };
+  const bb = $('#bidbtn');
+  if (bb) bb.onclick = placeBid;
+  tick();
+}
+
+async function placeBid() {
+  if (busy) return; busy = true;
+  try {
+    const r = await api(`/api/auctions/${id}/bid`, { amount });
+    a = r.auction; syncClock(a.now);
+    amount = 0; renderBid(); renderHist();
+    showMsg($('#bidmsg'), r.extended ? `บิทสำเร็จ เวลาถูกต่อออกไป ${a.extendMs / 60000} นาที` : 'บิทสำเร็จ', 'ok');
+  } catch (e) {
+    if (e.status === 401) { location.href = loginUrl(); return; }
+    await refresh(); // re-draws the bid box, so show the message afterwards
+    showMsg($('#bidmsg'), e.message, 'err');
+  } finally { busy = false; }
+}
+
+function renderHist() {
+  $('#hist').innerHTML = a.bids.length
+    ? a.bids.map((b) => `<div class="hist"><span>${esc(b.name)}</span><b>${baht(b.amount)}</b></div>`).join('')
+    : '<div class="muted">ยังไม่มีผู้บิท</div>';
+}
+
+function tick() {
+  const t = $('#timer');
+  if (!t || !a) return;
+  const left = a.endsAt - nowMs();
+  t.textContent = fmtLeft(left);
+  if (left <= 0 && a.status === 'open') refresh();
+}
+
+// ---- payment area (winner and seller only) ----
+function steps(p) {
+  const done = (s) => ['reported', 'confirmed'].includes(p.status) && s === 1 || p.status === 'confirmed' && s === 2 || !!p.tracking && s === 3;
+  return `<ul class="steps"><li class="${done(1) ? 'done' : ''}">ผู้ชนะแจ้งโอนเงินพร้อมสลิป</li>
+    <li class="${done(2) ? 'done' : ''}">ศิลปินตรวจยอดในบัญชีและยืนยัน</li>
+    <li class="${done(3) ? 'done' : ''}">ศิลปินส่งของ${p.tracking ? ' · เลขพัสดุ ' + esc(p.tracking) : ''}</li></ul>`;
+}
+
+async function renderPay() {
+  const box = $('#paybox');
+  if (a.status !== 'closed' || !a.payment) { box.innerHTML = ''; payKey = ''; return; }
+  const key = a.payment.status + '|' + (a.payment.tracking || '') + '|' + (nowMs() >= a.payment.deadline);
+  if (key === payKey && !document.hidden) return; // don't wipe a form the user is filling in
+  payKey = key;
+  const p = a.payment;
+  if (a.isWinner) {
+    if (p.status === 'awaiting') return renderWinnerForm();
+    box.innerHTML = `<div class="pane"><h2>การชำระเงินของคุณ</h2>
+      ${p.status === 'reported' ? '<div class="ok">แจ้งโอนแล้ว รอศิลปินยืนยัน</div>' : ''}
+      ${p.status === 'confirmed' ? '<div class="ok">ศิลปินยืนยันรับเงินแล้ว</div>' : ''}
+      ${p.status === 'unpaid' ? '<div class="err">รายการนี้ถูกบันทึกว่าไม่ได้ชำระเงิน</div>' : ''}
+      ${steps(p)}</div>`;
+  } else if (a.isSeller) {
+    const hasSlip = ['reported', 'confirmed'].includes(p.status);
+    const overdue = nowMs() >= p.deadline;
+    box.innerHTML = `<div class="pane"><h2>จัดการคำสั่งซื้อ</h2>
+      <div>ผู้ชนะ: <b>${esc(a.winnerName)}</b> · ยอดงาน ${baht(a.current)} (+ ค่าจัดส่ง)</div>
+      ${p.status === 'awaiting' ? `<div class="note">รอผู้ชนะโอนเงิน · กำหนด ${fmtDate(p.deadline)}</div>` : ''}
+      ${p.status === 'unpaid' ? '<div class="err">บันทึกว่าผู้ชนะไม่ได้ชำระเงินแล้ว</div>' : ''}
+      ${steps(p)}
+      ${hasSlip ? `<div><label>สลิปที่ผู้ชนะแนบ (ยอดที่แจ้ง ${baht(p.amount)})</label><a href="/api/img?id=${esc(a.id)}&slip=1" target="_blank" rel="noopener"><img alt="สลิป" style="max-width:240px;border-radius:12px;border:1px solid var(--line)" src="/api/img?id=${esc(a.id)}&slip=1"></a></div>` : ''}
+      <div id="smsg" hidden></div>
+      ${p.status === 'reported' ? '<button class="btn" id="b-received">ได้รับเงินแล้ว</button>' : ''}
+      ${p.status === 'confirmed' && !p.tracking ? `<div class="field"><label for="trk">เลขพัสดุ</label><input id="trk" type="text" maxlength="40"></div><button class="btn" id="b-shipped">บันทึกการส่งของ</button>` : ''}
+      ${['awaiting', 'reported'].includes(p.status) && overdue ? '<button class="btn warn" id="b-unpaid">ผู้ชนะไม่จ่าย (เกินกำหนดแล้ว)</button>' : ''}
+      <div class="note">ถ้าบันทึกว่าไม่จ่าย ระบบจะจำกัดสิทธิ์บิทของผู้ซื้อเมื่อเกิดซ้ำ 2 ครั้ง</div></div>`;
+    for (const act of ['received', 'unpaid', 'shipped']) {
+      const b = $('#b-' + act);
+      if (b) b.onclick = () => sellerAct(act);
+    }
+  } else box.innerHTML = '';
+}
+
+async function sellerAct(action) {
+  try {
+    const body = { action };
+    if (action === 'shipped') body.tracking = $('#trk').value;
+    await api(`/api/auctions/${id}/confirm`, body);
+    await refresh(true);
+  } catch (e) { showMsg($('#smsg'), e.message, 'err'); }
+}
+
+async function renderWinnerForm() {
+  const box = $('#paybox');
+  let info;
+  try { info = await api(`/api/auctions/${id}/pay?remote=${remote ? 1 : 0}`); }
+  catch (e) { box.innerHTML = `<div class="pane"><div class="err">${esc(e.message)}</div></div>`; return; }
+  box.innerHTML = `<div class="pane"><h2>ยินดีด้วย คุณชนะการประมูล</h2>
+    <div>โอนภายใน ${fmtDate(info.deadline)}</div>
+    <div class="two"><div>ราคาที่ชนะ</div><div style="text-align:right">${baht(a.current)}</div>
+      <div>ค่าจัดส่ง</div><div style="text-align:right">${baht(a.shipping)}</div>
+      <div>พื้นที่ห่างไกล <input type="checkbox" id="rem" ${remote ? 'checked' : ''}> +${baht(a.remoteExtra)}</div><div style="text-align:right">${remote ? baht(a.remoteExtra) : '—'}</div>
+      <div><b>ยอดที่ต้องโอน</b></div><div style="text-align:right"><b>${baht(info.amount)}</b></div></div>
+    <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
+      <div class="qr" id="qr" role="img" aria-label="QR PromptPay ยอด ${info.amount} บาท"></div>
+      <div><b>ชื่อบัญชี: ${esc(info.accountName)}</b><br>โปรดตรวจชื่อบัญชีก่อนโอนทุกครั้ง</div></div>
+    <div class="field"><label for="slip">แนบสลิปการโอน</label><input id="slip" type="file" accept="image/*"></div>
+    <div id="pmsg" hidden></div>
+    <button class="btn" id="paid">แจ้งว่าโอนแล้ว</button>
+    <div class="note">การโอนเป็นระหว่างคุณกับศิลปินโดยตรง เว็บไม่ได้ถือเงินของคุณ</div></div>`;
+  const q = qrcode(0, 'M'); q.addData(info.payload); q.make();
+  $('#qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  $('#rem').onchange = (e) => { remote = e.target.checked; payKey = ''; renderWinnerForm(); };
+  $('#paid').onclick = async () => {
+    const f = $('#slip').files[0];
+    if (!f) return showMsg($('#pmsg'), 'กรุณาแนบสลิปก่อน', 'err');
+    try {
+      const slip = await resizeToJpeg(f, 1000, 450000);
+      await api(`/api/auctions/${id}/pay`, { remote, slip });
+      await refresh(true);
+    } catch (e) { showMsg($('#pmsg'), e.message, 'err'); }
+  };
+}
+
+async function refresh(force) {
+  try {
+    a = await api('/api/auctions/' + id);
+    syncClock(a.now);
+    if (force) payKey = '';
+    if (a.status === 'open') renderBid(); else { renderBid(); }
+    renderHist(); await renderPay();
+  } catch (e) { showMsg($('#err'), e.message); }
+}
+
+(async () => {
+  me = await renderHeader();
+  if (!id) return showMsg($('#err'), 'ไม่พบประมูลนี้');
+  try {
+    a = await api('/api/auctions/' + id);
+    syncClock(a.now);
+    $('#page').hidden = false;
+    renderStatic(); renderBid(); renderHist(); renderPay();
+  } catch (e) { return showMsg($('#err'), e.message); }
+  setInterval(() => { if (a.status === 'open' || a.status === 'closed') refreshQuiet(); }, 4000);
+  setInterval(tick, 1000);
+})();
+
+async function refreshQuiet() {
+  if (busy || document.activeElement === $('#amt')) return;
+  const prev = a.current + '|' + a.endsAt + '|' + a.status;
+  try {
+    const n = await api('/api/auctions/' + id);
+    syncClock(n.now); a = n;
+    if (prev !== a.current + '|' + a.endsAt + '|' + a.status) { renderBid(); renderHist(); }
+    await renderPay();
+  } catch { /* keep showing last data */ }
+}
+</script>
+</body>
+</html>

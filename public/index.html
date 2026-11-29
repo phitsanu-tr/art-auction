@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ประมูลงานศิลปะ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<main class="wrap">
+  <h1>ประมูลที่เปิดอยู่</h1>
+  <p class="sub">ผลงานจากศิลปิน ผู้ชนะโอนเงินตรงถึงศิลปิน</p>
+  <div id="grid" class="grid" aria-live="polite"></div>
+  <p id="empty" class="muted" hidden>ยังไม่มีประมูลที่เปิดอยู่</p>
+</main>
+<script src="/app.js"></script>
+<script>
+let list = [];
+function render() {
+  const grid = $('#grid');
+  const open = list.filter((a) => a.status === 'open').sort((x, y) => x.endsAt - y.endsAt);
+  const rest = list.filter((a) => a.status !== 'open').slice(0, 12);
+  const all = open.concat(rest);
+  $('#empty').hidden = all.length > 0;
+  grid.innerHTML = all.map((a) => `
+    <a class="card" href="/auction?id=${esc(a.id)}">
+      <img class="ph" alt="" loading="lazy" src="/api/img?id=${esc(a.id)}&n=0">
+      <div class="b">
+        <div class="t">${esc(a.title)}</div>
+        <div class="muted">โดย ${esc(a.sellerName)}</div>
+        <div class="price">${baht(a.current)}</div>
+        ${a.status === 'open'
+          ? `<div class="left" data-end="${a.endsAt}"></div>`
+          : `<span class="pill end">${a.status === 'closed' ? 'ปิดประมูลแล้ว' : 'ปิดโดยไม่มีผู้บิท'}</span>`}
+      </div>
+    </a>`).join('');
+  tick();
+}
+function tick() {
+  document.querySelectorAll('[data-end]').forEach((el) => { el.textContent = 'เหลือ ' + fmtLeft(Number(el.dataset.end) - nowMs()); });
+}
+async function load() {
+  try {
+    const d = await api('/api/auctions');
+    syncClock(d.now); list = d.auctions; render();
+  } catch (e) { $('#grid').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+}
+renderHeader().then(load);
+setInterval(load, 10000);
+setInterval(tick, 1000);
+</script>
+</body>
+</html>

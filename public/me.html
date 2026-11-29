@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>โปรไฟล์</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<main class="wrap" style="max-width:720px">
+  <h1>โปรไฟล์</h1>
+  <div id="gate"></div>
+  <div id="main" hidden style="display:flex;flex-direction:column;gap:20px">
+    <form id="f" class="pane">
+      <h2>ข้อมูลผู้ขาย</h2>
+      <div class="field"><label for="sn">ชื่อที่แสดงในหน้าประมูลและชื่อบัญชีรับเงิน</label><input id="sn" type="text" maxlength="40"></div>
+      <div class="field"><label for="pp">เบอร์ PromptPay (เบอร์มือถือ 10 หลัก)</label><input id="pp" type="tel" inputmode="numeric" maxlength="12" placeholder="08x-xxx-xxxx"></div>
+      <div class="note">ใช้เบอร์โทรเท่านั้น ไม่ต้องใช้เลขบัตรประชาชน ผู้ชนะจะเห็นชื่อบัญชีนี้ตอนโอน เบอร์ต้องผูก PromptPay กับบัญชีที่เป็นชื่อเดียวกัน</div>
+      <div id="msg" hidden></div>
+      <button class="btn" type="submit">บันทึก</button>
+    </form>
+    <div class="pane"><h2>แพ็กเกจ</h2><div id="plan"></div></div>
+    <div class="pane"><h2>ประมูลของฉัน</h2><div id="mine"></div></div>
+    <div class="pane"><h2>ประมูลที่ฉันชนะ</h2><div id="won"></div></div>
+  </div>
+</main>
+<script src="/app.js"></script>
+<script>
+const row = (a) => `<a class="hist" style="text-decoration:none;color:inherit" href="/auction?id=${esc(a.id)}"><span>${esc(a.title)}</span><b>${baht(a.current)}${a.status === 'open' ? '' : ' · ปิดแล้ว'}</b></a>`;
+(async () => {
+  const me = await renderHeader();
+  if (!me.user) { $('#gate').innerHTML = `<div class="note">ต้องเข้าสู่ระบบก่อน</div><p><a class="btn" href="/login?next=/me">เข้าสู่ระบบ</a></p>`; return; }
+  $('#main').hidden = false;
+  $('#sn').value = me.user.sellerName || me.user.name;
+  $('#pp').value = me.user.promptpay;
+  $('#plan').innerHTML = `แพ็กเกจ <b>${esc(me.user.plan)}</b> · ใช้ไป ${me.quota.used} จาก ${me.quota.limit} ครั้งในเดือนนี้`;
+  $('#f').onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await api('/api/me', { sellerName: $('#sn').value, promptpay: $('#pp').value });
+      showMsg($('#msg'), 'บันทึกแล้ว', 'ok');
+    } catch (err) { showMsg($('#msg'), err.message); }
+  };
+  const d = await api('/api/auctions');
+  const mine = d.auctions.filter((a) => a.isSeller), won = d.auctions.filter((a) => a.isWinner);
+  $('#mine').innerHTML = mine.length ? mine.map(row).join('') : '<div class="muted">ยังไม่มี</div>';
+  $('#won').innerHTML = won.length ? won.map(row).join('') : '<div class="muted">ยังไม่มี</div>';
+})();
+</script>
+</body>
+</html>

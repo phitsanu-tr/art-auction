@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>เปิดประมูลใหม่</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<main class="wrap" style="max-width:720px">
+  <h1>เปิดประมูลใหม่</h1>
+  <div id="gate"></div>
+  <form id="f" class="pane" hidden>
+    <div class="field"><label for="title">ชื่อผลงาน</label><input id="title" type="text" maxlength="80" required></div>
+    <div class="field"><label for="desc">รายละเอียด (ขนาด วัสดุ กรอบ ฯลฯ)</label><textarea id="desc" maxlength="1000"></textarea></div>
+    <div class="two">
+      <div class="field"><label for="start">ราคาเริ่มต้น (ลงท้ายด้วย 0)</label><input id="start" type="number" step="10" min="10" value="400" required></div>
+      <div class="field"><label for="end">ปิดประมูลเมื่อ</label><input id="end" type="datetime-local" required></div>
+    </div>
+    <div class="opts" aria-label="ตั้งเวลาปิดแบบเร็ว">
+      <button type="button" class="opt" data-h="24">อีก 1 วัน</button>
+      <button type="button" class="opt" data-h="72">อีก 3 วัน</button>
+      <button type="button" class="opt" data-h="168">อีก 7 วัน</button>
+    </div>
+    <div class="two">
+      <div class="field"><label for="ship">ค่าจัดส่ง (บาท)</label><input id="ship" type="number" min="0" max="1000" value="100"></div>
+      <div class="field"><label for="remote">พื้นที่ห่างไกลเพิ่ม (บาท)</label><input id="remote" type="number" min="0" max="1000" value="30"></div>
+    </div>
+    <div class="field"><label for="imgs">รูปผลงาน (1–4 รูป รูปแรกเป็นรูปหน้าปก)</label><input id="imgs" type="file" accept="image/*" multiple></div>
+    <div id="prev" class="prev"></div>
+    <div id="msg" hidden></div>
+    <button class="btn" id="go" type="submit">เปิดประมูล</button>
+    <div class="note">ผู้ชนะจะโอนเงินเข้าบัญชี PromptPay ของคุณโดยตรง ระบบสร้าง QR พร้อมยอดให้อัตโนมัติ</div>
+  </form>
+</main>
+<script src="/app.js"></script>
+<script>
+let images = [];
+const pad = (n) => String(n).padStart(2, '0');
+function setEnd(hours) {
+  const d = new Date(Date.now() + hours * 3600e3);
+  $('#end').value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+(async () => {
+  const me = await renderHeader();
+  const gate = $('#gate');
+  if (!me.user) { gate.innerHTML = `<div class="note">ต้องเข้าสู่ระบบก่อนเปิดประมูล</div><p><a class="btn" href="/login?next=/new">เข้าสู่ระบบ</a></p>`; return; }
+  if (!me.user.promptpay) { gate.innerHTML = `<div class="note">ตั้งเบอร์ PromptPay สำหรับรับเงินก่อน แล้วค่อยเปิดประมูลได้</div><p><a class="btn" href="/me">ไปตั้งค่าโปรไฟล์</a></p>`; return; }
+  gate.innerHTML = `<p class="sub">ใช้ไปแล้ว ${me.quota.used} จาก ${me.quota.limit} ครั้งในเดือนนี้ (แพ็กเกจ ${esc(me.user.plan)})</p>`;
+  $('#f').hidden = false;
+  setEnd(24);
+  document.querySelectorAll('[data-h]').forEach((b) => b.onclick = () => setEnd(Number(b.dataset.h)));
+  $('#imgs').onchange = async (e) => {
+    try {
+      images = [];
+      for (const f of [...e.target.files].slice(0, 4)) images.push(await resizeToJpeg(f, 1000, 450000));
+      $('#prev').innerHTML = images.map((s) => `<img alt="" src="${s}">`).join('');
+      showMsg($('#msg'), '');
+    } catch (err) { showMsg($('#msg'), err.message); }
+  };
+  $('#f').onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = $('#go'); btn.disabled = true;
+    try {
+      const r = await api('/api/auctions', {
+        title: $('#title').value, desc: $('#desc').value, startPrice: Number($('#start').value),
+        endsAt: new Date($('#end').value).getTime(), shipping: Number($('#ship').value),
+        remoteExtra: Number($('#remote').value), images,
+      });
+      location.href = '/auction?id=' + r.id;
+    } catch (err) { showMsg($('#msg'), err.message); btn.disabled = false; }
+  };
+})();
+</script>
+</body>
+</html>

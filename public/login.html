@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>เข้าสู่ระบบ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<main class="center pane">
+  <h1>เข้าสู่ระบบเพื่อบิท</h1>
+  <p class="sub">ชมหน้าประมูลได้โดยไม่ต้องล็อกอิน แต่ต้องเข้าสู่ระบบก่อนบิท เพื่อให้ศิลปินรู้ว่าใครเป็นผู้ชนะ</p>
+  <a class="btn line" href="/api/auth/line">เข้าสู่ระบบด้วย LINE</a>
+  <div id="dev" hidden>
+    <hr style="border:0;border-top:1px solid var(--line);margin:8px 0 14px">
+    <div class="note">โหมดทดสอบ (ใช้ได้เฉพาะตอนยังไม่ได้ตั้งค่า LINE)</div>
+    <form id="devform" style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+      <div class="field"><label for="dn">ชื่อผู้ทดสอบ</label><input id="dn" type="text" value="ผู้ทดสอบ"></div>
+      <button class="btn ghost" type="submit">เข้าด้วยบัญชีทดสอบ</button>
+    </form>
+  </div>
+  <p class="muted">เมื่อเข้าสู่ระบบ ถือว่าคุณยอมรับเงื่อนไขการใช้งานและนโยบายความเป็นส่วนตัว</p>
+</main>
+<script src="/app.js"></script>
+<script>
+const next = new URLSearchParams(location.search).get('next') || '/';
+const safeNext = /^\/(?!\/)/.test(next) ? next : '/';
+api('/api/me').then((m) => { if (m.user) location.href = safeNext; else if (m.devMode) $('#dev').hidden = false; });
+$('#devform').addEventListener('submit', (e) => {
+  e.preventDefault();
+  location.href = '/api/auth/dev?name=' + encodeURIComponent($('#dn').value) + '&next=' + encodeURIComponent(safeNext);
+});
+</script>
+</body>
+</html>
