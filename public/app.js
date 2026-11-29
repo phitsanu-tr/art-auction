@@ -36,7 +36,7 @@ async function renderHeader() {
   <header class="hdr">
     <a class="brand" href="/"><i></i>${esc(SITE_NAME)}<small class="tag">${esc(TAGLINE)}</small></a>
     <nav class="nav">
-      <span class="nl"><a href="/">ผลงาน</a><a href="/#artists">ศิลปิน</a><a href="/#how">วิธีประมูล</a><a href="/#about">เกี่ยวกับเรา</a></span>
+      <span class="nl"><a href="/">ผลงาน</a><a href="/#artists">ศิลปิน</a><a href="/#how">วิธีประมูล</a><a href="/plans">แพ็กเกจ</a><a href="/#about">เกี่ยวกับเรา</a></span>
       <span class="nr">
       ${u ? `<a href="/me">${esc(u.name)}</a><a href="/api/auth/logout">ออกจากระบบ</a>`
           : `<a class="lg" href="/login?next=${encodeURIComponent(location.pathname + location.search)}">เข้าสู่ระบบ</a>`}
