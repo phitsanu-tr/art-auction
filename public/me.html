@@ -110,7 +110,7 @@ const rowWon = (a) => { const p = a.payment || {}; const [t, c] = PAY[p.status] 
   const label = p.status === 'awaiting' ? 'ชำระเงิน' : 'ดูรายละเอียด';
   return `<a class="it" href="/auction?id=${esc(a.id)}">${th(a)}<div class="tt"><b>${esc(a.title)}</b><span>ผู้ขาย ${esc(a.sellerName)}${p.tracking ? ' · เลขพัสดุ ' + esc(p.tracking) : ''}</span></div><div class="pr">${baht(a.current)}</div><span class="bd ${c}">${t}</span><span class="btn ${p.status === 'awaiting' ? '' : 'ghost'}">${label}</span></a>`; };
 (async () => {
-  const me = await renderHeader(); renderFooter();
+  const hp = renderHeader(); renderFooter(); const me = await hp;
   if (!me.user) { $('#gate').innerHTML = `<div class="note">ต้องเข้าสู่ระบบก่อน</div><p><a class="btn" href="/login?next=/me">เข้าสู่ระบบ</a></p>`; return; }
   $('#main').hidden = false;
   const u = me.user, name = u.sellerName || u.name;

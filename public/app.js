@@ -28,22 +28,27 @@ function fmtLeft(ms) {
 }
 const fmtDate = (t) => new Date(t).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
 
+// The header is drawn at once (nav links are static); only the login area waits for /api/me.
+// The last known login state is cached so it paints right away without flicker.
+const navRight = (u) => `${u ? `<a href="/me">${esc(u.name)}</a><a href="/api/auth/logout">ออกจากระบบ</a>`
+  : `<a class="lg" href="/login?next=${encodeURIComponent(location.pathname + location.search)}">เข้าสู่ระบบ</a>`}
+  <a class="cta" href="/new">เปิดประมูล</a>`;
 async function renderHeader() {
-  let me = { user: null };
-  try { me = await api('/api/me'); } catch { /* offline */ }
-  const u = me.user;
+  let cached = null;
+  try { cached = JSON.parse(sessionStorage.getItem('as_user') || 'null'); } catch { /* ignore */ }
   document.body.insertAdjacentHTML('afterbegin', `
   <header class="hdr">
     <a class="brand" href="/"><i></i>${esc(SITE_NAME)}<small class="tag">${esc(TAGLINE)}</small></a>
     <nav class="nav">
       <span class="nl"><a href="/">ผลงาน</a><a href="/#artists">ศิลปิน</a><a href="/#how">วิธีประมูล</a><a href="/plans">แพ็กเกจ</a><a href="/#about">เกี่ยวกับเรา</a></span>
-      <span class="nr">
-      ${u ? `<a href="/me">${esc(u.name)}</a><a href="/api/auth/logout">ออกจากระบบ</a>`
-          : `<a class="lg" href="/login?next=${encodeURIComponent(location.pathname + location.search)}">เข้าสู่ระบบ</a>`}
-      <a class="cta" href="/new">เปิดประมูล</a>
-      </span>
+      <span class="nr">${navRight(cached)}</span>
     </nav>
   </header>`);
+  let me = { user: null };
+  try { me = await api('/api/me'); } catch { /* offline */ }
+  try { sessionStorage.setItem('as_user', JSON.stringify(me.user ? { name: me.user.name } : null)); } catch { /* ignore */ }
+  const nr = document.querySelector('.hdr .nr');
+  if (nr) nr.innerHTML = navRight(me.user);
   return me;
 }
 

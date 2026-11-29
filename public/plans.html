@@ -44,7 +44,7 @@ function draw() {
   }).join('');
 }
 (async () => {
-  ME = await renderHeader(); renderFooter();
+  const hp = renderHeader(); renderFooter(); ME = await hp;
   if (ME.plansOpen) $('#launch').hidden = false;
   $('#bm').onclick = () => { yearly = false; draw(); }; $('#by').onclick = () => { yearly = true; draw(); };
   draw();

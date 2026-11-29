@@ -46,7 +46,7 @@ function setEnd(hours) {
   $('#end').value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 (async () => {
-  const me = await renderHeader(); renderFooter();
+  const hp = renderHeader(); renderFooter(); const me = await hp;
   const gate = $('#gate');
   if (!me.user) { gate.innerHTML = `<div class="note">ต้องเข้าสู่ระบบก่อนเปิดประมูล</div><p><a class="btn" href="/login?next=/new">เข้าสู่ระบบ</a></p>`; return; }
   if (!me.user.promptpay) { gate.innerHTML = `<div class="note">ตั้งเบอร์ PromptPay สำหรับรับเงินก่อน แล้วค่อยเปิดประมูลได้</div><p><a class="btn" href="/me">ไปตั้งค่าโปรไฟล์</a></p>`; return; }
