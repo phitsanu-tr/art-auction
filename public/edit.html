@@ -82,7 +82,7 @@ const id = new URLSearchParams(location.search).get('id');
   $('#imgs').onchange = async (e) => {
     try {
       added = [];
-      for (const f of [...e.target.files].slice(0, 4)) added.push(await resizeToJpeg(f, 1000, 450000));
+      for (const f of [...e.target.files].slice(0, 4)) added.push(await resizeToJpeg(f, 1600, 780000));
       drawPhotos(); showMsg($('#msg'), '');
     } catch (err) { showMsg($('#msg'), err.message); }
   };

@@ -81,7 +81,7 @@ function drawPhotos() {
 }
 async function addFiles(files) {
   try {
-    for (const f of [...files].slice(0, 4 - images.length)) images.push(await resizeToJpeg(f, 1000, 450000));
+    for (const f of [...files].slice(0, 4 - images.length)) images.push(await resizeToJpeg(f, 1600, 780000));
     showMsg($('#msg'), ''); drawPhotos(); sync();
   } catch (err) { showMsg($('#msg'), err.message); }
 }

@@ -169,3 +169,38 @@ async function liveWatch(channel, onChange) {
     return live();
   } catch { return false; }
 }
+
+// ---- full-screen photo viewer: openLightbox(urls, startIndex). Swipe / arrows to change, pinch / wheel / double-tap to zoom.
+function openLightbox(urls, start = 0) {
+  if (!urls || !urls.length) return;
+  let i = start, s = 1, tx = 0, ty = 0;
+  const root = document.createElement('div'); root.className = 'lbx'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'ดูรูปเต็มจอ');
+  root.innerHTML = '<button class="lx" aria-label="ปิด">✕</button><div class="lc"></div><img class="li" alt="" draggable="false">' +
+    (urls.length > 1 ? '<button class="lp" aria-label="รูปก่อนหน้า">‹</button><button class="ln" aria-label="รูปถัดไป">›</button>' : '');
+  document.body.appendChild(root); document.body.classList.add('lbx-open');
+  const img = root.querySelector('.li'), cnt = root.querySelector('.lc');
+  const apply = () => { img.style.transform = `translate(${tx}px,${ty}px) scale(${s})`; root.classList.toggle('zoomed', s > 1); };
+  const reset = () => { s = 1; tx = ty = 0; apply(); };
+  const show = (n) => { i = (n + urls.length) % urls.length; img.src = urls[i]; cnt.textContent = urls.length > 1 ? (i + 1) + ' / ' + urls.length : ''; reset(); };
+  const close = () => { document.removeEventListener('keydown', key); root.remove(); document.body.classList.remove('lbx-open'); };
+  const key = (e) => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') show(i - 1); else if (e.key === 'ArrowRight') show(i + 1); };
+  document.addEventListener('keydown', key);
+  root.querySelector('.lx').onclick = close;
+  const pv = root.querySelector('.lp'), nx = root.querySelector('.ln'); if (pv) { pv.onclick = () => show(i - 1); nx.onclick = () => show(i + 1); }
+  root.addEventListener('click', (e) => { if (e.target === root) close(); });
+  const clamp = () => { const m = (s - 1) * Math.max(img.clientWidth, img.clientHeight) / 2; tx = Math.max(-m, Math.min(m, tx)); ty = Math.max(-m, Math.min(m, ty)); if (s === 1) tx = ty = 0; };
+  root.addEventListener('wheel', (e) => { e.preventDefault(); s = Math.max(1, Math.min(5, s * (e.deltaY < 0 ? 1.2 : 1 / 1.2))); clamp(); apply(); }, { passive: false });
+  const ptrs = new Map(); let d0 = 0, s0 = 1, sx = 0, lastTap = 0, moved = 0;
+  img.addEventListener('pointerdown', (e) => { img.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); sx = e.clientX; moved = 0;
+    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); s0 = s; } });
+  img.addEventListener('pointermove', (e) => {
+    if (!ptrs.has(e.pointerId)) return; const p = ptrs.get(e.pointerId); const dx = e.clientX - p[0], dy = e.clientY - p[1]; ptrs.set(e.pointerId, [e.clientX, e.clientY]); moved += Math.abs(dx) + Math.abs(dy);
+    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; s = Math.max(1, Math.min(5, s0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / (d0 || 1))); }
+    else if (s > 1) { tx += dx; ty += dy; }
+    clamp(); apply(); });
+  const up = (e) => { const wasOne = ptrs.size === 1; ptrs.delete(e.pointerId);
+    if (wasOne && s === 1 && urls.length > 1 && Math.abs(e.clientX - sx) > 60) show(i + (e.clientX < sx ? 1 : -1));
+    else if (wasOne && moved < 8) { const t = Date.now(); if (t - lastTap < 300) { s = s > 1 ? 1 : 2.5; clamp(); apply(); lastTap = 0; } else lastTap = t; } };
+  img.addEventListener('pointerup', up); img.addEventListener('pointercancel', (e) => ptrs.delete(e.pointerId));
+  show(i);
+}

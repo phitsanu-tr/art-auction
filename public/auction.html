@@ -14,7 +14,7 @@
   <div id="err" class="err" hidden></div>
   <div class="au" id="page" hidden>
     <div class="au-g">
-      <div class="herow fitbg" id="herow"><span class="badge" id="badge"></span><img id="hero" class="hero" alt=""></div>
+      <div class="herow fitbg" id="herow"><span class="badge" id="badge"></span><img id="hero" class="hero" alt="" role="button" tabindex="0" aria-label="ดูรูปเต็มจอ"><span class="zoomhint">แตะเพื่อดูเต็มจอ</span></div>
       <div id="thumbs" class="thumbs"></div>
     </div>
     <div class="au-p">
@@ -65,12 +65,16 @@ function renderStatic() {
   $('#desc').textContent = a.desc || '—';
   $('#thumbs').innerHTML = Array.from({ length: a.imageCount }, (_, i) =>
     `<img data-i="${i}" alt="รูปที่ ${i + 1}" src="${esc(a.images[i])}">`).join('');
+  const openPic = () => openLightbox(a.images, cur);
+  $('#hero').onclick = openPic; $('#hero').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPic(); } };
   $('#thumbs').onclick = (e) => { if (e.target.dataset.i !== undefined) pick(Number(e.target.dataset.i)); };
   pick(0);
 }
 function setBadge() { const fx = a.type === 'fixed'; const b = $('#badge'); b.textContent = a.status === 'open' ? (fx ? '● พร้อมขาย' : '● กำลังประมูล') : (fx && a.status === 'closed' ? '● ขายแล้ว' : '● ปิดประมูลแล้ว'); b.classList.toggle('closed', a.status !== 'open');
   document.querySelector('.au-p').classList.toggle('stick', a.status === 'open'); }
+let cur = 0;
 function pick(i) {
+  cur = i;
   $("#hero").src = a.images[i];
   $("#herow").style.setProperty('--bg', `url(${a.images[i]})`);
   $("#hero").style.viewTransitionName = 'art-' + a.id;
