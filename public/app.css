@@ -119,11 +119,12 @@ a{color:var(--teal-dark)}
 .nav{flex:1;justify-content:space-between;gap:12px 24px}
 .nav .nl,.nav .nr{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center}
 .bell{cursor:pointer}
-#bellp{position:fixed;z-index:50;background:#fff;border:1px solid var(--ink);box-shadow:6px 6px 0 rgba(17,17,17,.12);max-height:70vh;display:flex;flex-direction:column}
-#bellp .bh{padding:12px 16px;border-bottom:1px solid var(--line)}
+#bellp{position:fixed;z-index:50;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 12px 32px rgba(17,17,17,.14);max-height:70vh;display:flex;flex-direction:column}
+@media(max-width:720px){#bellp{left:12px!important;right:12px;width:auto!important}}
+#bellp .bh{padding:14px 16px;border-bottom:1px solid var(--line);font-size:16px}
 #bellp .bl{overflow-y:auto}
 #bellp .bi{display:block;padding:12px 16px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
-#bellp .bi.unread{background:var(--teal-soft)}
+#bellp .bi.unread{background:var(--teal-soft)}#bellp .bi:last-child{border-bottom:0}#bellp .bi:active{background:var(--sand)}
 #bellp .bi b{display:block;font-size:15px}#bellp .bi span{display:block;font-size:14px;color:var(--muted)}#bellp .bi time{font-size:12px;color:var(--muted)}
 #bellp .be{padding:20px 16px;color:var(--muted);font-size:14px}
 #bellp .bf{display:block;text-align:center;padding:12px;font-weight:700;color:var(--teal-dark);text-decoration:none;border-top:1px solid var(--line)}

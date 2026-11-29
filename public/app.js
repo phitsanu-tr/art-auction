@@ -51,7 +51,7 @@ async function openBell(bell) {
   const p = document.createElement('div');
   p.id = 'bellp'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'แจ้งเตือน');
   const r = bell.getBoundingClientRect(), w = Math.min(380, window.innerWidth - 16);
-  p.style.cssText = `top:${Math.round(r.bottom + 8)}px;width:${w}px;left:${Math.max(8, Math.min(window.innerWidth - w - 8, Math.round(r.right - w)))}px`;
+  p.style.cssText = `top:${Math.round(window.innerWidth <= 720 ? (document.querySelector('.hdr').getBoundingClientRect().bottom + 6) : r.bottom + 8)}px;width:${w}px;left:${Math.max(8, Math.min(window.innerWidth - w - 8, Math.round(r.right - w)))}px`;
   p.innerHTML = '<div class="bh"><b>แจ้งเตือน</b></div><div class="bl"><div class="be">กำลังโหลด...</div></div><a class="bf" href="/account/notifications">ดูทั้งหมด</a>';
   document.body.appendChild(p); bell.setAttribute('aria-expanded', 'true');
   const ago = (t) => { const m = Math.max(0, Math.round((Date.now() - t) / 6e4)); return m < 1 ? 'เมื่อสักครู่' : m < 60 ? m + ' นาทีที่แล้ว' : m < 1440 ? Math.round(m / 60) + ' ชม. ที่แล้ว' : fmtDate(t); };
