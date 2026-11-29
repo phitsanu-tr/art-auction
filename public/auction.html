@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SiamCraft</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/app.css">
 </head>
@@ -419,32 +419,32 @@ function renderSeller() {
 }
 // 1080x1350 picture to post in Facebook groups: the work, its title, price and link
 async function makeCard() {
-  try { await Promise.all(['400','500','600','700'].map((w) => document.fonts.load(w + ' 30px Prompt'))); } catch { /* draw with fallback */ }
+  try { await Promise.all(['400','500','600','700'].map((w) => document.fonts.load(w + ' 30px "Noto Sans Thai"'))); } catch { /* draw with fallback */ }
   const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
   g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, H);
   g.fillStyle = '#111'; g.fillRect(0, 0, W, 96);
-  g.fillStyle = '#fff'; g.font = '700 40px Prompt, sans-serif'; g.textBaseline = 'middle'; g.fillText('SiamCraft', 48, 50);
-  g.font = '400 26px Prompt, sans-serif'; g.textAlign = 'right'; g.fillText('จากมือศิลปิน ถึงมือคุณ', W - 48, 50); g.textAlign = 'left';
+  g.fillStyle = '#fff'; g.font = "700 40px \'Noto Sans Thai\', sans-serif"; g.textBaseline = 'middle'; g.fillText('SiamCraft', 48, 50);
+  g.font = "400 26px \'Noto Sans Thai\', sans-serif"; g.textAlign = 'right'; g.fillText('จากมือศิลปิน ถึงมือคุณ', W - 48, 50); g.textAlign = 'left';
   try {
     const im = await new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = no; i.src = a.images[0]; });
     const box = { x: 48, y: 130, w: W - 96, h: 760 }, r = Math.max(box.w / im.width, box.h / im.height);
     g.save(); g.beginPath(); g.roundRect(box.x, box.y, box.w, box.h, 24); g.clip();
     g.drawImage(im, box.x + (box.w - im.width * r) / 2, box.y + (box.h - im.height * r) / 2, im.width * r, im.height * r); g.restore();
   } catch { g.fillStyle = '#EEE'; g.fillRect(48, 130, W - 96, 760); }
-  g.fillStyle = '#111'; g.font = '700 54px Prompt, sans-serif';
+  g.fillStyle = '#111'; g.font = "700 54px \'Noto Sans Thai\', sans-serif";
   const words = Array.from(a.title); let line = '', y = 960; const lines = [];
   for (const ch of words) { if (g.measureText(line + ch).width > W - 96) { lines.push(line); line = ch; } else line += ch; }
   lines.push(line);
   lines.slice(0, 2).forEach((t, i) => g.fillText(t + (i === 1 && lines.length > 2 ? '…' : ''), 48, y + i * 66));
   y += Math.min(lines.length, 2) * 66 + 24;
   const open = a.status === 'open';
-  g.fillStyle = '#5B5B5B'; g.font = '400 30px Prompt, sans-serif';
+  g.fillStyle = '#5B5B5B'; g.font = "400 30px \'Noto Sans Thai\', sans-serif";
   g.fillText((a.type === 'fixed' ? 'ราคา' : open ? 'ราคาปัจจุบัน' : 'ปิดที่') + ' · โดย ' + a.sellerName, 48, y + 10);
-  g.fillStyle = '#0E7C7B'; g.font = '700 84px Prompt, sans-serif'; g.fillText('฿' + Number(a.current).toLocaleString('th-TH'), 48, y + 90);
-  if (open && a.type !== 'fixed') { g.fillStyle = '#111'; g.font = '600 32px Prompt, sans-serif'; g.textAlign = 'right'; g.fillText('ปิด ' + new Date(a.endsAt).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }), W - 48, y + 80); g.textAlign = 'left'; }
+  g.fillStyle = '#0E7C7B'; g.font = "700 84px \'Noto Sans Thai\', sans-serif"; g.fillText('฿' + Number(a.current).toLocaleString('th-TH'), 48, y + 90);
+  if (open && a.type !== 'fixed') { g.fillStyle = '#111'; g.font = "600 32px \'Noto Sans Thai\', sans-serif"; g.textAlign = 'right'; g.fillText('ปิด ' + new Date(a.endsAt).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }), W - 48, y + 80); g.textAlign = 'left'; }
   g.fillStyle = '#F4F1EA'; g.fillRect(0, H - 120, W, 120);
-  g.fillStyle = '#111'; g.font = '500 30px Prompt, sans-serif'; g.fillText(location.host + workUrl(a), 48, H - 60);
+  g.fillStyle = '#111'; g.font = "500 30px \'Noto Sans Thai\', sans-serif"; g.fillText(location.host + workUrl(a), 48, H - 60);
   const blob = await new Promise((ok) => c.toBlob(ok, 'image/png'));
   return blob;
 }
