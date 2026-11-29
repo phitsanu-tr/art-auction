@@ -5,6 +5,7 @@ const { isValidPhone } = require('../lib/promptpay');
 const { listPlans, plansOpen } = require('../lib/plans');
 const { quotaLimit, quotaUsed, IMG_RE } = require('../lib/auctions');
 const files = require('../lib/files');
+const notify = require('../lib/notify');
 
 module.exports = wrap(async (req, res) => {
   const user = await currentUser(req);
@@ -28,6 +29,14 @@ module.exports = wrap(async (req, res) => {
     return send(res, 200, { user: publicUser(user) });
   }
   const out = { devMode: devMode(), providers: { line: lineConfigured(), facebook: facebookConfigured(), google: googleConfigured(), email: emailConfigured() }, user: publicUser(user), plans: listPlans(), plansOpen: plansOpen() };
+  if (user) {
+    const pf = notify.prefs(user);
+    out.unread = await notify.unreadCount(user.id);
+    out.notifyInfo = {
+      email: { available: notify.emailOn(), address: user.email || '', on: pf.email },
+      line: { available: notify.lineBotOn(), linked: !!user.lineUserId, on: pf.line, oaUrl: process.env.LINE_OA_URL || '' },
+    };
+  }
   if (user) out.quota = { used: await quotaUsed(user, Date.now()), limit: quotaLimit(user) };
   send(res, 200, out);
 });

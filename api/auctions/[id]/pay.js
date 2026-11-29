@@ -4,6 +4,7 @@ const { IMG_RE, loadAuction } = require('../../../lib/auctions');
 const { send, readBody, wrap, fail } = require('../../../lib/http');
 const { requireUser } = require('../../../lib/auth');
 const files = require('../../../lib/files');
+const { events } = require('../../../lib/notify');
 
 const amountFor = (a, remote) => a.current + a.shipping + (remote ? a.remoteExtra : 0);
 
@@ -30,6 +31,7 @@ module.exports = wrap(async (req, res) => {
       await store.setJSON('auction:' + id, cur);
       return cur;
     });
+    await events.reported(out);
     return send(res, 200, { payment: out.payment });
   }
 

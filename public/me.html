@@ -43,6 +43,9 @@
 .mth button span{font-size:14px;color:var(--muted)}
 .mth button[aria-pressed=true]{background:var(--teal-soft);border-color:var(--teal-dark)}
 .qrrow{display:flex;flex-wrap:wrap;gap:14px;align-items:center}.qrrow img{width:120px;height:120px;object-fit:contain;border:1px solid var(--line);background:#fff}
+.nit{display:block;color:inherit;text-decoration:none}.nit.unread{background:var(--teal-soft)}
+.nit .tt b{display:block}.nit time{font-size:13px;color:var(--muted)}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.chk input{margin-top:5px;width:18px;height:18px}
 .lnk{font-size:14px;padding:10px 12px;background:#fff;border:1px solid var(--line);overflow-wrap:anywhere}
 @media(max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -63,6 +66,12 @@
         <div class="chips" id="chips"></div>
         <div class="list" id="mine"></div>
         <div class="note">ตอนนี้ยังแก้ไขหรือลบงานที่ลงแล้วไม่ได้ ถ้าต้องการแก้ ติดต่อทีมงานก่อน</div>
+      </div>
+    </section>
+
+    <section id="t-notif" hidden>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="list" id="notifs"></div>
       </div>
     </section>
 
@@ -99,6 +108,10 @@
         </div>
         <div>
           <div class="pane" style="border-color:var(--ink)"><h2>แพ็กเกจของฉัน</h2><div id="plan"></div></div>
+          <div class="pane"><h2>ช่องทางแจ้งเตือน</h2>
+            <div class="muted">ในเว็บ (กระดิ่ง) แจ้งเตือนเสมอ ส่วนอีเมลและ LINE เลือกเปิดปิดได้</div>
+            <div id="nch"></div><div id="nmsg" hidden></div>
+          </div>
           <div class="pane" id="pubbox" style="background:#F7F7F7" hidden>
             <h2>หน้าสาธารณะของฉัน</h2>
             <div class="muted">ลิงก์นี้แสดงงานทั้งหมดของคุณ เอาไปแปะในกลุ่ม Sea Glass Thailand ได้</div>
@@ -184,12 +197,25 @@ const rowWon = (a) => { const p = a.payment || {}; const [t, c] = PAY[p.status] 
   };
   $('#won').innerHTML = won.length ? won.map(rowWon).join('') : '<div class="it muted">ยังไม่มีงานที่ชนะ</div>';
 
-  const TABS = [['mine', 'งานของฉัน', mine.length], ['won', 'งานที่ชนะ', won.length], ['set', 'ตั้งค่า', null]];
+  const nd = await api('/api/notifications').catch(() => ({ items: [], unread: 0 }));
+  const ago = (t) => { const m = Math.max(0, Math.round((Date.now() - t) / 6e4)); return m < 1 ? 'เมื่อสักครู่' : m < 60 ? m + ' นาทีที่แล้ว' : m < 1440 ? Math.round(m / 60) + ' ชม. ที่แล้ว' : fmtDate(t); };
+  $('#notifs').innerHTML = nd.items.length ? nd.items.map((i) => `<a class="it nit ${i.read ? '' : 'unread'}" href="${esc(i.path)}"><div class="tt"><b>${esc(i.title)}</b><span>${esc(i.body)}</span></div><time>${ago(i.at)}</time></a>`).join('') : '<div class="it muted">ยังไม่มีการแจ้งเตือน</div>';
+  const ni = me.notifyInfo || {};
+  const chRow = (k, label, st) => `<label class="chk"><input type="checkbox" data-k="${k}" ${st.on ? 'checked' : ''} ${st.ok ? '' : 'disabled'}><span><b>${label}</b><br><span class="muted" style="font-size:14px">${st.hint}</span></span></label>`;
+  $('#nch').innerHTML =
+    chRow('email', 'อีเมล', { on: ni.email && ni.email.on, ok: ni.email && ni.email.available && !!ni.email.address, hint: !(ni.email && ni.email.available) ? 'ยังไม่เปิดใช้งานในเว็บ' : ni.email.address ? 'ส่งไปที่ ' + esc(ni.email.address) : 'เชื่อมอีเมลที่ช่องทางเข้าสู่ระบบก่อน' }) +
+    chRow('line', 'LINE', { on: ni.line && ni.line.on, ok: ni.line && ni.line.available && ni.line.linked, hint: !(ni.line && ni.line.available) ? 'ยังไม่เปิดใช้งานในเว็บ' : !ni.line.linked ? 'เชื่อม LINE ที่ช่องทางเข้าสู่ระบบก่อน' : 'ต้องเพิ่มเพื่อน LINE ของ ArtShore ก่อนจึงจะได้รับข้อความ' + (ni.line.oaUrl ? ` · <a href="${esc(ni.line.oaUrl)}" target="_blank" rel="noopener">เพิ่มเพื่อน</a>` : '') });
+  $('#nch').querySelectorAll('input').forEach((c) => { c.onchange = async () => {
+    try { await api('/api/notifications', { action: 'prefs', email: $('#nch [data-k=email]').checked, line: $('#nch [data-k=line]').checked }); showMsg($('#nmsg'), 'บันทึกแล้ว', 'ok'); } catch (err) { showMsg($('#nmsg'), err.message); }
+  }; });
+
+  const TABS = [['mine', 'งานของฉัน', mine.length], ['won', 'งานที่ชนะ', won.length], ['notif', 'แจ้งเตือน', nd.unread || null], ['set', 'ตั้งค่า', null]];
   const show = (id) => {
     TABS.forEach(([k]) => { $('#t-' + k).hidden = k !== id; });
     $('#tabs').innerHTML = TABS.map(([k, l, c]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${k === id}">${l}${c === null ? '' : `<em>${c}</em>`}</button>`).join('');
     $('#tabs').querySelectorAll('button').forEach((b) => { b.onclick = () => { history.replaceState(null, '', '#' + b.dataset.t); show(b.dataset.t); }; });
     if (id === 'mine') drawMine();
+    if (id === 'notif' && nd.unread) { nd.unread = 0; api('/api/notifications', { action: 'read' }).catch(() => {}); const bd = document.querySelector('.hdr .bell b'); if (bd) bd.remove(); }
   };
   const h = location.hash.slice(1);
   show(TABS.some(([k]) => k === h) ? h : (mine.length || !won.length ? 'mine' : 'won'));

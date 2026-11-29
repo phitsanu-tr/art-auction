@@ -30,7 +30,7 @@ const fmtDate = (t) => new Date(t).toLocaleString('th-TH', { dateStyle: 'medium'
 
 // The header is drawn at once (nav links are static); only the login area waits for /api/me.
 // The last known login state is cached so it paints right away without flicker.
-const navRight = (u) => `${u ? `<a href="/me">${esc(u.name)}</a><a href="/api/auth/logout">ออกจากระบบ</a>`
+const navRight = (u) => `${u ? `<a class="bell" href="/me#notif">แจ้งเตือน${u.unread ? `<b>${u.unread > 9 ? '9+' : u.unread}</b>` : ''}</a><a href="/me">${esc(u.name)}</a><a href="/api/auth/logout">ออกจากระบบ</a>`
   : `<a class="lg" href="/login?next=${encodeURIComponent(location.pathname + location.search)}">เข้าสู่ระบบ</a>`}
   <a class="cta" href="/new">เปิดประมูล</a>`;
 async function renderHeader() {
@@ -46,9 +46,9 @@ async function renderHeader() {
   </header>`);
   let me = { user: null };
   try { me = await api('/api/me'); } catch { /* offline */ }
-  try { sessionStorage.setItem('as_user', JSON.stringify(me.user ? { name: me.user.name } : null)); } catch { /* ignore */ }
+  try { sessionStorage.setItem('as_user', JSON.stringify(me.user ? { name: me.user.name, unread: me.unread || 0 } : null)); } catch { /* ignore */ }
   const nr = document.querySelector('.hdr .nr');
-  if (nr) nr.innerHTML = navRight(me.user);
+  if (nr) nr.innerHTML = navRight(me.user ? { ...me.user, unread: me.unread || 0 } : null);
   return me;
 }
 

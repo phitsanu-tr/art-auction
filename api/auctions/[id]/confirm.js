@@ -2,6 +2,7 @@ const store = require('../../../lib/store');
 const { loadAuction } = require('../../../lib/auctions');
 const { send, readBody, wrap, fail } = require('../../../lib/http');
 const { requireUser } = require('../../../lib/auth');
+const { events } = require('../../../lib/notify');
 
 const MAX_STRIKES = 2;
 
@@ -45,5 +46,7 @@ module.exports = wrap(async (req, res) => {
     await store.setJSON('auction:' + id, cur);
     return p;
   });
+  if (action === 'received') await events.confirmed(a);
+  if (action === 'shipped') await events.shipped({ ...a, payment });
   send(res, 200, { payment });
 });

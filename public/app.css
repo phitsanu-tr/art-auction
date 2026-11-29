@@ -117,6 +117,7 @@ a{color:var(--teal-dark)}
 
 .nav{flex:1;justify-content:space-between;gap:12px 24px}
 .nav .nl,.nav .nr{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center}
+.nav a.bell b{margin-left:6px;background:var(--teal-dark);color:#fff;font-size:12px;padding:1px 7px;border-radius:999px}
 .nav a.lg{border:1.5px solid var(--teal);color:var(--teal-dark);border-radius:999px;padding:7px 18px;font-weight:700}
 .nav a.lg:hover{background:var(--teal-soft)}
 .hdr{gap:12px 32px;padding:14px 40px}
