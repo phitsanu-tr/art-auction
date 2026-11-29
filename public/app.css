@@ -119,7 +119,9 @@ a{color:var(--teal-dark)}
 .nav{flex:1;justify-content:space-between;gap:12px 24px}
 .nav .nl,.nav .nr{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center}
 .bell{cursor:pointer}
-#bellp{position:fixed;z-index:50;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 12px 32px rgba(17,17,17,.14);max-height:70vh;display:flex;flex-direction:column}
+#bellp{position:fixed;z-index:50;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 32px rgba(17,17,17,.14);max-height:70vh;display:flex;flex-direction:column}
+#bellp::before{content:'';position:absolute;top:-8px;left:calc(var(--ax,40px) - 8px);width:14px;height:14px;background:#fff;border-left:1px solid var(--line);border-top:1px solid var(--line);transform:rotate(45deg);border-top-left-radius:3px}
+#bellp .bh{border-radius:18px 18px 0 0;position:relative}#bellp .bf{border-radius:0 0 18px 18px}#bellp .bl{overflow-y:auto}
 @media(max-width:720px){#bellp{left:12px!important;right:12px;width:auto!important}}
 #bellp .bh{padding:14px 16px;border-bottom:1px solid var(--line);font-size:16px}
 #bellp .bl{overflow-y:auto}
