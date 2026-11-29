@@ -3,6 +3,7 @@ const { buildPayload } = require('../../../lib/promptpay');
 const { IMG_RE, loadAuction } = require('../../../lib/auctions');
 const { send, readBody, wrap, fail } = require('../../../lib/http');
 const { requireUser } = require('../../../lib/auth');
+const files = require('../../../lib/files');
 
 const amountFor = (a, remote) => a.current + a.shipping + (remote ? a.remoteExtra : 0);
 
@@ -24,7 +25,8 @@ module.exports = wrap(async (req, res) => {
       if (cur.payment.status === 'confirmed') throw fail(400, 'ศิลปินยืนยันรับเงินแล้ว');
       if (cur.payment.status === 'unpaid') throw fail(400, 'รายการนี้ถูกบันทึกว่าไม่ได้ชำระ');
       cur.payment = { ...cur.payment, status: 'reported', remote: !!b.remote, amount: amountFor(cur, !!b.remote), reportedAt: Date.now() };
-      await store.setRaw('slip:' + id, b.slip);
+      const url = await files.saveSlip(id, b.slip);
+      if (url) cur.slipUrl = url; else delete cur.slipUrl;
       await store.setJSON('auction:' + id, cur);
       return cur;
     });

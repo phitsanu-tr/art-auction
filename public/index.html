@@ -27,7 +27,7 @@ function render() {
   $('#empty').hidden = all.length > 0;
   grid.innerHTML = all.map((a) => `
     <a class="card" href="/auction?id=${esc(a.id)}">
-      <img class="ph" alt="" loading="lazy" src="/api/img?id=${esc(a.id)}&n=0">
+      <img class="ph" alt="" loading="lazy" src="${esc(a.images[0])}">
       <div class="b">
         <div class="t">${esc(a.title)}</div>
         <div class="muted">โดย ${esc(a.sellerName)}</div>

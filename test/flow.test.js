@@ -1,7 +1,7 @@
 // End-to-end flow against the local server using the in-memory store.
 const test = require('node:test');
 const assert = require('node:assert');
-const { createServer } = require('../server');
+const { createServer } = require('../dev-server');
 const store = require('../lib/store');
 
 let server, base;

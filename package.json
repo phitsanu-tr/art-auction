@@ -4,8 +4,13 @@
   "private": true,
   "description": "Art auction platform: artists run auctions, winners pay the artist directly by PromptPay QR",
   "scripts": {
-    "dev": "node server.js",
+    "dev": "node dev-server.js",
     "test": "node --test test/*.test.js"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.9.0"
+  }
 }

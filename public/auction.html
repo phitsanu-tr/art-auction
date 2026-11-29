@@ -43,12 +43,12 @@ function renderStatic() {
   $('#seller').textContent = 'โดย ' + a.sellerName;
   $('#desc').textContent = a.desc || '—';
   $('#thumbs').innerHTML = Array.from({ length: a.imageCount }, (_, i) =>
-    `<img data-i="${i}" alt="รูปที่ ${i + 1}" src="/api/img?id=${esc(a.id)}&n=${i}">`).join('');
+    `<img data-i="${i}" alt="รูปที่ ${i + 1}" src="${esc(a.images[i])}">`).join('');
   $('#thumbs').onclick = (e) => { if (e.target.dataset.i !== undefined) pick(Number(e.target.dataset.i)); };
   pick(0);
 }
 function pick(i) {
-  $('#hero').src = `/api/img?id=${a.id}&n=${i}`;
+  $("#hero").src = a.images[i];
   document.querySelectorAll('#thumbs img').forEach((el, k) => el.classList.toggle('on', k === i));
 }
 
