@@ -22,5 +22,5 @@ test('share page carries Open Graph tags for a real auction and escapes text', a
 test('unknown id still returns a generic preview, never an error page', async () => {
   const r = res();
   await share({ headers: { host: 'x.test' }, url: '/api/share?id=deadbeef' }, r);
-  assert.match(r.body, /ArtShore/);
+  assert.match(r.body, /SiamCraft/);
 });

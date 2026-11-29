@@ -7,10 +7,10 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':
 module.exports = async (req, res) => {
   const base = process.env.BASE_URL || `https://${req.headers.host}`;
   const id = String(new URL(req.url, 'http://x').searchParams.get('id') || '').replace(/[^a-f0-9]/g, '').slice(0, 8);
-  let title = 'ArtShore · ศิลป์จากริมฝั่ง', desc = 'ประมูลและซื้อขายงานศิลปะจากศิลปินไทย', image = '';
+  let title = 'SiamCraft · ศิลปะและงานคราฟต์ไทย', desc = 'ประมูลและซื้อขายงานศิลปะและงานคราฟต์จากศิลปินไทย', image = '';
   try {
     const a = toView(await loadAuction(id, Date.now()), Date.now(), null);
-    title = `${a.title} · ArtShore`;
+    title = `${a.title} · SiamCraft`;
     desc = `ราคาปัจจุบัน ${a.current.toLocaleString('en-US')} บาท · โดย ${a.sellerName}` + (a.status === 'open' ? ' · เข้ามาบิทได้เลย' : ' · ปิดประมูลแล้ว');
     image = /^https?:/.test(a.images[0] || '') ? a.images[0] : base + (a.images[0] || '');
   } catch { /* unknown id: fall back to the site-wide preview */ }
@@ -19,7 +19,7 @@ module.exports = async (req, res) => {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60');
   res.end(`<!doctype html><html lang="th"><head><meta charset="utf-8"><title>${esc(title)}</title>
-<meta property="og:site_name" content="ArtShore"><meta property="og:type" content="website">
+<meta property="og:site_name" content="SiamCraft"><meta property="og:type" content="website">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(base + '/a/' + id)}">${image ? `<meta property="og:image" content="${esc(image)}"><meta name="twitter:card" content="summary_large_image">` : ''}
 <meta http-equiv="refresh" content="0;url=${esc(target)}"></head><body><a href="${esc(target)}">${esc(title)}</a><script>location.replace(${JSON.stringify(target)})</script></body></html>`);

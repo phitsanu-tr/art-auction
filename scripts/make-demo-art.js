@@ -38,7 +38,7 @@ function svg(kind, color) {
 <ellipse cx="400" cy="660" rx="230" ry="26" fill="#000" opacity=".08"/>
 <g>${shapes[kind](c, d)}</g>
 <g style="mix-blend-mode:screen"><rect width="800" height="800" fill="url(#g)" opacity=".6"/></g>
-<text x="400" y="735" text-anchor="middle" font-family="sans-serif" font-size="26" fill="#9A8C74">ArtShore · ตัวอย่าง</text></svg>`;
+<text x="400" y="735" text-anchor="middle" font-family="sans-serif" font-size="26" fill="#9A8C74">SiamCraft · ตัวอย่าง</text></svg>`;
 }
 
 const out = path.join(__dirname, '..', 'public', 'demo');

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>โปรไฟล์ · ArtShore</title>
+<title>โปรไฟล์ · SiamCraft</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&family=Prompt:wght@500;700&display=swap" rel="stylesheet">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -104,7 +104,7 @@
     <section id="t-won" hidden>
       <div style="display:flex;flex-direction:column;gap:14px">
         <div class="mgrid" id="won"></div>
-        <div class="note">โอนตรงเข้า PromptPay ของผู้ขาย ArtShore ไม่รับและไม่ถือเงินแทน</div>
+        <div class="note">โอนตรงเข้า PromptPay ของผู้ขาย SiamCraft ไม่รับและไม่ถือเงินแทน</div>
       </div>
     </section>
 
@@ -280,7 +280,7 @@ async function boot() {
   const chRow = (k, label, st) => `<label class="chk"><input type="checkbox" data-k="${k}" ${st.on ? 'checked' : ''} ${st.ok ? '' : 'disabled'}><span><b>${label}</b><br><span class="muted" style="font-size:14px">${st.hint}</span></span></label>`;
   $('#nch').innerHTML =
     chRow('email', 'อีเมล', { on: ni.email && ni.email.on, ok: ni.email && ni.email.available && !!ni.email.address, hint: !(ni.email && ni.email.available) ? 'ยังไม่เปิดใช้งานในเว็บ' : ni.email.address ? 'ส่งไปที่ ' + esc(ni.email.address) : 'เชื่อมอีเมลที่ช่องทางเข้าสู่ระบบก่อน' }) +
-    chRow('line', 'LINE', { on: ni.line && ni.line.on, ok: ni.line && ni.line.available && ni.line.linked, hint: !(ni.line && ni.line.available) ? 'ยังไม่เปิดใช้งานในเว็บ' : !ni.line.linked ? 'เชื่อม LINE ที่ช่องทางเข้าสู่ระบบก่อน' : 'ต้องเพิ่มเพื่อน LINE ของ ArtShore ก่อนจึงจะได้รับข้อความ' + (ni.line.oaUrl ? ` · <a href="${esc(ni.line.oaUrl)}" target="_blank" rel="noopener">เพิ่มเพื่อน</a>` : '') });
+    chRow('line', 'LINE', { on: ni.line && ni.line.on, ok: ni.line && ni.line.available && ni.line.linked, hint: !(ni.line && ni.line.available) ? 'ยังไม่เปิดใช้งานในเว็บ' : !ni.line.linked ? 'เชื่อม LINE ที่ช่องทางเข้าสู่ระบบก่อน' : 'ต้องเพิ่มเพื่อน LINE ของ SiamCraft ก่อนจึงจะได้รับข้อความ' + (ni.line.oaUrl ? ` · <a href="${esc(ni.line.oaUrl)}" target="_blank" rel="noopener">เพิ่มเพื่อน</a>` : '') });
   $('#nch').querySelectorAll('input').forEach((c) => { c.onchange = async () => {
     try { await api('/api/notifications', { action: 'prefs', email: $('#nch [data-k=email]').checked, line: $('#nch [data-k=line]').checked }); showMsg($('#nmsg'), 'บันทึกแล้ว', 'ok'); } catch (err) { showMsg($('#nmsg'), err.message); }
   }; });
