@@ -7,6 +7,8 @@ const routes = [
   [/^\/api\/me$/, null, './api/me.js'],
   [/^\/api\/auth\/line$/, null, './api/auth/line.js'],
   [/^\/api\/auth\/callback$/, null, './api/auth/callback.js'],
+  [/^\/api\/auth\/facebook$/, null, './api/auth/facebook.js'],
+  [/^\/api\/auth\/fb-callback$/, null, './api/auth/fb-callback.js'],
   [/^\/api\/auth\/dev$/, null, './api/auth/dev.js'],
   [/^\/api\/auth\/logout$/, null, './api/auth/logout.js'],
   [/^\/api\/img$/, null, './api/img.js'],

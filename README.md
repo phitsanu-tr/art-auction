@@ -10,12 +10,12 @@ Same stack as VanTrip: plain HTML, Vercel functions, Upstash Redis, LINE Login.
 - After close: winner sees a PromptPay QR with the exact amount (price + shipping, +remote surcharge), uploads the slip
 - Seller confirms receipt, enters tracking number, or marks "unpaid" after the 24 h deadline
 - Two "unpaid" marks block a buyer from bidding
-- Monthly auction quota per plan (env), LINE Login, signed session cookie
+- Monthly auction quota per plan (env), LINE or Facebook Login, signed session cookie
 - `npm test` runs 14 tests (rules, PromptPay payload/CRC, full HTTP flow)
 
 ## Not built yet
 - Seller package payments (Stripe) and an admin page: set a seller's plan by editing `user:<id>` in Redis (`"plan":"standard"`)
-- Facebook / phone OTP login, LINE push notifications, terms and privacy pages
+- Phone OTP login, LINE push notifications, terms and privacy pages
 - Auctions close lazily (when someone opens them); there is no background job or notification at close time
 - Photos and slips are stored in Redis as small JPEGs (fine for early use; move to blob storage if it grows)
 - The PromptPay QR decodes to the exact payload, but has not been scanned with a real banking app. Test with a small amount first.
