@@ -1,5 +1,5 @@
 // Shared helpers for every page.
-const SITE_NAME = 'ประมูลงานศิลปะ'; // change me
+const SITE_NAME = 'ArtShore';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const baht = (n) => '฿' + Number(n).toLocaleString('th-TH');

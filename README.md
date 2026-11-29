@@ -1,4 +1,4 @@
-# Art auction (v1)
+# ArtShore
 
 Artists open auctions; winners pay the artist directly by PromptPay QR; the site never holds money.
 Same stack as VanTrip: plain HTML, Vercel functions, Upstash Redis, LINE Login.
