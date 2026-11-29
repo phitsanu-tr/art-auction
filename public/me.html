@@ -218,6 +218,7 @@ const rowWon = (a) => { const p = a.payment || {}; const [t, c] = PAY[p.status] 
     if (id === 'mine') drawMine();
     if (id === 'notif' && nd.unread) { nd.unread = 0; api('/api/notifications', { action: 'read' }).catch(() => {}); const bd = document.querySelector('.hdr .bell b'); if (bd) bd.remove(); }
   };
+  window.addEventListener('hashchange', () => { const x = location.hash.slice(1); if (TABS.some(([k]) => k === x)) show(x); });
   const h = location.hash.slice(1);
   show(TABS.some(([k]) => k === h) ? h : (mine.length || !won.length ? 'mine' : 'won'));
 })();

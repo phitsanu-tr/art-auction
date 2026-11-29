@@ -30,9 +30,43 @@ const fmtDate = (t) => new Date(t).toLocaleString('th-TH', { dateStyle: 'medium'
 
 // The header is drawn at once (nav links are static); only the login area waits for /api/me.
 // The last known login state is cached so it paints right away without flicker.
-const navRight = (u) => `${u ? `<a class="bell" href="/me#notif" aria-label="แจ้งเตือน"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>${u.unread ? `<b>${u.unread > 9 ? '9+' : u.unread}</b>` : ''}</a><a href="/me">${esc(u.name)}</a><a href="/api/auth/logout">ออกจากระบบ</a>`
+const navRight = (u) => `${u ? `<a class="bell" href="/me#notif" aria-label="แจ้งเตือน" aria-haspopup="dialog" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>${u.unread ? `<b>${u.unread > 9 ? '9+' : u.unread}</b>` : ''}</a><a href="/me">${esc(u.name)}</a><a href="/api/auth/logout">ออกจากระบบ</a>`
   : `<a class="lg" href="/login?next=${encodeURIComponent(location.pathname + location.search)}">เข้าสู่ระบบ</a>`}
   <a class="cta" href="/new">เปิดประมูล</a>`;
+// Bell panel: opens under the bell with the latest notifications; marks them read once shown.
+function closeBell() { const p = document.getElementById('bellp'); if (p) p.remove(); const b = document.querySelector('.hdr .bell'); if (b) b.setAttribute('aria-expanded', 'false'); }
+async function openBell(bell) {
+  const p = document.createElement('div');
+  p.id = 'bellp'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'แจ้งเตือน');
+  const r = bell.getBoundingClientRect(), w = Math.min(380, window.innerWidth - 16);
+  p.style.cssText = `top:${Math.round(r.bottom + 8)}px;width:${w}px;left:${Math.max(8, Math.min(window.innerWidth - w - 8, Math.round(r.right - w)))}px`;
+  p.innerHTML = '<div class="bh"><b>แจ้งเตือน</b></div><div class="bl"><div class="be">กำลังโหลด...</div></div><a class="bf" href="/me#notif">ดูทั้งหมด</a>';
+  document.body.appendChild(p); bell.setAttribute('aria-expanded', 'true');
+  const ago = (t) => { const m = Math.max(0, Math.round((Date.now() - t) / 6e4)); return m < 1 ? 'เมื่อสักครู่' : m < 60 ? m + ' นาทีที่แล้ว' : m < 1440 ? Math.round(m / 60) + ' ชม. ที่แล้ว' : fmtDate(t); };
+  try {
+    const d = await api('/api/notifications');
+    p.querySelector('.bl').innerHTML = d.items.length
+      ? d.items.slice(0, 8).map((i) => `<a class="bi ${i.read ? '' : 'unread'}" href="${esc(i.path)}"><b>${esc(i.title)}</b><span>${esc(i.body)}</span><time>${ago(i.at)}</time></a>`).join('')
+      : '<div class="be">ยังไม่มีการแจ้งเตือน</div>';
+    if (d.unread) {
+      api('/api/notifications', { action: 'read' }).catch(() => {});
+      const bd = bell.querySelector('b'); if (bd) bd.remove();
+      try { const c = JSON.parse(sessionStorage.getItem('as_user') || 'null'); if (c) { c.unread = 0; sessionStorage.setItem('as_user', JSON.stringify(c)); } } catch { /* ignore */ }
+    }
+  } catch { p.querySelector('.bl').innerHTML = '<div class="be">โหลดไม่สำเร็จ</div>'; }
+}
+if (!window.__bellInit) {
+  window.__bellInit = true;
+  document.addEventListener('click', (e) => {
+    const bell = e.target.closest('.hdr .bell');
+    if (bell) { e.preventDefault(); document.getElementById('bellp') ? closeBell() : openBell(bell); return; }
+    const p = document.getElementById('bellp');
+    if (p && !p.contains(e.target)) closeBell();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeBell(); });
+  window.addEventListener('resize', closeBell);
+}
+
 async function renderHeader() {
   let cached = null;
   try { cached = JSON.parse(sessionStorage.getItem('as_user') || 'null'); } catch { /* ignore */ }
