@@ -5,16 +5,7 @@ const path = require('path');
 
 const routes = [
   [/^\/api\/me$/, null, './api/me.js'],
-  [/^\/api\/auth\/line$/, null, './api/auth/line.js'],
-  [/^\/api\/auth\/callback$/, null, './api/auth/callback.js'],
-  [/^\/api\/auth\/facebook$/, null, './api/auth/facebook.js'],
-  [/^\/api\/auth\/fb-callback$/, null, './api/auth/fb-callback.js'],
-  [/^\/api\/auth\/google$/, null, './api/auth/google.js'],
-  [/^\/api\/auth\/google-callback$/, null, './api/auth/google-callback.js'],
-  [/^\/api\/auth\/email\/start$/, null, './api/auth/email/start.js'],
-  [/^\/api\/auth\/email\/verify$/, null, './api/auth/email/verify.js'],
-  [/^\/api\/auth\/dev$/, null, './api/auth/dev.js'],
-  [/^\/api\/auth\/logout$/, null, './api/auth/logout.js'],
+  [/^\/api\/auth\/[a-z\/-]+$/, null, './api/auth/[...path].js'],
   [/^\/api\/img$/, null, './api/img.js'],
   [/^\/api\/auctions$/, null, './api/auctions/index.js'],
   [/^\/api\/auctions\/([a-f0-9]{8})$/, 'id', './api/auctions/[id]/index.js'],

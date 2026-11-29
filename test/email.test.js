@@ -1,8 +1,8 @@
 const test = require('node:test'), assert = require('node:assert');
 process.env.SESSION_SECRET = 'x'.repeat(40); process.env.RESEND_API_KEY = 'k'; process.env.EMAIL_FROM = 'A <a@b.test>';
 const store = require('../lib/store');
-const start = require('../api/auth/email/start');
-const verify = require('../api/auth/email/verify');
+const start = require('../lib/routes/email-start');
+const verify = require('../lib/routes/email-verify');
 
 const res = () => { const h = {}; return { h, body: '', statusCode: 0, setHeader(k, v) { h[k.toLowerCase()] = v; }, getHeader(k) { return h[k.toLowerCase()]; }, end(b) { this.body = b; } }; };
 const post = (body) => ({ method: 'POST', headers: { cookie: '', 'x-forwarded-for': '1.1.1.1' }, url: '/', body });

@@ -1,7 +1,7 @@
 const test = require('node:test'), assert = require('node:assert');
 process.env.FACEBOOK_APP_ID = 'app1'; process.env.FACEBOOK_APP_SECRET = 'sec'; process.env.SESSION_SECRET = 'x'.repeat(40);
-const cb = require('../api/auth/fb-callback');
-const start = require('../api/auth/facebook');
+const cb = require('../lib/routes/fb-callback');
+const start = require('../lib/routes/facebook');
 
 function fakeRes() {
   const h = {}; return { h, statusCode: 0, setHeader(k, v) { h[k.toLowerCase()] = v; }, getHeader(k) { return h[k.toLowerCase()]; }, writeHead(c, hh) { this.statusCode = c; Object.assign(h, hh); }, end() {} };
