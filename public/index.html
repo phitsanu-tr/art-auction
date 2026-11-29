@@ -65,14 +65,15 @@ let list = [];
 const CATS = [['animals', 'สัตว์ทะเล', ['fish-sky', 'turtle-mint', 'whale-blue']], ['jelly', 'แมงกะพรุนและปลาดาว', ['jellyfish-lilac', 'starfish-amber', 'crab-coral']], ['frame', 'กรอบภาพ', ['crab-coral', 'fish-sky', 'starfish-amber']], ['jewelry', 'เครื่องประดับ', ['starfish-amber', 'jellyfish-lilac', 'turtle-mint']]];
 const params = new URLSearchParams(location.search);
 let cat = params.get('cat') || '', showAll = false;
+const closedOnly = params.get('closed') === '1';
 function render() {
   const grid = $('#grid');
   const open = list.filter((a) => a.status === 'open').sort((x, y) => x.endsAt - y.endsAt);
   const rest = list.filter((a) => a.status !== 'open').slice(0, 12);
-  let all = open.concat(rest);
+  let all = closedOnly ? list.filter((a) => a.status !== 'open').sort((x, y) => y.endsAt - x.endsAt) : open.concat(rest);
   const cname = (CATS.find((c) => c[0] === cat) || [])[1];
   if (cname) all = all.filter((a) => a.category === cat);
-  $('#liveTitle').textContent = cname ? 'หมวด: ' + cname : 'ประมูลที่เปิดอยู่';
+  $('#liveTitle').textContent = cname ? 'หมวด: ' + cname : (closedOnly ? 'ประมูลที่ปิดแล้ว' : 'ประมูลที่เปิดอยู่');
   const more = $('#moreBtn');
   const shown = cname || showAll ? all : all.slice(0, 8);
   more.hidden = !cname && all.length <= 8;

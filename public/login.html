@@ -35,6 +35,7 @@
 </main>
 <script src="/app.js"></script>
 <script>
+renderHeader(); renderFooter();
 const next = new URLSearchParams(location.search).get('next') || '/';
 const safeNext = /^\/(?!\/)/.test(next) ? next : '/';
 api('/api/me').then((m) => { if (m.user) { location.href = safeNext; return; }
