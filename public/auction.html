@@ -187,14 +187,16 @@ async function renderWinnerForm() {
       <div>พื้นที่ห่างไกล <input type="checkbox" id="rem" ${remote ? 'checked' : ''}> +${baht(a.remoteExtra)}</div><div style="text-align:right">${remote ? baht(a.remoteExtra) : '—'}</div>
       <div><b>ยอดที่ต้องโอน</b></div><div style="text-align:right"><b>${baht(info.amount)}</b></div></div>
     <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
-      <div class="qr" id="qr" role="img" aria-label="QR PromptPay ยอด ${info.amount} บาท"></div>
-      <div><b>ชื่อบัญชี: ${esc(info.accountName)}</b><br>โปรดตรวจชื่อบัญชีก่อนโอนทุกครั้ง</div></div>
+      ${info.method === 'qr'
+        ? `<img id="qrimg" alt="QR รับเงินของผู้ขาย" src="${esc(info.qrUrl)}" style="width:240px;max-width:100%;border:1px solid var(--line)">`
+        : `<div class="qr" id="qr" role="img" aria-label="QR PromptPay ยอด ${info.amount} บาท"></div>`}
+      <div style="display:flex;flex-direction:column;gap:10px;flex:1 1 240px"><div><b>ชื่อบัญชี: ${esc(info.accountName)}</b><br>โปรดตรวจชื่อบัญชีก่อนโอนทุกครั้ง</div>
+        ${info.method === 'qr' ? `<div class="note" style="background:#FDEBE2;border:1px solid #B53F0F;color:#8A2F08;padding:10px 12px"><b>QR นี้ไม่มียอดเงินในตัว</b><br>หลังสแกน กรุณาพิมพ์ยอด <b>${baht(info.amount)}</b> เองให้ตรงกับด้านบน</div>` : ''}</div></div>
     <div class="field"><label for="slip">แนบสลิปการโอน</label><input id="slip" type="file" accept="image/*"></div>
     <div id="pmsg" hidden></div>
     <button class="btn" id="paid">แจ้งว่าโอนแล้ว</button>
     <div class="note">การโอนเป็นระหว่างคุณกับศิลปินโดยตรง เว็บไม่ได้ถือเงินของคุณ</div></div>`;
-  const q = qrcode(0, 'M'); q.addData(info.payload); q.make();
-  $('#qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+  if (info.method !== 'qr') { const q = qrcode(0, 'M'); q.addData(info.payload); q.make(); $('#qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
   $('#rem').onchange = (e) => { remote = e.target.checked; payKey = ''; renderWinnerForm(); };
   $('#paid').onclick = async () => {
     const f = $('#slip').files[0];

@@ -38,6 +38,11 @@
 .bd{font-size:13px;font-weight:700;padding:4px 12px;border:1px solid var(--ink);background:#fff;color:var(--ink);flex:none}
 .bd.live{background:var(--ink);color:#fff}.bd.hot{background:var(--teal-soft);color:#8A2F08;border-color:var(--teal-dark)}.bd.dim{background:var(--sand);color:var(--muted);border-color:var(--line)}
 .two{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}.two>div{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:20px}
+.mth{display:flex;flex-direction:column;gap:10px}
+.mth button{text-align:left;display:flex;flex-direction:column;gap:2px;padding:12px 14px;background:#fff;border:2px solid var(--line);font:inherit;cursor:pointer;color:var(--ink)}
+.mth button span{font-size:14px;color:var(--muted)}
+.mth button[aria-pressed=true]{background:var(--teal-soft);border-color:var(--teal-dark)}
+.qrrow{display:flex;flex-wrap:wrap;gap:14px;align-items:center}.qrrow img{width:120px;height:120px;object-fit:contain;border:1px solid var(--line);background:#fff}
 .lnk{font-size:14px;padding:10px 12px;background:#fff;border:1px solid var(--line);overflow-wrap:anywhere}
 @media(max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -74,8 +79,19 @@
           <form id="f" class="pane">
             <h2>ข้อมูลผู้ขาย</h2>
             <div class="field"><label for="sn">ชื่อที่แสดงในหน้าประมูลและชื่อบัญชีรับเงิน</label><input id="sn" type="text" maxlength="40"></div>
-            <div class="field"><label for="pp">เบอร์ PromptPay (เบอร์มือถือ 10 หลัก)</label><input id="pp" type="tel" inputmode="numeric" maxlength="12" placeholder="08x-xxx-xxxx"></div>
-            <div class="note">ใช้เบอร์โทรเท่านั้น ไม่ต้องใช้เลขบัตรประชาชน ผู้ชนะจะเห็นชื่อบัญชีนี้ตอนโอน เบอร์ต้องผูก PromptPay กับบัญชีที่เป็นชื่อเดียวกัน</div>
+            <div class="field"><label>วิธีรับเงิน</label>
+              <div class="mth" id="mth">
+                <button type="button" data-m="promptpay"><b>PromptPay (แนะนำ)</b><span>กรอกเบอร์มือถือ ระบบสร้าง QR พร้อมยอดเงินให้อัตโนมัติ</span></button>
+                <button type="button" data-m="qr"><b>อัปโหลดรูป QR ธนาคารของฉัน</b><span>สำหรับคนไม่มี PromptPay ใช้ได้ทุกธนาคาร แต่ผู้ซื้อต้องพิมพ์ยอดเอง</span></button>
+              </div></div>
+            <div id="m-promptpay" class="field"><label for="pp">เบอร์ PromptPay (เบอร์มือถือ 10 หลัก)</label><input id="pp" type="tel" inputmode="numeric" maxlength="12" placeholder="08x-xxx-xxxx">
+              <div class="note">ใช้เบอร์โทรเท่านั้น ไม่ต้องใช้เลขบัตรประชาชน ผู้ชนะจะเห็นชื่อบัญชีนี้ตอนโอน เบอร์ต้องผูก PromptPay กับบัญชีที่เป็นชื่อเดียวกัน</div></div>
+            <div id="m-qr" class="field" hidden>
+              <label for="qrf">รูป QR รับเงินจากแอปธนาคาร</label>
+              <div class="qrrow"><img id="qrprev" alt="" hidden><input id="qrf" type="file" accept="image/*"></div>
+              <div class="ok" id="qrhave" hidden>อัปโหลดรูป QR แล้ว เลือกไฟล์ใหม่ถ้าต้องการเปลี่ยน</div>
+              <div class="note">เปิดแอปธนาคาร เลือก "QR รับเงิน" แล้วแคปหน้าจอ (ไม่ต้องใส่ยอด) ชื่อบัญชีใน QR ต้องเป็นชื่อเดียวกับ "ชื่อที่แสดง" ผู้ซื้อจะต้องพิมพ์ยอดเอง</div>
+            </div>
             <div id="msg" hidden></div>
             <button class="btn" type="submit">บันทึก</button>
           </form>
@@ -119,6 +135,19 @@ const rowWon = (a) => { const p = a.payment || {}; const [t, c] = PAY[p.status] 
   $('#sub').textContent = `ผู้ขายแพ็กเกจ ${planName(me)}`;
   $('#sn').value = u.sellerName || u.name;
   $('#pp').value = u.promptpay;
+  let method = u.payMethod || 'promptpay', qrData = null;
+  const drawMethod = () => {
+    $('#mth').querySelectorAll('button').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.m === method)); b.onclick = () => { method = b.dataset.m; drawMethod(); }; });
+    $('#m-promptpay').hidden = method !== 'promptpay'; $('#m-qr').hidden = method !== 'qr';
+    const pv = $('#qrprev');
+    if (qrData) { pv.src = qrData; pv.hidden = false; } else { pv.hidden = true; }
+    $('#qrhave').hidden = !(u.hasQr && !qrData);
+  };
+  $('#qrf').onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    try { qrData = await resizeToJpeg(f, 900, 300000); drawMethod(); } catch (err) { showMsg($('#msg'), err.message); }
+  };
+  drawMethod();
   const NAMES = { facebook: 'Facebook', line: 'LINE', google: 'Google', email: 'อีเมล' };
   $('#logins').innerHTML = Object.keys(NAMES).map((k) => u.logins.includes(k)
     ? `<div class="hist"><span>${NAMES[k]}</span><b>เชื่อมแล้ว</b></div>`
@@ -126,7 +155,7 @@ const rowWon = (a) => { const p = a.payment || {}; const [t, c] = PAY[p.status] 
   $('#plan').innerHTML = `<div style="font-family:var(--fd);font-weight:700;font-size:24px">${esc(planName(me))}</div><div>ใช้ไป ${me.quota.used} จาก ${me.quota.limit} ครั้งในเดือนนี้</div>${me.plansOpen ? '<div class="note">ช่วงเปิดตัว ผู้ขายทุกคนลงได้ตามสิทธิ์ของแพ็กเกจสูงสุด</div>' : ''}<a class="btn ghost" href="/plans" style="align-self:flex-start">ดูแพ็กเกจ</a>`;
   $('#f').onsubmit = async (e) => {
     e.preventDefault();
-    try { await api('/api/me', { sellerName: $('#sn').value, promptpay: $('#pp').value }); showMsg($('#msg'), 'บันทึกแล้ว', 'ok'); }
+    try { const r = await api('/api/me', { sellerName: $('#sn').value, promptpay: $('#pp').value, payMethod: method, payQr: qrData || undefined }); u.hasQr = r.user.hasQr; qrData = qrData;  showMsg($('#msg'), 'บันทึกแล้ว', 'ok'); }
     catch (err) { showMsg($('#msg'), err.message); }
   };
 

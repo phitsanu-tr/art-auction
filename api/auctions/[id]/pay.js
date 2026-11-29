@@ -35,9 +35,12 @@ module.exports = wrap(async (req, res) => {
 
   const remote = new URL(req.url, 'http://x').searchParams.get('remote') === '1';
   const amount = amountFor(a, remote);
+  const qrMode = seller.payMethod === 'qr' && seller.hasQr;
   send(res, 200, {
     amount, remote, status: a.payment.status, deadline: a.payment.deadline,
     accountName: seller.sellerName || seller.name,
-    payload: isWinner ? buildPayload(seller.promptpay, amount) : null,
+    method: qrMode ? 'qr' : 'promptpay',
+    payload: isWinner && !qrMode ? buildPayload(seller.promptpay, amount) : null,
+    qrUrl: isWinner && qrMode ? `/api/img?id=${id}&payqr=1` : null,
   });
 });

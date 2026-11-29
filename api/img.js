@@ -2,6 +2,7 @@ const { wrap, fail } = require('../lib/http');
 const { loadAuction } = require('../lib/auctions');
 const { currentUser } = require('../lib/auth');
 const files = require('../lib/files');
+const store = require('../lib/store');
 
 function sendImage(res, img, cache) {
   if (!img) throw fail(404, 'ไม่พบรูป');
@@ -17,6 +18,12 @@ function sendImage(res, img, cache) {
 module.exports = wrap(async (req, res) => {
   const q = req.query || {};
   const a = await loadAuction(q.id);
+  if (q.payqr) { // the seller's own bank QR picture: seller, or winner of a closed auction
+    const u = await currentUser(req);
+    if (!u || (u.id !== a.sellerId && !(a.status === 'closed' && u.id === a.winnerId))) throw fail(403, 'ไม่มีสิทธิ์ดู QR');
+    const seller = u.id === a.sellerId ? u : await store.getJSON('user:' + a.sellerId);
+    return sendImage(res, await files.readQr(seller), 'private, no-store');
+  }
   if (q.slip) {
     const u = await currentUser(req);
     if (!u || (u.id !== a.sellerId && u.id !== a.winnerId)) throw fail(403, 'ไม่มีสิทธิ์ดูสลิป');
