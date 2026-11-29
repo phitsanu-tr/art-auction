@@ -14,24 +14,40 @@
   <div style="text-align:center;margin-bottom:32px"><h1 style="margin:0 0 8px">แพ็กเกจผู้ขาย</h1>
     <p class="sub" style="margin:0">ผู้ซื้อโอนตรงถึงคุณเต็มจำนวน ไม่หักเปอร์เซ็นต์รายชิ้น จ่ายเฉพาะค่าแพ็กเกจรายเดือน</p></div>
   <div id="launch" class="note" hidden style="max-width:720px;margin:0 auto 24px;text-align:center"><b>ช่วงเปิดตัว:</b> ผู้ขายทุกคนลงประมูลได้ตามจำนวนของแพ็กเกจ Premium โดยไม่มีค่าใช้จ่าย</div>
+  <div style="display:flex;justify-content:center;gap:8px;margin-bottom:24px" role="group" aria-label="รอบการชำระ">
+    <button type="button" class="btn o" id="bm" style="width:auto;padding:0 24px">รายเดือน</button>
+    <button type="button" class="btn o" id="by" style="width:auto;padding:0 24px">รายปี · จ่าย 10 เดือน ได้ 12 เดือน</button>
+  </div>
   <div id="plans" class="cols"></div>
-  <p class="muted" style="text-align:center;margin-top:24px">จำนวนชิ้นนับต่อเดือนปฏิทิน ราคาและเงื่อนไขอาจมีการปรับเปลี่ยนก่อนเริ่มเก็บค่าแพ็กเกจ</p>
+  <p class="muted" style="text-align:center;margin-top:24px">จำนวนชิ้นนับต่อเดือนปฏิทิน ราคารุ่นแรกสำหรับผู้ขายที่สมัครก่อนวันที่ประกาศ และคงราคานี้ตราบที่ยังสมัครต่อเนื่อง ราคาและเงื่อนไขอาจมีการปรับเปลี่ยนก่อนเริ่มเก็บค่าแพ็กเกจ</p>
 </main>
 <script src="/app.js"></script>
 <script>
 const FEATURES = { free: ['เหมาะสำหรับทดลองระบบ', 'ชำระเงินตรงผ่าน PromptPay'], standard: ['เหมาะกับผู้ขายงานอดิเรก', 'ชำระเงินตรงผ่าน PromptPay'], premium: ['เหมาะกับผู้ขายประจำ', 'ชำระเงินตรงผ่าน PromptPay'] };
-(async () => {
-  const me = await renderHeader(); renderFooter();
-  if (me.plansOpen) $('#launch').hidden = false;
-  const cur = me.user && me.user.plan;
-  $('#plans').innerHTML = (me.plans || []).map((p) => `
-    <div class="box" style="${p.id === 'standard' ? 'border:2px solid var(--teal)' : ''}">
-      <h3>${esc(p.name)}</h3>
-      <div class="bigp">${baht(p.price)}<span class="muted" style="font-size:15px;font-family:inherit"> ${p.price ? '/ เดือน' : ''}</span></div>
+let ME = null, yearly = false;
+function draw() {
+  const cur = ME.user && ME.user.plan;
+  $('#bm').style.background = yearly ? 'transparent' : 'var(--ink)'; $('#bm').style.color = yearly ? 'var(--ink)' : '#fff';
+  $('#by').style.background = yearly ? 'var(--ink)' : 'transparent'; $('#by').style.color = yearly ? '#fff' : 'var(--ink)';
+  $('#plans').innerHTML = (ME.plans || []).map((p) => {
+    const reg = yearly ? p.price * p.yearlyMonths : p.price, now = yearly ? p.founder * p.yearlyMonths : p.founder;
+    const unit = yearly ? '/ ปี' : '/ เดือน';
+    const save = yearly && p.price ? `<div class="muted">เทียบเท่า ${baht(Math.round(now / 12))} ต่อเดือน</div>` : '';
+    return `<div class="box" style="${p.id === 'standard' ? 'border:2px solid var(--teal)' : ''}">
+      <h3>${esc(p.name)} ${p.price ? '<span class="pill">ราคารุ่นแรก</span>' : ''}</h3>
+      <div class="bigp">${baht(now)}<span class="muted" style="font-size:15px;font-family:inherit"> ${p.price ? unit : ''}</span></div>
+      ${p.price ? `<div class="muted">ราคาปกติ <s>${baht(reg)}</s> ${unit}</div>${save}` : '<div class="muted">&nbsp;</div>'}
       <p style="margin:12px 0"><b style="font-size:20px">${p.limit} ชิ้น</b> <span class="muted">ต่อเดือน</span></p>
       <ul style="padding-left:18px;margin:0 0 18px;color:var(--muted)">${(FEATURES[p.id] || []).map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
       ${cur === p.id ? '<span class="pill">แพ็กเกจของคุณ</span>' : '<button class="btn o" type="button" disabled>เร็ว ๆ นี้</button>'}
-    </div>`).join('');
+    </div>`;
+  }).join('');
+}
+(async () => {
+  ME = await renderHeader(); renderFooter();
+  if (ME.plansOpen) $('#launch').hidden = false;
+  $('#bm').onclick = () => { yearly = false; draw(); }; $('#by').onclick = () => { yearly = true; draw(); };
+  draw();
 })();
 </script>
 </body>
