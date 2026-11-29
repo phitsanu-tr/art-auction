@@ -22,6 +22,7 @@
       <div id="msg" hidden></div>
       <button class="btn" type="submit">บันทึก</button>
     </form>
+    <div class="pane"><h2>ช่องทางเข้าสู่ระบบ</h2><div id="logins"></div><div class="note">เชื่อมหลายช่องทางเข้ากับบัญชีเดียว จะได้ใช้ประวัติ แพ็กเกจ และเบอร์รับเงินร่วมกัน</div></div>
     <div class="pane"><h2>แพ็กเกจ</h2><div id="plan"></div></div>
     <div class="pane"><h2>ประมูลของฉัน</h2><div id="mine"></div></div>
     <div class="pane"><h2>ประมูลที่ฉันชนะ</h2><div id="won"></div></div>
@@ -36,6 +37,10 @@ const row = (a) => `<a class="hist" style="text-decoration:none;color:inherit" h
   $('#main').hidden = false;
   $('#sn').value = me.user.sellerName || me.user.name;
   $('#pp').value = me.user.promptpay;
+  const NAMES = { facebook: 'Facebook', line: 'LINE', google: 'Google' };
+  $('#logins').innerHTML = Object.keys(NAMES).map((k) => me.user.logins.includes(k)
+    ? `<div class="hist"><span>${NAMES[k]}</span><b>เชื่อมแล้ว</b></div>`
+    : (me.providers[k] ? `<div class="hist"><span>${NAMES[k]}</span><a class="btn ghost" href="/api/auth/${k}?link=1">เชื่อม</a></div>` : '')).join('');
   $('#plan').innerHTML = `แพ็กเกจ <b>${esc(me.user.plan)}</b> · ใช้ไป ${me.quota.used} จาก ${me.quota.limit} ครั้งในเดือนนี้`;
   $('#f').onsubmit = async (e) => {
     e.preventDefault();

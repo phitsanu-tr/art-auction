@@ -42,6 +42,7 @@ h2{font-size:18px;margin:0 0 10px}
 .btn.warn{background:#fff;color:var(--coral);border:2px solid var(--coral);line-height:44px}
 .btn.line{background:#06C755;color:#052E16}
 .btn.fb{background:#1877F2;color:#fff}
+.btn.g{background:#fff;color:#1f1f1f;border:1px solid #dadce0}
 .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .opt{min-height:46px;border-radius:12px;border:2px solid #BFDCE8;background:#fff;font-weight:700;font-size:16px;font-family:inherit;color:var(--ink);cursor:pointer}
 .opt.on{border-color:var(--teal);background:var(--teal-soft)}

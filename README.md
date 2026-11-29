@@ -10,7 +10,7 @@ Same stack as VanTrip: plain HTML, Vercel functions, Upstash Redis, LINE Login.
 - After close: winner sees a PromptPay QR with the exact amount (price + shipping, +remote surcharge), uploads the slip
 - Seller confirms receipt, enters tracking number, or marks "unpaid" after the 24 h deadline
 - Two "unpaid" marks block a buyer from bidding
-- Monthly auction quota per plan (env), LINE or Facebook Login, signed session cookie
+- Monthly auction quota per plan (env), LINE / Facebook / Google Login (one account can connect several), signed session cookie
 - `npm test` runs 14 tests (rules, PromptPay payload/CRC, full HTTP flow)
 
 ## Not built yet

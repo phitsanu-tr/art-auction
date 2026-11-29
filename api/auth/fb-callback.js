@@ -1,5 +1,6 @@
 const { redirect, setCookie, parseCookies, wrap, fail } = require('../../lib/http');
-const { makeSession, upsertUser, facebookConfigured } = require('../../lib/auth');
+const { resolveLogin } = require('../../lib/identity');
+const { makeSession, facebookConfigured } = require('../../lib/auth');
 
 module.exports = wrap(async (req, res) => {
   if (!facebookConfigured()) throw fail(503, 'ยังไม่ได้ตั้งค่า Facebook Login');
@@ -20,7 +21,7 @@ module.exports = wrap(async (req, res) => {
   const p = await fetch('https://graph.facebook.com/me?' + pq).then((r) => r.json());
   if (!p.id) throw fail(400, 'อ่านโปรไฟล์ Facebook ไม่สำเร็จ');
 
-  const user = await upsertUser({ id: 'fb:' + p.id, name: p.name, pic: p.picture && p.picture.data && p.picture.data.url });
+  const user = await resolveLogin(req, res, { provider: 'facebook', pid: p.id, name: p.name, pic: p.picture && p.picture.data && p.picture.data.url });
   setCookie(res, 'sid', makeSession(user.id), { maxAge: 30 * 86400 });
   setCookie(res, 'fstate', '', { maxAge: 0 });
   redirect(res, '/');

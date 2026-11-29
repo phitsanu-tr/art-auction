@@ -1,5 +1,6 @@
 const { redirect, setCookie, parseCookies, wrap, fail } = require('../../lib/http');
-const { makeSession, upsertUser, lineConfigured } = require('../../lib/auth');
+const { resolveLogin } = require('../../lib/identity');
+const { makeSession, lineConfigured } = require('../../lib/auth');
 
 module.exports = wrap(async (req, res) => {
   if (!lineConfigured()) throw fail(503, 'ยังไม่ได้ตั้งค่า LINE Login');
@@ -24,7 +25,7 @@ module.exports = wrap(async (req, res) => {
   }).then((r) => r.json());
   if (!p.userId) throw fail(400, 'อ่านโปรไฟล์ LINE ไม่สำเร็จ');
 
-  const user = await upsertUser({ id: 'line:' + p.userId, name: p.displayName, pic: p.pictureUrl });
+  const user = await resolveLogin(req, res, { provider: 'line', pid: p.userId, name: p.displayName, pic: p.pictureUrl });
   setCookie(res, 'sid', makeSession(user.id), { maxAge: 30 * 86400 });
   setCookie(res, 'lstate', '', { maxAge: 0 });
   redirect(res, '/');

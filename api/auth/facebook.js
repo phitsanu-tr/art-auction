@@ -1,9 +1,11 @@
 const crypto = require('crypto');
+const { markLink } = require('../../lib/identity');
 const { redirect, setCookie, wrap, fail } = require('../../lib/http');
 const { facebookConfigured } = require('../../lib/auth');
 
 module.exports = wrap(async (req, res) => {
   if (!facebookConfigured()) throw fail(503, 'ยังไม่ได้ตั้งค่า Facebook Login');
+  await markLink(req, res);
   const state = crypto.randomBytes(16).toString('hex');
   setCookie(res, 'fstate', state, { maxAge: 600 });
   const base = process.env.BASE_URL || `https://${req.headers.host}`;
