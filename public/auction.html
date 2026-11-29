@@ -238,7 +238,10 @@ async function refresh(force) {
     $('#page').hidden = false;
     renderStatic(); renderBid(); renderHist(); renderPay();
   } catch (e) { return showMsg($('#err'), e.message); }
-  setInterval(() => { if (a.status === 'open' || a.status === 'closed') refreshQuiet(); }, 4000);
+  // Polling stays as a safety net: every 4s normally, only every 20s while the realtime connection is up.
+  let polls = 0;
+  setInterval(() => { polls++; const fast = !(liveWatch.live && liveWatch.live()); if ((fast || polls % 5 === 0) && (a.status === 'open' || a.status === 'closed')) refreshQuiet(); }, 4000);
+  liveWatch('auction-' + id, () => refreshQuiet());
   setInterval(tick, 1000);
 })();
 

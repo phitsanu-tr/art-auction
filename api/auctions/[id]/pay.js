@@ -32,6 +32,7 @@ module.exports = wrap(async (req, res) => {
       return cur;
     });
     await events.reported(out);
+    await require('../../../lib/realtime').auctionChanged(req.query.id);
     return send(res, 200, { payment: out.payment });
   }
 

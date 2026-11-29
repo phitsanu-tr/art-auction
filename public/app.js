@@ -153,3 +153,19 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.sec .sech, .catc, .how > div, .box, .faq details, .tw, .band, .feat, .alt .in > *').forEach((e) => e.classList.add('rv'));
   fxReveal();
 });
+
+// ---- realtime (Ably). Loads its library only when the server has a key; otherwise callers just keep polling.
+// liveWatch('auction-<id>', onChange) -> resolves true when connected. onChange runs on every "changed" message.
+async function liveWatch(channel, onChange) {
+  try {
+    const st = await fetch('/api/realtime').then((r) => r.json());
+    if (!st.enabled) return false;
+    if (!window.Ably) await new Promise((ok, bad) => { const s = document.createElement('script'); s.src = 'https://cdn.ably.com/lib/ably.min-2.js'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
+    const rt = new Ably.Realtime({ authUrl: '/api/realtime?token=1' });
+    rt.channels.get(channel).subscribe('changed', () => onChange());
+    const live = () => rt.connection.state === 'connected';
+    await new Promise((ok) => { if (live()) ok(); else { rt.connection.once('connected', ok); setTimeout(ok, 5000); } });
+    liveWatch.live = live;
+    return live();
+  } catch { return false; }
+}

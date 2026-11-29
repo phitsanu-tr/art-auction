@@ -47,6 +47,7 @@ module.exports = wrap(async (req, res) => {
     return p;
   });
   if (action === 'received') await events.confirmed(a);
+  await require('../../../lib/realtime').auctionChanged(req.query.id);
   if (action === 'shipped') await events.shipped({ ...a, payment });
   send(res, 200, { payment });
 });

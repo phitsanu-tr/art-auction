@@ -140,7 +140,9 @@ async function load() {
 })();
 renderHeader().then(load);
 renderFooter();
-setInterval(load, 10000);
+let polls = 0;
+setInterval(() => { polls++; if (!(liveWatch.live && liveWatch.live()) || polls % 4 === 0) load(); }, 10000);
+liveWatch('auctions', () => load());
 setInterval(tick, 1000);
 </script>
 </body>

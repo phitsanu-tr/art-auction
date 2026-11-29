@@ -22,7 +22,7 @@ module.exports = wrap(async (req, res) => {
       closed = true;
     }
     const err = rules.validateBid(a, user, amount, now);
-    if (err) { if (closed) await events.closed(a); throw fail(400, err); }
+    if (err) { if (closed) { await events.closed(a); await require('../../../lib/realtime').auctionChanged(id); } throw fail(400, err); }
     const prev = a.currentBidderId;
     const { extended } = rules.applyBid(a, user, amount, now);
     await store.setJSON('auction:' + id, a);
@@ -30,5 +30,6 @@ module.exports = wrap(async (req, res) => {
   });
   if (out.prev && out.prev !== user.id) await events.outbid(out.a, out.prev);
   await events.newBid(out.a);
+  await require('../../../lib/realtime').auctionChanged(id);
   send(res, 200, { extended: out.extended, auction: toView(out.a, out.now, user) });
 });
