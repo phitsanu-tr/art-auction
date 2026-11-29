@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="crab">
+<defs><radialGradient id="g" cx="32%" cy="28%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<filter id="f"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .22 0"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>
+<rect width="800" height="800" fill="#FBF7EF"/><rect x="28" y="28" width="744" height="744" rx="22" fill="none" stroke="#E6DCC8" stroke-width="3"/>
+<ellipse cx="400" cy="660" rx="230" ry="26" fill="#000" opacity=".08"/>
+<g><circle cx="170" cy="330" r="60" fill="#D9604A"/><path d="M260 430 L170 330" stroke="#D9604A" stroke-width="22" stroke-linecap="round"/>
+      <path d="M250 470 l-90 30" stroke="#D9604A" stroke-width="14" stroke-linecap="round"/><path d="M250 498 l-90 44" stroke="#D9604A" stroke-width="14" stroke-linecap="round"/><path d="M250 526 l-90 58" stroke="#D9604A" stroke-width="14" stroke-linecap="round"/><circle cx="630" cy="330" r="60" fill="#D9604A"/><path d="M540 430 L630 330" stroke="#D9604A" stroke-width="22" stroke-linecap="round"/>
+      <path d="M550 470 l90 30" stroke="#D9604A" stroke-width="14" stroke-linecap="round"/><path d="M550 498 l90 44" stroke="#D9604A" stroke-width="14" stroke-linecap="round"/><path d="M550 526 l90 58" stroke="#D9604A" stroke-width="14" stroke-linecap="round"/>
+    <ellipse cx="400" cy="450" rx="175" ry="120" fill="#F58F7A"/>
+  <circle cx="364" cy="440" r="9" fill="#1F2933"/><circle cx="436" cy="440" r="9" fill="#1F2933"/>
+  <circle cx="367" cy="437" r="3" fill="#fff"/><circle cx="439" cy="437" r="3" fill="#fff"/>
+  <ellipse cx="342" cy="460" rx="13" ry="8" fill="#FF9DB0" opacity=".7"/><ellipse cx="458" cy="460" rx="13" ry="8" fill="#FF9DB0" opacity=".7"/>
+  <path d="M390 456 q10 9 20 0" stroke="#1F2933" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+<g style="mix-blend-mode:screen"><rect width="800" height="800" fill="url(#g)" opacity=".6"/></g>
+<text x="400" y="735" text-anchor="middle" font-family="sans-serif" font-size="26" fill="#9A8C74">ArtShore · ตัวอย่าง</text></svg>

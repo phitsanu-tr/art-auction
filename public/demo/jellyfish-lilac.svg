@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" role="img" aria-label="jellyfish">
+<defs><radialGradient id="g" cx="32%" cy="28%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<filter id="f"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .22 0"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>
+<rect width="800" height="800" fill="#FBF7EF"/><rect x="28" y="28" width="744" height="744" rx="22" fill="none" stroke="#E6DCC8" stroke-width="3"/>
+<ellipse cx="400" cy="660" rx="230" ry="26" fill="#000" opacity=".08"/>
+<g><path d="M330 470 q-24 50 0 100 t0 100" stroke="#8E6CCB" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M380 470 q24 50 0 100 t0 100" stroke="#8E6CCB" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M430 470 q-24 50 0 100 t0 100" stroke="#8E6CCB" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M480 470 q24 50 0 100 t0 100" stroke="#8E6CCB" stroke-width="14" fill="none" stroke-linecap="round"/>
+    <path d="M220 470 Q220 210 400 210 Q580 210 580 470 Z" fill="#BFA3E6"/>
+  <circle cx="360.4" cy="380" r="9.9" fill="#1F2933"/><circle cx="439.6" cy="380" r="9.9" fill="#1F2933"/>
+  <circle cx="363.7" cy="376.7" r="3.3000000000000003" fill="#fff"/><circle cx="442.9" cy="376.7" r="3.3000000000000003" fill="#fff"/>
+  <ellipse cx="336.2" cy="402" rx="14.3" ry="8.8" fill="#FF9DB0" opacity=".7"/><ellipse cx="463.8" cy="402" rx="14.3" ry="8.8" fill="#FF9DB0" opacity=".7"/>
+  <path d="M389 397.6 q11 9.9 22 0" stroke="#1F2933" stroke-width="3.3000000000000003" fill="none" stroke-linecap="round"/></g>
+<g style="mix-blend-mode:screen"><rect width="800" height="800" fill="url(#g)" opacity=".6"/></g>
+<text x="400" y="735" text-anchor="middle" font-family="sans-serif" font-size="26" fill="#9A8C74">ArtShore · ตัวอย่าง</text></svg>

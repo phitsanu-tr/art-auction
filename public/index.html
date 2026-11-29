@@ -34,7 +34,7 @@ function render() {
     <a class="card" href="/auction?id=${esc(a.id)}">
       <img class="ph" alt="" loading="lazy" src="${esc(a.images[0])}">
       <div class="b">
-        <div class="t">${esc(a.title)}</div>
+        <div class="t">${esc(a.title)}${a.demo ? ' <span class="pill demo">ตัวอย่าง</span>' : ''}</div>
         <div class="muted">โดย ${esc(a.sellerName)}</div>
         <div class="price">${baht(a.current)}</div>
         ${a.status === 'open'

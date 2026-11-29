@@ -42,7 +42,7 @@ function renderStatic() {
   $('#title').textContent = a.title;
   $('#seller').textContent = 'โดย ' + a.sellerName;
   if (!$('#sharebtn')) {
-    $('#seller').insertAdjacentHTML('afterend', '<button class="btn ghost" id="sharebtn" type="button" style="align-self:flex-start;min-height:36px;padding:4px 14px">คัดลอกลิงก์แชร์</button>');
+    $('#seller').insertAdjacentHTML('afterend', '<button class="btn ghost" id="sharebtn" type="button" style="width:auto;display:inline-flex;min-height:36px;padding:4px 16px;margin:6px 0">คัดลอกลิงก์แชร์</button>');
     $('#sharebtn').onclick = async () => {
       const url = location.origin + '/a/' + a.id;
       try { await navigator.clipboard.writeText(url); $('#sharebtn').textContent = 'คัดลอกแล้ว'; } catch { prompt('คัดลอกลิงก์นี้', url); }
@@ -61,6 +61,7 @@ function pick(i) {
 
 function renderBid() {
   const box = $('#bidbox');
+  if (a.demo) { box.innerHTML = `<div class="note">นี่คืองานตัวอย่าง (ข้อมูลสมมติ) ยังไม่เปิดให้บิทจริง</div><div class="muted">ราคาปัจจุบัน</div><div class="big">${baht(a.current)}</div>`; return; }
   if (a.status === 'no-bids') { box.innerHTML = `<div class="note">ประมูลนี้ปิดโดยไม่มีผู้บิท</div>`; return; }
   if (a.status === 'closed') {
     box.innerHTML = `<div class="muted">ปิดประมูลแล้ว · ราคาสุดท้าย</div><div class="big">${baht(a.current)}</div><div>ผู้ชนะ: <b>${esc(a.winnerName)}</b></div>`;
