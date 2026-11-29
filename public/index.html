@@ -85,12 +85,12 @@ function render() {
   grid.innerHTML = shown.map((a) => `
     <a class="card ${fresh ? 'rv' : ''}" href="/auction?id=${esc(a.id)}">
       <span class="pw"><img class="ph" alt="" loading="lazy" style="view-transition-name:art-${esc(a.id)}" src="${esc(a.images[0])}">
-      ${a.status === 'open' ? '<span class="live">● Live</span>' : '<span class="live end">ปิดแล้ว</span>'}</span>
+      ${a.status === 'open' ? (a.type === 'fixed' ? '<span class="live">● พร้อมขาย</span>' : '<span class="live">● Live</span>') : `<span class="live end">${a.type === 'fixed' && a.status === 'closed' ? 'ขายแล้ว' : 'ปิดแล้ว'}</span>`}</span>
       <div class="b">
         <div class="t">${esc(a.title)}${a.demo ? ' <span class="pill demo">ตัวอย่าง</span>' : ''}</div>
         <div class="muted"><a class="plain" href="/artist?k=${esc(a.sellerKey)}">@${esc(a.sellerName)}</a></div>
-        <div class="r"><div><small>ราคาปัจจุบัน</small><b>${baht(a.current)}</b></div>
-          <div style="text-align:right"><small>${a.status === 'open' ? 'เหลือเวลา' : 'สถานะ'}</small>${a.status === 'open' ? `<b data-end="${a.endsAt}"></b>` : `<b>${a.status === 'closed' ? 'ปิดประมูลแล้ว' : 'ไม่มีผู้บิท'}</b>`}</div></div>
+        <div class="r"><div><small>${a.type === 'fixed' ? 'ราคาขาย' : 'ราคาปัจจุบัน'}</small><b>${baht(a.current)}</b></div>
+          ${a.type === 'fixed' && a.status === 'open' ? '<div style="text-align:right"><small>รูปแบบ</small><b>ราคาคงที่</b></div>' : `<div style="text-align:right"><small>${a.status === 'open' ? 'เหลือเวลา' : 'สถานะ'}</small>${a.status === 'open' ? `<b data-end="${a.endsAt}"></b>` : `<b>${a.status === 'closed' ? (a.type === 'fixed' ? 'ขายแล้ว' : 'ปิดประมูลแล้ว') : (a.type === 'fixed' ? 'หมดอายุ' : 'ไม่มีผู้บิท')}</b>`}</div>`}</div>
       </div>
     </a>`).join('');
   if (fresh) fxReveal(grid);

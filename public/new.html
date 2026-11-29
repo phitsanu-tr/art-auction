@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>เปิดประมูลใหม่ · ArtShore</title>
+<title>ลงงานใหม่ · ArtShore</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&family=Prompt:wght@500;700&display=swap" rel="stylesheet">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -11,15 +11,18 @@
 </head>
 <body>
 <main class="wrap" style="max-width:720px">
-  <h1>เปิดประมูลใหม่</h1>
+  <h1 id="h1">ลงงานใหม่</h1>
   <div id="gate"></div>
   <form id="f" class="pane" hidden>
+    <div class="field"><label>รูปแบบการขาย</label>
+      <div class="opts" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button type="button" class="opt on" data-t="auction">ประมูล</button><button type="button" class="opt" data-t="fixed">ขายราคาคงที่</button></div>
+      <div class="muted" id="thint">ผู้ซื้อบิทแข่งกัน ราคาสูงสุดชนะเมื่อหมดเวลา</div></div>
     <div class="field"><label for="title">ชื่อผลงาน</label><input id="title" type="text" maxlength="80" required></div>
     <div class="field"><label for="cat">หมวดงาน</label><select id="cat" style="min-height:46px;border:2px solid #C9D2E3;border-radius:12px;padding:8px 14px;font-size:16px;font-family:inherit;background:#fff"><option value="animals">สัตว์ทะเล</option><option value="jelly">แมงกะพรุนและปลาดาว</option><option value="frame">กรอบภาพ</option><option value="jewelry">เครื่องประดับ</option></select></div>
     <div class="field"><label for="desc">รายละเอียด (ขนาด วัสดุ กรอบ ฯลฯ)</label><textarea id="desc" maxlength="1000"></textarea></div>
     <div class="two">
-      <div class="field"><label for="start">ราคาเริ่มต้น (ลงท้ายด้วย 0)</label><input id="start" type="number" step="10" min="10" value="400" required></div>
-      <div class="field"><label for="end">ปิดประมูลเมื่อ</label><input id="end" type="datetime-local" required></div>
+      <div class="field"><label for="start" id="startL">ราคาเริ่มต้น (ลงท้ายด้วย 0)</label><input id="start" type="number" step="10" min="10" value="400" required></div>
+      <div class="field"><label for="end" id="endL">ปิดประมูลเมื่อ</label><input id="end" type="datetime-local" required></div>
     </div>
     <div class="opts" aria-label="ตั้งเวลาปิดแบบเร็ว">
       <button type="button" class="opt" data-h="24">อีก 1 วัน</button>
@@ -34,12 +37,21 @@
     <div id="prev" class="prev"></div>
     <div id="msg" hidden></div>
     <button class="btn" id="go" type="submit">เปิดประมูล</button>
-    <div class="note">ผู้ชนะจะโอนเงินเข้าบัญชี PromptPay ของคุณโดยตรง ระบบสร้าง QR พร้อมยอดให้อัตโนมัติ</div>
+    <div class="note" id="paynote">ผู้ชนะจะโอนเงินเข้าบัญชี PromptPay ของคุณโดยตรง ระบบสร้าง QR พร้อมยอดให้อัตโนมัติ</div>
   </form>
 </main>
 <script src="/app.js"></script>
 <script>
-let images = [];
+let images = [], saleType = 'auction';
+function setType(t) {
+  saleType = t; const f = t === 'fixed';
+  document.querySelectorAll('[data-t]').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
+  $('#thint').textContent = f ? 'ผู้ซื้อคนแรกที่กด "ซื้อเลย" ได้งานไปเลย ไม่ต้องรอ แล้วโอนตรงให้คุณ' : 'ผู้ซื้อบิทแข่งกัน ราคาสูงสุดชนะเมื่อหมดเวลา';
+  $('#startL').textContent = f ? 'ราคาขาย (ลงท้ายด้วย 0)' : 'ราคาเริ่มต้น (ลงท้ายด้วย 0)';
+  $('#endL').textContent = f ? 'ลงขายถึงวันที่ (ไม่มีคนซื้อ จะหมดอายุ)' : 'ปิดประมูลเมื่อ';
+  $('#go').textContent = f ? 'ลงขาย' : 'เปิดประมูล'; $('#h1').textContent = f ? 'ลงขายงานราคาคงที่' : 'เปิดประมูลใหม่';
+  $('#paynote').textContent = f ? 'ผู้ซื้อโอนเงินเข้าบัญชีของคุณโดยตรงภายใน 24 ชั่วโมงหลังกดซื้อ ถ้าไม่โอน งานจะกลับมาขายต่อให้อัตโนมัติ' : 'ผู้ชนะจะโอนเงินเข้าบัญชี PromptPay ของคุณโดยตรง ระบบสร้าง QR พร้อมยอดให้อัตโนมัติ';
+}
 const pad = (n) => String(n).padStart(2, '0');
 function setEnd(hours) {
   const d = new Date(Date.now() + hours * 3600e3);
@@ -48,11 +60,13 @@ function setEnd(hours) {
 (async () => {
   const hp = renderHeader(); renderFooter(); const me = await hp;
   const gate = $('#gate');
-  if (!me.user) { gate.innerHTML = `<div class="note">ต้องเข้าสู่ระบบก่อนเปิดประมูล</div><p><a class="btn" href="/login?next=/new">เข้าสู่ระบบ</a></p>`; return; }
-  if (!me.user.payReady) { gate.innerHTML = `<div class="note">ตั้งวิธีรับเงิน (เบอร์ PromptPay หรือรูป QR) ก่อน แล้วค่อยเปิดประมูลได้</div><p><a class="btn" href="/me">ไปตั้งค่าโปรไฟล์</a></p>`; return; }
+  if (!me.user) { gate.innerHTML = `<div class="note">ต้องเข้าสู่ระบบก่อนลงงาน</div><p><a class="btn" href="/login?next=/new">เข้าสู่ระบบ</a></p>`; return; }
+  if (!me.user.payReady) { gate.innerHTML = `<div class="note">ตั้งวิธีรับเงิน (เบอร์ PromptPay หรือรูป QR) ก่อน แล้วค่อยลงงานได้</div><p><a class="btn" href="/me">ไปตั้งค่าโปรไฟล์</a></p>`; return; }
   gate.innerHTML = `<p class="sub">ใช้ไปแล้ว ${me.quota.used} จาก ${me.quota.limit} ครั้งในเดือนนี้ (แพ็กเกจ ${esc(planName(me))})</p>`;
   $('#f').hidden = false;
   setEnd(24);
+  document.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => setType(b.dataset.t));
+  if (new URLSearchParams(location.search).get('type') === 'fixed') setType('fixed');
   document.querySelectorAll('[data-h]').forEach((b) => b.onclick = () => setEnd(Number(b.dataset.h)));
   $('#imgs').onchange = async (e) => {
     try {
@@ -67,7 +81,7 @@ function setEnd(hours) {
     const btn = $('#go'); btn.disabled = true;
     try {
       const r = await api('/api/auctions', {
-        title: $('#title').value, category: $('#cat').value, desc: $('#desc').value, startPrice: Number($('#start').value),
+        type: saleType, price: Number($('#start').value), title: $('#title').value, category: $('#cat').value, desc: $('#desc').value, startPrice: Number($('#start').value),
         endsAt: new Date($('#end').value).getTime(), shipping: Number($('#ship').value),
         remoteExtra: Number($('#remote').value), images,
       });

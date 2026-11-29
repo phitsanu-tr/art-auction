@@ -32,7 +32,7 @@ const fmtDate = (t) => new Date(t).toLocaleString('th-TH', { dateStyle: 'medium'
 // The last known login state is cached so it paints right away without flicker.
 const navRight = (u) => `${u ? `<a class="bell" href="/me#notif" aria-label="แจ้งเตือน" aria-haspopup="dialog" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>${u.unread ? `<b>${u.unread > 9 ? '9+' : u.unread}</b>` : ''}</a><a href="/me">${esc(u.name)}</a><a href="/api/auth/logout">ออกจากระบบ</a>`
   : `<a class="lg" href="/login?next=${encodeURIComponent(location.pathname + location.search)}">เข้าสู่ระบบ</a>`}
-  <a class="cta" href="/new">เปิดประมูล</a>`;
+  <a class="cta" href="/new">ลงงานขาย</a>`;
 // Bell panel: opens under the bell with the latest notifications; marks them read once shown.
 function closeBell() { const p = document.getElementById('bellp'); if (p) p.remove(); const b = document.querySelector('.hdr .bell'); if (b) b.setAttribute('aria-expanded', 'false'); }
 async function openBell(bell) {
@@ -118,7 +118,7 @@ function renderFooter() {
       <a class="btn o" style="display:inline-block;width:auto;padding:0 22px" href="https://www.facebook.com/groups/1811870232826503/" target="_blank" rel="noopener">กลุ่ม Sea Glass Thailand</a></div>
     <div><b>ตลาด</b><a href="/#live">ประมูลที่เปิดอยู่</a><a href="/?closed=1#live">ปิดแล้ว</a><a href="/#categories">หมวดงาน</a></div>
     <div><b>${esc(SITE_NAME)}</b><a href="/#about">เกี่ยวกับเรา</a><a href="/#how">วิธีประมูล</a><a href="/#faq">คำถามที่พบบ่อย</a><a href="/plans">แพ็กเกจผู้ขาย</a></div>
-    <div><b>บัญชี</b><a href="/login">เข้าสู่ระบบ</a><a href="/new">เปิดประมูล</a><a href="/me">โปรไฟล์</a></div>
+    <div><b>บัญชี</b><a href="/login">เข้าสู่ระบบ</a><a href="/new">ลงงานขาย</a><a href="/me">โปรไฟล์</a></div>
   </div><div class="ftr"><span>© ${esc(SITE_NAME)} · ${esc(TAGLINE)}</span><span>ผู้ชนะโอนเงินตรงถึงศิลปิน ไม่ผ่านเว็บ</span></div></footer>`);
 }
 

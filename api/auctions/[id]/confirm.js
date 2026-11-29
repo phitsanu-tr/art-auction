@@ -35,6 +35,7 @@ module.exports = wrap(async (req, res) => {
         if (w.strikes >= MAX_STRIKES) w.blocked = true;
         await store.setJSON('user:' + w.id, w);
       }
+      if (cur.type === 'fixed') require('../../../lib/rules').relist(cur, now); // back on sale
     } else if (action === 'shipped') {
       if (p.status !== 'confirmed') throw fail(400, 'ต้องยืนยันรับเงินก่อน');
       const t = String(b.tracking || '').trim().slice(0, 40);

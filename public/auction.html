@@ -48,7 +48,11 @@ function renderStatic() {
   document.title = a.title + ' · ' + SITE_NAME;
   $('#title').textContent = a.title;
   $('#seller').innerHTML = 'โดย <a href="/artist?k=' + esc(a.sellerKey) + '"><b>' + esc(a.sellerName) + '</b></a> · <button class="lnk" id="sharebtn" type="button">คัดลอกลิงก์แชร์</button>';
-  $('#chips').innerHTML = '<span class="chip2">' + esc(CAT_NAMES[a.category] || 'ผลงาน') + '</span>';
+  $('#chips').innerHTML = '<span class="chip2">' + esc(CAT_NAMES[a.category] || 'ผลงาน') + '</span>' + (a.type === 'fixed' ? '<span class="chip2 on">ราคาคงที่</span>' : '');
+  if (a.type === 'fixed') {
+    $('#hist').closest('.pane').hidden = true;
+    document.querySelector('.how2').innerHTML = '<li>กด "ซื้อเลย" คนแรกที่กดได้งานไป</li><li>โอนตรงให้ศิลปินภายใน 24 ชั่วโมง (PromptPay หรือ QR ของศิลปิน)</li><li>แจ้งชำระพร้อมแนบสลิป</li><li>ศิลปินตรวจยอดแล้วส่งของ</li>';
+  }
   $('#shipinfo').textContent = baht(a.shipping) + ' (พื้นที่ห่างไกล +' + baht(a.remoteExtra) + ')';
   {
     $('#sharebtn').onclick = async () => {
@@ -62,7 +66,8 @@ function renderStatic() {
   $('#thumbs').onclick = (e) => { if (e.target.dataset.i !== undefined) pick(Number(e.target.dataset.i)); };
   pick(0);
 }
-function setBadge() { const b = $('#badge'); b.textContent = a.status === 'open' ? '● กำลังประมูล' : '● ปิดประมูลแล้ว'; b.classList.toggle('closed', a.status !== 'open'); }
+function setBadge() { const fx = a.type === 'fixed'; const b = $('#badge'); b.textContent = a.status === 'open' ? (fx ? '● พร้อมขาย' : '● กำลังประมูล') : (fx && a.status === 'closed' ? '● ขายแล้ว' : '● ปิดประมูลแล้ว'); b.classList.toggle('closed', a.status !== 'open');
+  document.querySelector('.au-p').classList.toggle('stick', a.status === 'open'); }
 function pick(i) {
   $("#hero").src = a.images[i];
   $("#hero").style.viewTransitionName = 'art-' + a.id;
@@ -73,10 +78,13 @@ let lastCur;
 function renderBid() {
   const box = $('#bidbox');
   if (a.demo) { box.innerHTML = `<div class="note">นี่คืองานตัวอย่าง (ข้อมูลสมมติ) ยังไม่เปิดให้บิทจริง</div><div class="muted">ราคาปัจจุบัน</div><div class="big">${baht(a.current)}</div>`; return; }
-  if (a.status === 'no-bids') { box.innerHTML = `<div class="note">ประมูลนี้ปิดโดยไม่มีผู้บิท</div>`; return; }
+  if (a.status === 'no-bids') { setBadge(); box.innerHTML = `<div class="note">${a.type === 'fixed' ? 'หมดเวลาลงขายโดยไม่มีผู้ซื้อ' : 'ประมูลนี้ปิดโดยไม่มีผู้บิท'}</div>`; return; }
+  if (a.type === 'fixed' && a.status === 'open') return renderFixed(box);
   setBadge(); syncBar();
   if (a.status === 'closed') {
-    box.innerHTML = `<div class="muted">ปิดประมูลแล้ว · ราคาสุดท้าย</div><div class="big">${baht(a.current)}</div><div>ผู้ชนะ: <b>${esc(a.winnerName)}</b></div>`;
+    box.innerHTML = a.type === 'fixed'
+      ? `<div class="muted">ขายแล้ว · ราคาขาย</div><div class="big">${baht(a.current)}</div><div>ผู้ซื้อ: <b>${esc(a.winnerName)}</b></div>`
+      : `<div class="muted">ปิดประมูลแล้ว · ราคาสุดท้าย</div><div class="big">${baht(a.current)}</div><div>ผู้ชนะ: <b>${esc(a.winnerName)}</b></div>`;
     return;
   }
   if (!amount || amount < a.minNext) amount = a.minNext;
@@ -112,15 +120,59 @@ function renderBid() {
 
 // Mobile bar: shows price, time and a bid button while the bid box is scrolled out of view.
 let boxVisible = true;
+let confirmBuy = false;
+function renderFixed(box) {
+  setBadge(); syncBar();
+  let action;
+  if (!me.user) action = `<a class="btn" href="${loginUrl()}">เข้าสู่ระบบเพื่อซื้อ</a>`;
+  else if (a.isSeller) action = `<div class="note">คุณเป็นผู้ขายงานนี้ ซื้อเองไม่ได้</div><a class="btn ghost" href="/edit?id=${esc(a.id)}">แก้ไขงานนี้</a>`;
+  else if (me.user.blocked) action = `<div class="err">บัญชีของคุณถูกจำกัดสิทธิ์ เพราะไม่ได้ชำระเงินหลายครั้ง</div>`;
+  else if (confirmBuy) action = `<div class="note"><b>ยืนยันซื้อ ${baht(a.current)}?</b> งานจะเป็นของคุณทันที และต้องโอนเงินภายใน 24 ชั่วโมง ถ้าไม่โอนจะถูกบันทึกและอาจถูกจำกัดสิทธิ์</div><button class="btn" id="buyok">ยืนยันซื้อ ${baht(a.current)}</button><button class="btn ghost" id="buyno" type="button">ยกเลิก</button>`;
+  else action = `<button class="btn" id="buybtn">ซื้อเลย ${baht(a.current)}</button>`;
+  box.innerHTML = `
+    <div class="timer"><span>ลงขายอีก</span><b id="timer"></b><small>ถึง ${fmtDate(a.endsAt)}</small></div>
+    <div><div class="muted">ราคาขาย</div><div class="big">${baht(a.current)}</div><div class="muted">รวมค่าจัดส่ง ${baht(a.current + a.shipping)} (พื้นที่ห่างไกล +${baht(a.remoteExtra)})</div></div>
+    <div id="bidmsg" hidden></div>
+    ${action}
+    <div class="note">คนแรกที่กดซื้อได้งานนี้ไปเลย ศิลปินและผู้ซื้อโอนเงินกันโดยตรง เว็บไม่ได้ถือเงินของคุณ</div>`;
+  const bigEl = box.querySelector('.big');
+  if (bigEl && lastCur !== undefined && lastCur !== a.current) { fxCount(bigEl, lastCur, a.current); fxFlash(bigEl); }
+  lastCur = a.current;
+  const bb = $('#buybtn'); if (bb) bb.onclick = () => { confirmBuy = true; renderFixed(box); };
+  const no = $('#buyno'); if (no) no.onclick = () => { confirmBuy = false; renderFixed(box); };
+  const ok = $('#buyok'); if (ok) ok.onclick = doBuy;
+  tick();
+}
+async function doBuy() {
+  if (busy) return; busy = true;
+  const btn = $('#buyok'); if (btn) { btn.disabled = true; btn.textContent = 'กำลังซื้อ...'; }
+  try {
+    const r = await api(`/api/auctions/${id}/bid`, { buy: true });
+    confirmBuy = false; a = r.auction; syncClock(a.now); payKey = '';
+    renderBid(); await renderPay(); renderPayWords();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (e) {
+    if (e.status === 401) { location.href = loginUrl(); return; }
+    confirmBuy = false; await refresh(); showMsg($('#bidmsg'), e.message, 'err');
+  } finally { busy = false; }
+}
+// Fixed-price works say "ผู้ซื้อ" (buyer) where the auction flow says "ผู้ชนะ" (winner).
+function renderPayWords() {
+  if (!a || a.type !== 'fixed') return;
+  const w = document.createTreeWalker($('#paybox'), NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) n.nodeValue = n.nodeValue.replace('ยินดีด้วย คุณชนะการประมูล', 'ยินดีด้วย คุณได้งานนี้แล้ว').replace('ราคาที่ชนะ', 'ราคาที่ซื้อ').replace(/ผู้ชนะ/g, 'ผู้ซื้อ');
+}
 function syncBar() {
   const bar = $('#bar');
   const can = a && a.status === 'open' && !a.demo && !a.isSeller;
+  if (can && a.type === 'fixed') { /* same bar, buy wording below */ }
   bar.hidden = !(can && !boxVisible);
   if (!can) return;
   $('#barp').textContent = baht(a.current);
-  $('#barbtn').textContent = 'บิท ' + baht(a.minNext);
+  $('#barbtn').textContent = a.type === 'fixed' ? 'ซื้อเลย ' + baht(a.current) : 'บิท ' + baht(a.minNext);
 }
 function initBar() {
+  if (a.type === 'fixed') new MutationObserver(renderPayWords).observe($('#paybox'), { childList: true, subtree: true });
   $('#barbtn').onclick = () => { $('#bidbox').scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'center' }); };
   if ('IntersectionObserver' in window) new IntersectionObserver((es) => { boxVisible = es[0].isIntersecting; syncBar(); }).observe($('#bidbox'));
 }
@@ -251,7 +303,7 @@ async function refresh(force) {
     syncClock(a.now);
     if (force) payKey = '';
     if (a.status === 'open') renderBid(); else { renderBid(); }
-    renderHist(); await renderPay();
+    renderHist(); await renderPay(); renderPayWords();
   } catch (e) { showMsg($('#err'), e.message); }
 }
 
@@ -278,7 +330,7 @@ async function refreshQuiet() {
     const n = await api('/api/auctions/' + id);
     syncClock(n.now); a = n;
     if (prev !== a.current + '|' + a.endsAt + '|' + a.status) { renderBid(); renderHist(); }
-    await renderPay();
+    await renderPay(); renderPayWords();
   } catch { /* keep showing last data */ }
 }
 </script>

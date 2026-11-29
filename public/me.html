@@ -128,12 +128,13 @@
 const PAY = { awaiting: ['รอโอนเงิน', 'hot'], reported: ['แจ้งโอนแล้ว', 'hot'], confirmed: ['โอนแล้ว', ''], unpaid: ['ไม่ได้ชำระ', 'dim'] };
 const th = (a) => `<img class="th" alt="" src="${esc((a.images && a.images[0]) || '')}">`;
 function badgeMine(a) {
-  if (a.status === 'open') return ['กำลังประมูล', 'live'];
+  if (a.status === 'open') return [a.type === 'fixed' ? 'พร้อมขาย' : 'กำลังประมูล', 'live'];
   if (a.status === 'closed' && a.payment) { const p = PAY[a.payment.status] || ['ปิดแล้ว', '']; return a.payment.tracking ? ['ส่งของแล้ว', ''] : p; }
   return ['ไม่มีผู้บิด', 'dim'];
 }
 const rowMine = (a) => { const [t, c] = badgeMine(a);
-  const meta = a.status === 'open' ? `${a.bidCount} บิด · <span data-end="${a.endsAt}"></span>` : a.status === 'closed' ? `ผู้ชนะ ${esc(a.winnerName || '')}` : 'ปิดโดยไม่มีผู้บิด';
+  const fx = a.type === 'fixed';
+  const meta = a.status === 'open' ? (fx ? `ราคาคงที่ · เหลือ <span data-end="${a.endsAt}"></span>` : `${a.bidCount} บิด · <span data-end="${a.endsAt}"></span>`) : a.status === 'closed' ? `${fx ? 'ผู้ซื้อ' : 'ผู้ชนะ'} ${esc(a.winnerName || '')}` : (fx ? 'หมดอายุโดยไม่มีผู้ซื้อ' : 'ปิดโดยไม่มีผู้บิด');
   return `<a class="it" href="/auction?id=${esc(a.id)}">${th(a)}<div class="tt"><b>${esc(a.title)}</b><span>${meta}</span></div><div class="pr">${baht(a.current)}</div><span class="bd ${c}">${t}</span>${a.status === 'open' ? `<span class="btn ghost" data-edit="${esc(a.id)}">แก้ไข</span>` : ''}</a>`; };
 const rowWon = (a) => { const p = a.payment || {}; const [t, c] = PAY[p.status] || ['ปิดแล้ว', ''];
   const label = p.status === 'awaiting' ? 'ชำระเงิน' : 'ดูรายละเอียด';

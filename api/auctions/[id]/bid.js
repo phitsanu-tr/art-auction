@@ -9,9 +9,27 @@ const { events } = require('../../../lib/notify');
 module.exports = wrap(async (req, res) => {
   if (req.method !== 'POST') throw fail(405, 'ใช้ POST');
   const user = await requireUser(req);
-  const amount = Number((await readBody(req)).amount);
+  const body = await readBody(req);
+  const amount = Number(body.amount);
   const id = req.query.id;
   await loadAuction(id); // 404 if missing, closes it if its time is up
+
+  if (body.buy === true) { // fixed-price: the first buyer wins, decided under the lock
+    const sold = await store.withLock('auction:' + id, async () => {
+      const now = Date.now();
+      const a = await store.getJSON('auction:' + id);
+      let closed = false;
+      if (rules.finalize(a, now)) { await store.setJSON('auction:' + id, a); closed = true; }
+      const err = rules.validateBuy(a, user, now);
+      if (err) { if (closed) await events.closed(a); throw fail(400, err); }
+      rules.applyBuy(a, user, now);
+      await store.setJSON('auction:' + id, a);
+      return { a, now };
+    });
+    await events.bought(sold.a);
+    await require('../../../lib/realtime').auctionChanged(id);
+    return send(res, 200, { bought: true, auction: toView(sold.a, sold.now, user) });
+  }
 
   const out = await store.withLock('auction:' + id, async () => {
     const now = Date.now();
