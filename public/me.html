@@ -8,51 +8,162 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&family=Prompt:wght@500;700&display=swap" rel="stylesheet">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/app.css">
+<style>
+.mehead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.mewho{display:flex;align-items:center;gap:16px}
+.av{width:60px;height:60px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-weight:700;font-size:24px;flex:none;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.mebtns{display:flex;flex-wrap:wrap;gap:10px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat{border:1px solid var(--line);padding:14px 16px}
+.stat small{display:block;font-size:14px;color:var(--muted)}
+.stat b{font-family:var(--fd);font-size:28px}
+.stat.hot{border-color:var(--teal-dark);background:var(--teal-soft)}
+.stat.hot small,.stat.hot b{color:#8A2F08}
+.bar{height:6px;background:var(--line);margin-top:8px}.bar i{display:block;height:6px;background:var(--teal)}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;font:inherit;font-size:16px;font-weight:500;color:var(--muted);padding:12px 18px;margin-bottom:-1px;border-bottom:3px solid transparent;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);font-weight:700;border-bottom-color:var(--teal)}
+.tabs em{font-style:normal;font-size:13px;margin-left:8px;padding:2px 8px;background:var(--sand);color:var(--muted)}
+.tabs button[aria-selected=true] em{background:var(--ink);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font:inherit;font-size:14px;padding:7px 14px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:#fff}
+.list{border:1px solid var(--line)}
+.it{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}
+.it:last-child{border-bottom:0}
+.it .th{width:56px;height:56px;background:var(--sand);flex:none;object-fit:cover}
+.it .tt{flex:1 1 200px;min-width:0}.it .tt b{display:block;font-size:16px}.it .tt span{font-size:14px;color:var(--muted)}
+.it .pr{text-align:right;min-width:90px;font-family:var(--fd);font-weight:700;font-size:18px}
+.bd{font-size:13px;font-weight:700;padding:4px 12px;border:1px solid var(--ink);background:#fff;color:var(--ink);flex:none}
+.bd.live{background:var(--ink);color:#fff}.bd.hot{background:var(--teal-soft);color:#8A2F08;border-color:var(--teal-dark)}.bd.dim{background:var(--sand);color:var(--muted);border-color:var(--line)}
+.two{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}.two>div{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:20px}
+.lnk{font-size:14px;padding:10px 12px;background:#fff;border:1px solid var(--line);overflow-wrap:anywhere}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
 </head>
 <body>
-<main class="wrap" style="max-width:720px">
-  <h1>โปรไฟล์</h1>
+<main class="wrap" style="max-width:960px">
   <div id="gate"></div>
-  <div id="main" hidden style="display:flex;flex-direction:column;gap:20px">
-    <form id="f" class="pane">
-      <h2>ข้อมูลผู้ขาย</h2>
-      <div class="field"><label for="sn">ชื่อที่แสดงในหน้าประมูลและชื่อบัญชีรับเงิน</label><input id="sn" type="text" maxlength="40"></div>
-      <div class="field"><label for="pp">เบอร์ PromptPay (เบอร์มือถือ 10 หลัก)</label><input id="pp" type="tel" inputmode="numeric" maxlength="12" placeholder="08x-xxx-xxxx"></div>
-      <div class="note">ใช้เบอร์โทรเท่านั้น ไม่ต้องใช้เลขบัตรประชาชน ผู้ชนะจะเห็นชื่อบัญชีนี้ตอนโอน เบอร์ต้องผูก PromptPay กับบัญชีที่เป็นชื่อเดียวกัน</div>
-      <div id="msg" hidden></div>
-      <button class="btn" type="submit">บันทึก</button>
-    </form>
-    <div class="pane"><h2>ช่องทางเข้าสู่ระบบ</h2><div id="logins"></div><div class="note">เชื่อมหลายช่องทางเข้ากับบัญชีเดียว จะได้ใช้ประวัติ แพ็กเกจ และเบอร์รับเงินร่วมกัน</div></div>
-    <div class="pane"><h2>แพ็กเกจ</h2><div id="plan"></div></div>
-    <div class="pane"><h2>ประมูลของฉัน</h2><div id="mine"></div></div>
-    <div class="pane"><h2>ประมูลที่ฉันชนะ</h2><div id="won"></div></div>
+  <div id="main" hidden style="display:flex;flex-direction:column;gap:24px">
+    <div class="mehead">
+      <div class="mewho"><div class="av" id="av"></div><div><h1 id="nm" style="margin:0"></h1><div class="muted" id="sub"></div></div></div>
+      <div class="mebtns"><a class="btn ghost" id="pub" href="#" hidden>ดูหน้าสาธารณะของฉัน</a><a class="btn" href="/new">เปิดประมูลใหม่</a></div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+
+    <section id="t-mine" hidden>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="chips" id="chips"></div>
+        <div class="list" id="mine"></div>
+        <div class="note">ตอนนี้ยังแก้ไขหรือลบงานที่ลงแล้วไม่ได้ ถ้าต้องการแก้ ติดต่อทีมงานก่อน</div>
+      </div>
+    </section>
+
+    <section id="t-won" hidden>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="list" id="won"></div>
+        <div class="note">โอนตรงเข้า PromptPay ของผู้ขาย ArtShore ไม่รับและไม่ถือเงินแทน</div>
+      </div>
+    </section>
+
+    <section id="t-set" hidden>
+      <div class="two">
+        <div>
+          <form id="f" class="pane">
+            <h2>ข้อมูลผู้ขาย</h2>
+            <div class="field"><label for="sn">ชื่อที่แสดงในหน้าประมูลและชื่อบัญชีรับเงิน</label><input id="sn" type="text" maxlength="40"></div>
+            <div class="field"><label for="pp">เบอร์ PromptPay (เบอร์มือถือ 10 หลัก)</label><input id="pp" type="tel" inputmode="numeric" maxlength="12" placeholder="08x-xxx-xxxx"></div>
+            <div class="note">ใช้เบอร์โทรเท่านั้น ไม่ต้องใช้เลขบัตรประชาชน ผู้ชนะจะเห็นชื่อบัญชีนี้ตอนโอน เบอร์ต้องผูก PromptPay กับบัญชีที่เป็นชื่อเดียวกัน</div>
+            <div id="msg" hidden></div>
+            <button class="btn" type="submit">บันทึก</button>
+          </form>
+          <div class="pane"><h2>ช่องทางเข้าสู่ระบบ</h2><div id="logins"></div><div class="note">เชื่อมหลายช่องทางเข้ากับบัญชีเดียว จะได้ใช้ประวัติ แพ็กเกจ และเบอร์รับเงินร่วมกัน</div></div>
+        </div>
+        <div>
+          <div class="pane" style="border-color:var(--ink)"><h2>แพ็กเกจของฉัน</h2><div id="plan"></div></div>
+          <div class="pane" id="pubbox" style="background:#F7F7F7" hidden>
+            <h2>หน้าสาธารณะของฉัน</h2>
+            <div class="muted">ลิงก์นี้แสดงงานทั้งหมดของคุณ เอาไปแปะในกลุ่ม Sea Glass Thailand ได้</div>
+            <div class="lnk" id="pubUrl"></div>
+            <div class="mebtns"><a class="btn" id="pubOpen" href="#">เปิดดู</a><button class="btn ghost" type="button" id="pubCopy">คัดลอกลิงก์</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 </main>
 <script src="/app.js"></script>
 <script>
-const row = (a) => `<a class="hist" style="text-decoration:none;color:inherit" href="/auction?id=${esc(a.id)}"><span>${esc(a.title)}</span><b>${baht(a.current)}${a.status === 'open' ? '' : ' · ปิดแล้ว'}</b></a>`;
+const PAY = { awaiting: ['รอโอนเงิน', 'hot'], reported: ['แจ้งโอนแล้ว', 'hot'], confirmed: ['โอนแล้ว', ''], unpaid: ['ไม่ได้ชำระ', 'dim'] };
+const th = (a) => `<img class="th" alt="" src="${esc((a.images && a.images[0]) || '')}">`;
+function badgeMine(a) {
+  if (a.status === 'open') return ['กำลังประมูล', 'live'];
+  if (a.status === 'closed' && a.payment) { const p = PAY[a.payment.status] || ['ปิดแล้ว', '']; return a.payment.tracking ? ['ส่งของแล้ว', ''] : p; }
+  return ['ไม่มีผู้บิด', 'dim'];
+}
+const rowMine = (a) => { const [t, c] = badgeMine(a);
+  const meta = a.status === 'open' ? `${a.bidCount} บิด · <span data-end="${a.endsAt}"></span>` : a.status === 'closed' ? `ผู้ชนะ ${esc(a.winnerName || '')}` : 'ปิดโดยไม่มีผู้บิด';
+  return `<a class="it" href="/auction?id=${esc(a.id)}">${th(a)}<div class="tt"><b>${esc(a.title)}</b><span>${meta}</span></div><div class="pr">${baht(a.current)}</div><span class="bd ${c}">${t}</span></a>`; };
+const rowWon = (a) => { const p = a.payment || {}; const [t, c] = PAY[p.status] || ['ปิดแล้ว', ''];
+  const label = p.status === 'awaiting' ? 'ชำระเงิน' : 'ดูรายละเอียด';
+  return `<a class="it" href="/auction?id=${esc(a.id)}">${th(a)}<div class="tt"><b>${esc(a.title)}</b><span>ผู้ขาย ${esc(a.sellerName)}${p.tracking ? ' · เลขพัสดุ ' + esc(p.tracking) : ''}</span></div><div class="pr">${baht(a.current)}</div><span class="bd ${c}">${t}</span><span class="btn ${p.status === 'awaiting' ? '' : 'ghost'}">${label}</span></a>`; };
 (async () => {
   const me = await renderHeader(); renderFooter();
   if (!me.user) { $('#gate').innerHTML = `<div class="note">ต้องเข้าสู่ระบบก่อน</div><p><a class="btn" href="/login?next=/me">เข้าสู่ระบบ</a></p>`; return; }
   $('#main').hidden = false;
-  $('#sn').value = me.user.sellerName || me.user.name;
-  $('#pp').value = me.user.promptpay;
+  const u = me.user, name = u.sellerName || u.name;
+  $('#nm').textContent = name;
+  $('#av').innerHTML = u.pic ? `<img alt="" src="${esc(u.pic)}">` : esc((name || '?').slice(0, 1));
+  $('#sub').textContent = `ผู้ขายแพ็กเกจ ${planName(me)}`;
+  $('#sn').value = u.sellerName || u.name;
+  $('#pp').value = u.promptpay;
   const NAMES = { facebook: 'Facebook', line: 'LINE', google: 'Google', email: 'อีเมล' };
-  $('#logins').innerHTML = Object.keys(NAMES).map((k) => me.user.logins.includes(k)
+  $('#logins').innerHTML = Object.keys(NAMES).map((k) => u.logins.includes(k)
     ? `<div class="hist"><span>${NAMES[k]}</span><b>เชื่อมแล้ว</b></div>`
     : (me.providers[k] ? `<div class="hist"><span>${NAMES[k]}</span><a class="btn ghost" href="${k === 'email' ? '/login?link=1&next=/me' : '/api/auth/' + k + '?link=1'}">เชื่อม</a></div>` : '')).join('');
-  $('#plan').innerHTML = `แพ็กเกจ <b>${esc(planName(me))}</b> · ใช้ไป ${me.quota.used} จาก ${me.quota.limit} ครั้งในเดือนนี้ · <a href="/plans">ดูแพ็กเกจ</a>`;
+  $('#plan').innerHTML = `<div style="font-family:var(--fd);font-weight:700;font-size:24px">${esc(planName(me))}</div><div>ใช้ไป ${me.quota.used} จาก ${me.quota.limit} ครั้งในเดือนนี้</div>${me.plansOpen ? '<div class="note">ช่วงเปิดตัว ผู้ขายทุกคนลงได้ตามสิทธิ์ของแพ็กเกจสูงสุด</div>' : ''}<a class="btn ghost" href="/plans" style="align-self:flex-start">ดูแพ็กเกจ</a>`;
   $('#f').onsubmit = async (e) => {
     e.preventDefault();
-    try {
-      await api('/api/me', { sellerName: $('#sn').value, promptpay: $('#pp').value });
-      showMsg($('#msg'), 'บันทึกแล้ว', 'ok');
-    } catch (err) { showMsg($('#msg'), err.message); }
+    try { await api('/api/me', { sellerName: $('#sn').value, promptpay: $('#pp').value }); showMsg($('#msg'), 'บันทึกแล้ว', 'ok'); }
+    catch (err) { showMsg($('#msg'), err.message); }
   };
+
   const d = await api('/api/auctions');
   const mine = d.auctions.filter((a) => a.isSeller), won = d.auctions.filter((a) => a.isWinner);
-  $('#mine').innerHTML = mine.length ? mine.map(row).join('') : '<div class="muted">ยังไม่มี</div>';
-  $('#won').innerHTML = won.length ? won.map(row).join('') : '<div class="muted">ยังไม่มี</div>';
+  const grp = { open: (a) => a.status === 'open', pay: (a) => a.status === 'closed' && a.payment && ['awaiting', 'reported'].includes(a.payment.status), closed: (a) => a.status !== 'open' && !(grp.pay(a)) };
+  const n = (k) => (k === 'all' ? mine.length : mine.filter(grp[k]).length);
+  $('#stats').innerHTML = `<div class="stat"><small>กำลังประมูล</small><b>${n('open')}</b></div><div class="stat ${n('pay') ? 'hot' : ''}"><small>รอผู้ชนะโอนเงิน</small><b>${n('pay')}</b></div><div class="stat"><small>ปิดแล้ว</small><b>${n('closed')}</b></div><div class="stat"><small>โควตาเดือนนี้</small><b>${me.quota.used}</b> <span class="muted">จาก ${me.quota.limit}</span><div class="bar"><i style="width:${Math.min(100, Math.round(me.quota.used / Math.max(1, me.quota.limit) * 100))}%"></i></div></div>`;
+
+  const key = mine[0] && mine[0].sellerKey;
+  if (key) {
+    const url = location.origin + '/artist?k=' + key;
+    $('#pub').href = '/artist?k=' + key; $('#pub').hidden = false;
+    $('#pubbox').hidden = false; $('#pubUrl').textContent = url; $('#pubOpen').href = '/artist?k=' + key;
+    $('#pubCopy').onclick = async () => { try { await navigator.clipboard.writeText(url); $('#pubCopy').textContent = 'คัดลอกแล้ว'; } catch (e) { $('#pubCopy').textContent = 'คัดลอกไม่ได้'; } };
+  }
+
+  let filter = 'all';
+  const FL = [['all', 'ทั้งหมด'], ['open', 'กำลังประมูล'], ['pay', 'รอโอนเงิน'], ['closed', 'ปิดแล้ว']];
+  const drawMine = () => {
+    $('#chips').innerHTML = FL.map(([k, l]) => `<button type="button" data-f="${k}" aria-pressed="${filter === k}">${l} ${n(k)}</button>`).join('');
+    $('#chips').querySelectorAll('button').forEach((b) => { b.onclick = () => { filter = b.dataset.f; drawMine(); }; });
+    const rows = mine.filter((a) => filter === 'all' || grp[filter](a));
+    $('#mine').innerHTML = rows.length ? rows.map(rowMine).join('') : `<div class="it muted">${mine.length ? 'ไม่มีรายการในหมวดนี้' : 'ยังไม่มีงานที่ลงประมูล'}</div>`;
+    $('#mine').querySelectorAll('[data-end]').forEach((el) => { const ms = +el.dataset.end - Date.now(); el.textContent = ms > 0 ? 'เหลือ ' + (ms >= 36e5 ? Math.floor(ms / 36e5) + ' ชม. ' : '') + Math.ceil((ms % 36e5) / 6e4) + ' นาที' : 'กำลังปิด'; });
+  };
+  $('#won').innerHTML = won.length ? won.map(rowWon).join('') : '<div class="it muted">ยังไม่มีงานที่ชนะ</div>';
+
+  const TABS = [['mine', 'งานของฉัน', mine.length], ['won', 'งานที่ชนะ', won.length], ['set', 'ตั้งค่า', null]];
+  const show = (id) => {
+    TABS.forEach(([k]) => { $('#t-' + k).hidden = k !== id; });
+    $('#tabs').innerHTML = TABS.map(([k, l, c]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${k === id}">${l}${c === null ? '' : `<em>${c}</em>`}</button>`).join('');
+    $('#tabs').querySelectorAll('button').forEach((b) => { b.onclick = () => { history.replaceState(null, '', '#' + b.dataset.t); show(b.dataset.t); }; });
+    if (id === 'mine') drawMine();
+  };
+  const h = location.hash.slice(1);
+  show(TABS.some(([k]) => k === h) ? h : (mine.length || !won.length ? 'mine' : 'won'));
 })();
 </script>
 </body>
