@@ -10,7 +10,7 @@
 <meta property="og:description" content="ประมูลงานแก้วทะเลจากศิลปินไทย ผู้ชนะโอนเงินตรงถึงศิลปิน">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&family=Prompt:wght@500;700&display=swap" rel="stylesheet">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/app.css">
 </head>
@@ -32,20 +32,21 @@ function render() {
   $('#empty').hidden = all.length > 0;
   grid.innerHTML = all.map((a) => `
     <a class="card" href="/auction?id=${esc(a.id)}">
-      <img class="ph" alt="" loading="lazy" src="${esc(a.images[0])}">
+      <span class="pw"><img class="ph" alt="" loading="lazy" src="${esc(a.images[0])}">
+      ${a.status === 'open' ? '<span class="chip" data-end="' + a.endsAt + '"></span>' : ''}</span>
       <div class="b">
         <div class="t">${esc(a.title)}${a.demo ? ' <span class="pill demo">ตัวอย่าง</span>' : ''}</div>
         <div class="muted">โดย ${esc(a.sellerName)}</div>
-        <div class="price">${baht(a.current)}</div>
-        ${a.status === 'open'
-          ? `<div class="left" data-end="${a.endsAt}"></div>`
-          : `<span class="pill end">${a.status === 'closed' ? 'ปิดประมูลแล้ว' : 'ปิดโดยไม่มีผู้บิท'}</span>`}
+        <div class="foot">
+          <div><div class="cap">ราคาปัจจุบัน</div><div class="price">${baht(a.current)}</div></div>
+          ${a.status === 'open' ? '<span class="go">บิดเลย</span>' : `<span class="pill end">${a.status === 'closed' ? 'ปิดประมูลแล้ว' : 'ปิดโดยไม่มีผู้บิท'}</span>`}
+        </div>
       </div>
     </a>`).join('');
   tick();
 }
 function tick() {
-  document.querySelectorAll('[data-end]').forEach((el) => { el.textContent = 'เหลือ ' + fmtLeft(Number(el.dataset.end) - nowMs()); });
+  document.querySelectorAll('[data-end]').forEach((el) => { el.textContent = '⏱ ' + fmtLeft(Number(el.dataset.end) - nowMs()); });
 }
 async function load() {
   try {
