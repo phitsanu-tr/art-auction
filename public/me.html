@@ -194,7 +194,7 @@ function todoItems(mine, won) {
     out.push([a, `${esc(a.title)} · ถึงคิวคุณโอนเงิน`, `${baht(a.current)} + ค่าส่ง ภายใน <span class="due" data-due="${a.payment.deadline}"></span>`, 'ชำระเงิน', true]);
   return out;
 }
-(async () => {
+async function boot() {
   const hp = renderHeader(); renderFooter(); const me = await hp;
   if (!me.user) { $('#gate').innerHTML = `<div class="note">ต้องเข้าสู่ระบบก่อน</div><p><a class="btn" href="/login?next=/me">เข้าสู่ระบบ</a></p>`; return; }
   $('#main').hidden = false;
@@ -202,7 +202,7 @@ function todoItems(mine, won) {
   $('#nm').textContent = name;
   $('#av').innerHTML = u.pic ? `<img alt="" src="${esc(u.pic)}">` : esc((name || '?').slice(0, 1));
   $('#planchip').textContent = 'แพ็กเกจ ' + planName(me);
-  $('#sub').textContent = `ลงงานแล้ว ${me.quota.used} ชิ้นในเดือนนี้`;
+  $('#sub').textContent = `ลงงานแล้ว ${(me.quota||{used:0,limit:0}).used} ชิ้นในเดือนนี้`;
   $('#sn').value = u.sellerName || u.name;
   $('#pp').value = u.promptpay;
   let method = u.payMethod || 'promptpay', qrData = null;
@@ -222,7 +222,7 @@ function todoItems(mine, won) {
   $('#logins').innerHTML = Object.keys(NAMES).map((k) => u.logins.includes(k)
     ? `<div class="hist"><span>${NAMES[k]}</span><b>เชื่อมแล้ว</b></div>`
     : (me.providers[k] ? `<div class="hist"><span>${NAMES[k]}</span><a class="btn ghost" href="${k === 'email' ? '/login?link=1&next=/me' : '/api/auth/' + k + '?link=1'}">เชื่อม</a></div>` : '')).join('');
-  $('#plan').innerHTML = `<div style="font-family:var(--fd);font-weight:700;font-size:24px">${esc(planName(me))}</div><div>ใช้ไป ${me.quota.used} จาก ${me.quota.limit} ครั้งในเดือนนี้</div>${me.plansOpen ? '<div class="note">ช่วงเปิดตัว ผู้ขายทุกคนลงได้ตามสิทธิ์ของแพ็กเกจสูงสุด</div>' : ''}<a class="btn ghost" href="/plans" style="align-self:flex-start">ดูแพ็กเกจ</a>`;
+  $('#plan').innerHTML = `<div style="font-family:var(--fd);font-weight:700;font-size:24px">${esc(planName(me))}</div><div>ใช้ไป ${(me.quota||{used:0,limit:0}).used} จาก ${(me.quota||{used:0,limit:0}).limit} ครั้งในเดือนนี้</div>${me.plansOpen ? '<div class="note">ช่วงเปิดตัว ผู้ขายทุกคนลงได้ตามสิทธิ์ของแพ็กเกจสูงสุด</div>' : ''}<a class="btn ghost" href="/plans" style="align-self:flex-start">ดูแพ็กเกจ</a>`;
   $('#f').onsubmit = async (e) => {
     e.preventDefault();
     try { const r = await api('/api/me', { sellerName: $('#sn').value, promptpay: $('#pp').value, payMethod: method, payQr: qrData || undefined }); u.hasQr = r.user.hasQr; qrData = qrData;  showMsg($('#msg'), 'บันทึกแล้ว', 'ok'); }
@@ -236,11 +236,11 @@ function todoItems(mine, won) {
   const sold = mine.filter((a) => a.status === 'closed' && a.payment && (a.payment.status === 'confirmed' || a.payment.tracking));
   const openN = mine.filter(grp.open), fxN = openN.filter((a) => a.type === 'fixed').length;
   const rep = mine.filter((a) => a.payment && a.payment.status === 'reported').length, waitPay = mine.filter((a) => a.payment && a.payment.status === 'awaiting').length;
-  const pct = Math.min(100, Math.round(me.quota.used / Math.max(1, me.quota.limit) * 100));
+  const pct = Math.min(100, Math.round((me.quota||{used:0,limit:0}).used / Math.max(1, (me.quota||{used:0,limit:0}).limit) * 100));
   $('#stats').innerHTML = `<div class="stat"><small>กำลังขาย</small><b>${openN.length}</b><span>${openN.length - fxN} ประมูล · ${fxN} ราคาคงที่</span></div>
     <div class="stat ${n('pay') ? 'hot' : ''}"><small>รอจัดการ</small><b>${n('pay')}</b><span>ตรวจสลิป ${rep} · รอโอน ${waitPay}</span></div>
     <div class="stat"><small>ขายสำเร็จ</small><b>${sold.length}</b><span>ยอดรวม ${baht(sold.reduce((t, a) => t + a.current, 0))}</span></div>
-    <div class="stat ring" style="--p:${pct}"><i></i><div><small>โควตาเดือนนี้</small><b style="font-size:22px">${me.quota.used}<span style="font-size:14px"> / ${me.quota.limit}</span></b></div></div>`;
+    <div class="stat ring" style="--p:${pct}"><i></i><div><small>โควตาเดือนนี้</small><b style="font-size:22px">${(me.quota||{used:0,limit:0}).used}<span style="font-size:14px"> / ${(me.quota||{used:0,limit:0}).limit}</span></b></div></div>`;
   const todo = todoItems(mine, won);
   const tick = (root) => root.querySelectorAll('[data-end],[data-due]').forEach((el) => { const ms = +(el.dataset.end || el.dataset.due) - Date.now(); el.textContent = el.dataset.due ? (ms > 0 ? hm(ms) : 'เกินกำหนด') : leftTxt(ms); });
   if (todo.length) {
@@ -296,7 +296,8 @@ function todoItems(mine, won) {
   window.addEventListener('hashchange', () => { const x = location.hash.slice(1); if (TABS.some(([k]) => k === x)) show(x); });
   const h = location.hash.slice(1);
   show(TABS.some(([k]) => k === h) ? h : (mine.length || !won.length ? 'mine' : 'won'));
-})();
+}
+boot().catch((e) => { console.error(e); const g = $('#gate'); if (g) { $('#main').style.display = 'none'; g.innerHTML = `<div class="note">โหลดหน้านี้ไม่สำเร็จ: ${esc(e && e.message || e)}</div><p><button class="btn" onclick="location.reload()">ลองใหม่</button></p>`; } });
 </script>
 </body>
 </html>
