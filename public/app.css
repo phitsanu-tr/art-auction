@@ -165,3 +165,11 @@ input[type=range]{width:100%;accent-color:var(--teal)}
 .live.end{color:var(--muted)}
 .card .r{display:flex;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .card .r small{display:block;font-size:12px;color:var(--muted)}.card .r b{font-family:var(--fd);font-size:17px}
+
+.tk a{color:#fff;text-decoration:none}.tk a:hover{text-decoration:underline}
+.plain{color:inherit;text-decoration:none}.plain:hover{text-decoration:underline}
+a.ac{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid #D9D1BE;border-radius:16px;background:var(--card);text-decoration:none;color:inherit}
+a.ac:hover{border-color:var(--teal)}
+#moreBtn{font-weight:700;color:var(--ink)}
+
+.tk:hover div{animation-play-state:paused}

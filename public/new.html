@@ -15,6 +15,7 @@
   <div id="gate"></div>
   <form id="f" class="pane" hidden>
     <div class="field"><label for="title">ชื่อผลงาน</label><input id="title" type="text" maxlength="80" required></div>
+    <div class="field"><label for="cat">หมวดงาน</label><select id="cat" style="min-height:46px;border:2px solid #C9D2E3;border-radius:12px;padding:8px 14px;font-size:16px;font-family:inherit;background:#fff"><option value="animals">สัตว์ทะเล</option><option value="jelly">แมงกะพรุนและปลาดาว</option><option value="frame">กรอบภาพ</option><option value="jewelry">เครื่องประดับ</option></select></div>
     <div class="field"><label for="desc">รายละเอียด (ขนาด วัสดุ กรอบ ฯลฯ)</label><textarea id="desc" maxlength="1000"></textarea></div>
     <div class="two">
       <div class="field"><label for="start">ราคาเริ่มต้น (ลงท้ายด้วย 0)</label><input id="start" type="number" step="10" min="10" value="400" required></div>
@@ -66,7 +67,7 @@ function setEnd(hours) {
     const btn = $('#go'); btn.disabled = true;
     try {
       const r = await api('/api/auctions', {
-        title: $('#title').value, desc: $('#desc').value, startPrice: Number($('#start').value),
+        title: $('#title').value, category: $('#cat').value, desc: $('#desc').value, startPrice: Number($('#start').value),
         endsAt: new Date($('#end').value).getTime(), shipping: Number($('#ship').value),
         remoteExtra: Number($('#remote').value), images,
       });

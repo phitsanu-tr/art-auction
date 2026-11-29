@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ศิลปิน · ArtShore</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&family=Prompt:wght@500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<main class="wrap">
+  <div style="display:flex;align-items:center;gap:16px;margin-bottom:8px"><span class="av" id="av" style="width:64px;height:64px;font-size:24px"></span><div><h1 id="nm" style="margin:0">ศิลปิน</h1><div class="muted" id="st"></div></div></div>
+  <div id="grid" class="grid" style="margin-top:24px"></div>
+  <p id="empty" class="muted" hidden>ไม่พบศิลปินนี้ <a href="/">กลับหน้าแรก</a></p>
+</main>
+<script src="/app.js"></script>
+<script>
+function cardHtml(a) {
+  return `<a class="card" href="/auction?id=${esc(a.id)}"><span class="pw"><img class="ph" alt="" loading="lazy" src="${esc(a.images[0])}">${a.status === 'open' ? '<span class="live">● Live</span>' : '<span class="live end">ปิดแล้ว</span>'}</span>
+  <div class="b"><div class="t">${esc(a.title)}</div><div class="r"><div><small>ราคาปัจจุบัน</small><b>${baht(a.current)}</b></div><div style="text-align:right"><small>${a.status === 'open' ? 'เหลือเวลา' : 'สถานะ'}</small>${a.status === 'open' ? `<b data-end="${a.endsAt}"></b>` : '<b>ปิดแล้ว</b>'}</div></div></div></a>`;
+}
+function tick() { document.querySelectorAll('[data-end]').forEach((el) => { el.textContent = fmtLeft(Number(el.dataset.end) - nowMs()); }); }
+async function load() {
+  const key = new URLSearchParams(location.search).get('k');
+  try {
+    const d = await api('/api/auctions'); syncClock(d.now);
+    const mine = d.auctions.filter((a) => a.sellerKey === key);
+    if (!mine.length) { $('#empty').hidden = false; $('#nm').textContent = 'ไม่พบศิลปิน'; return; }
+    const name = mine[0].sellerName;
+    document.title = name + ' · ArtShore';
+    $('#nm').textContent = name; $('#av').textContent = name.trim().charAt(0).toUpperCase();
+    const open = mine.filter((a) => a.status === 'open').length;
+    $('#st').textContent = `${mine.length} ชิ้น · เปิดประมูลอยู่ ${open} ชิ้น`;
+    $('#grid').innerHTML = mine.sort((x, y) => (y.status === 'open') - (x.status === 'open') || x.endsAt - y.endsAt).map(cardHtml).join('');
+    tick();
+  } catch (e) { $('#grid').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+}
+renderHeader().then(load); renderFooter(); setInterval(tick, 1000);
+</script>
+</body>
+</html>

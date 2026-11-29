@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="/app.css">
 </head>
 <body>
-<div class="tk" aria-hidden="true"><div id="tk"></div></div>
+<div class="tk"><div id="tk"></div></div>
 <section class="hero2">
   <div class="l">
     <h1>ศิลป์จากริมฝั่ง<br>งานแก้วทะเล<span class="em">ไทย</span></h1>
@@ -26,11 +26,11 @@
   <a class="feat" id="feat" href="#live" hidden></a>
 </section>
 <main class="sec" id="live">
-  <div class="sech"><h2>ประมูลที่เปิดอยู่</h2><a href="#live">ดูทั้งหมด →</a></div>
+  <div class="sech"><h2 id="liveTitle">ประมูลที่เปิดอยู่</h2><a href="#" id="moreBtn" hidden></a></div>
   <div id="grid" class="grid" aria-live="polite"></div>
   <p id="empty" class="muted" hidden>ยังไม่มีประมูลที่เปิดอยู่</p>
 </main>
-<section class="sec" id="categories"><div class="sech"><h2>หมวดงาน</h2></div><div class="cols"><a class="catc" href="/#live"><div class="stack"><span><img src="/demo/fish-sky.svg" alt=""></span><span><img src="/demo/turtle-mint.svg" alt=""></span><span><img src="/demo/whale-blue.svg" alt=""></span></div><b>สัตว์ทะเล</b><div class="m"><span>48 ชิ้น</span><span>เริ่ม ฿400</span></div></a><a class="catc" href="/#live"><div class="stack"><span><img src="/demo/jellyfish-lilac.svg" alt=""></span><span><img src="/demo/starfish-amber.svg" alt=""></span><span><img src="/demo/crab-coral.svg" alt=""></span></div><b>แมงกะพรุนและปลาดาว</b><div class="m"><span>21 ชิ้น</span><span>เริ่ม ฿400</span></div></a><a class="catc" href="/#live"><div class="stack"><span><img src="/demo/crab-coral.svg" alt=""></span><span><img src="/demo/fish-sky.svg" alt=""></span><span><img src="/demo/starfish-amber.svg" alt=""></span></div><b>กรอบภาพ</b><div class="m"><span>15 ชิ้น</span><span>เริ่ม ฿600</span></div></a><a class="catc" href="/#live"><div class="stack"><span><img src="/demo/starfish-amber.svg" alt=""></span><span><img src="/demo/jellyfish-lilac.svg" alt=""></span><span><img src="/demo/turtle-mint.svg" alt=""></span></div><b>เครื่องประดับ</b><div class="m"><span>32 ชิ้น</span><span>เริ่ม ฿400</span></div></a></div></section>
+<section class="sec" id="categories"><div class="sech"><h2>หมวดงาน</h2></div><div class="cols" id="cats"></div></section>
 <section class="alt" id="about"><div class="in"><div class="sech"><h2>ArtShore คืออะไร</h2></div>
   <div class="how"><div><b>1 ต่อ 1</b>งานแก้วทะเลทำมือแต่ละชิ้น มีชิ้นเดียวในโลก ศิลปินเล่าเรื่องและวัสดุไว้ในหน้าประมูล</div><div><b>3 วัน</b>ประมูลเปิดตามเวลาที่ศิลปินตั้ง บิดช่วง 5 นาทีสุดท้ายเวลาจะต่อให้อีก 5 นาที ไม่มีใครถูกตัดหน้า</div><div><b>ตรง</b>ผู้ชนะเห็นชื่อบัญชี PromptPay ของศิลปินก่อนโอน เงินไม่ผ่านเว็บ จึงไม่มีค่าหักรายชิ้น</div><div><b>฿100</b>ค่าส่งคงที่ทั่วไทย พื้นที่ห่างไกล +฿30 เห็นก่อนบิดทุกครั้ง</div></div></div></section>
 <section class="sec"><div class="sech"><h2>ลองประมูลดู</h2></div><div class="two">
@@ -42,7 +42,7 @@
     <label for="sl" style="font-weight:700">ราคาปิดประมูล: <span id="sv">฿1,200</span></label><input id="sl" type="range" min="400" max="5000" step="50" value="1200">
     <div class="rw"><span>ผู้ชนะโอนให้คุณ</span><b id="a1">฿1,200</b></div><div class="rw"><span>ค่าส่ง (ผู้ซื้อจ่าย)</span><b>฿100</b></div><div class="rw"><span>หักค่าธรรมเนียมรายชิ้น</span><b>฿0</b></div><div class="rw"><span>แพ็กเกจรายเดือน</span><b>เร็ว ๆ นี้</b></div></div>
 </div></section>
-<section class="alt" id="artists"><div class="in"><div class="sech"><h2>ศิลปินแนะนำ</h2></div><div class="cr"><div><span class="av">ร</span><span><b>ร้านริมหาด</b><br><span class="muted">24 ชิ้น · ขายแล้ว 18 ชิ้น</span></span></div><div><span class="av">ม</span><span><b>มือเล็ก Seaglass</b><br><span class="muted">17 ชิ้น · ขายแล้ว 12 ชิ้น</span></span></div><div><span class="av">บ</span><span><b>บ้านแก้วทะเล</b><br><span class="muted">31 ชิ้น · ขายแล้ว 25 ชิ้น</span></span></div><div><span class="av">ส</span><span><b>ริมฝั่งสตูดิโอ</b><br><span class="muted">9 ชิ้น · ขายแล้ว 6 ชิ้น</span></span></div><div><span class="av">ค</span><span><b>คลื่นเล็ก ๆ</b><br><span class="muted">14 ชิ้น · ขายแล้ว 9 ชิ้น</span></span></div><div><span class="av">ท</span><span><b>ทะเลใจ</b><br><span class="muted">11 ชิ้น · ขายแล้ว 8 ชิ้น</span></span></div></div></div></section>
+<section class="alt" id="artists"><div class="in"><div class="sech"><h2>ศิลปินแนะนำ</h2></div><div class="cr" id="artistsList"></div></div></section>
 <section class="sec"><div class="sech"><h2>ทำไมซื้อที่ ArtShore ดีกว่าโพสต์ในกลุ่ม</h2></div>
   <div class="tw"><table><thead><tr><th></th><th>โพสต์ในกลุ่มเฟซบุ๊ก</th><th>ArtShore</th></tr></thead><tbody>
   <tr><td>ราคาสูงสุด</td><td>ต้องไล่อ่านคอมเมนต์</td><td>แสดงทันที เรียงประวัติบิด</td></tr>
@@ -62,27 +62,56 @@
 <script src="/app.js"></script>
 <script>
 let list = [];
+const CATS = [['animals', 'สัตว์ทะเล', ['fish-sky', 'turtle-mint', 'whale-blue']], ['jelly', 'แมงกะพรุนและปลาดาว', ['jellyfish-lilac', 'starfish-amber', 'crab-coral']], ['frame', 'กรอบภาพ', ['crab-coral', 'fish-sky', 'starfish-amber']], ['jewelry', 'เครื่องประดับ', ['starfish-amber', 'jellyfish-lilac', 'turtle-mint']]];
+const params = new URLSearchParams(location.search);
+let cat = params.get('cat') || '', showAll = false;
 function render() {
   const grid = $('#grid');
   const open = list.filter((a) => a.status === 'open').sort((x, y) => x.endsAt - y.endsAt);
   const rest = list.filter((a) => a.status !== 'open').slice(0, 12);
-  const all = open.concat(rest);
-  $('#empty').hidden = all.length > 0;
-  grid.innerHTML = all.map((a) => `
+  let all = open.concat(rest);
+  const cname = (CATS.find((c) => c[0] === cat) || [])[1];
+  if (cname) all = all.filter((a) => a.category === cat);
+  $('#liveTitle').textContent = cname ? 'หมวด: ' + cname : 'ประมูลที่เปิดอยู่';
+  const more = $('#moreBtn');
+  const shown = cname || showAll ? all : all.slice(0, 8);
+  more.hidden = !cname && all.length <= 8;
+  more.textContent = cname ? '← ดูทุกหมวด' : (showAll ? 'ย่อ ↑' : 'ดูทั้งหมด →');
+  $('#empty').hidden = shown.length > 0;
+  grid.innerHTML = shown.map((a) => `
     <a class="card" href="/auction?id=${esc(a.id)}">
       <span class="pw"><img class="ph" alt="" loading="lazy" src="${esc(a.images[0])}">
       ${a.status === 'open' ? '<span class="live">● Live</span>' : '<span class="live end">ปิดแล้ว</span>'}</span>
       <div class="b">
         <div class="t">${esc(a.title)}${a.demo ? ' <span class="pill demo">ตัวอย่าง</span>' : ''}</div>
-        <div class="muted">@${esc(a.sellerName)}</div>
+        <div class="muted"><a class="plain" href="/artist?k=${esc(a.sellerKey)}">@${esc(a.sellerName)}</a></div>
         <div class="r"><div><small>ราคาปัจจุบัน</small><b>${baht(a.current)}</b></div>
           <div style="text-align:right"><small>${a.status === 'open' ? 'เหลือเวลา' : 'สถานะ'}</small>${a.status === 'open' ? `<b data-end="${a.endsAt}"></b>` : `<b>${a.status === 'closed' ? 'ปิดประมูลแล้ว' : 'ไม่มีผู้บิท'}</b>`}</div></div>
       </div>
     </a>`).join('');
   const f = open[0], fe = $('#feat');
   if (f) { fe.hidden = false; fe.href = '/auction?id=' + encodeURIComponent(f.id); fe.innerHTML = `<div class="im"><img alt="" src="${esc(f.images[0])}"></div><div class="r"><div><b>${esc(f.title)}</b><div class="muted">โดย ${esc(f.sellerName)}</div></div><div style="text-align:right"><div class="cap">ราคาปัจจุบัน</div><div class="price">${baht(f.current)}</div></div></div>`; } else fe.hidden = true;
+  // categories (counts from real data)
+  $('#cats').innerHTML = CATS.map(([k, n, im]) => {
+    const xs = list.filter((a) => a.category === k), min = xs.length ? Math.min(...xs.map((a) => a.startPrice)) : 0;
+    return `<a class="catc" href="/?cat=${k}#live" data-cat="${k}"><div class="stack">${im.map((i) => `<span><img src="/demo/${i}.svg" alt=""></span>`).join('')}</div><b>${n}</b><div class="m"><span>${xs.length} ชิ้น</span><span>${min ? 'เริ่ม ' + baht(min) : 'ยังไม่มีงาน'}</span></div></a>`;
+  }).join('');
+  // artists (grouped from real data)
+  const by = {};
+  list.forEach((a) => { (by[a.sellerKey] = by[a.sellerKey] || { name: a.sellerName, key: a.sellerKey, n: 0, open: 0 }); by[a.sellerKey].n++; if (a.status === 'open') by[a.sellerKey].open++; });
+  $('#artistsList').innerHTML = Object.values(by).sort((x, y) => y.open - x.open || y.n - x.n).slice(0, 8).map((s) =>
+    `<a class="ac" href="/artist?k=${esc(s.key)}"><span class="av">${esc(s.name.trim().charAt(0).toUpperCase())}</span><span><b>${esc(s.name)}</b><br><span class="muted">${s.n} ชิ้น · เปิดประมูลอยู่ ${s.open} ชิ้น</span></span></a>`).join('') || '<p class="muted">ยังไม่มีศิลปิน</p>';
+  // ticker (open auctions, clickable)
+  const items = open.slice(0, 8).map((a) => `<a href="/auction?id=${esc(a.id)}">${esc(a.title)} ${baht(a.current)}</a>`);
+  if (items.length) { const t = items.join(' &nbsp;·&nbsp; '), h = t + ' &nbsp;·&nbsp; ' + t; if ($('#tk').dataset.h !== h) { $('#tk').dataset.h = h; $('#tk').innerHTML = h; } }
   tick();
 }
+document.addEventListener('click', (e) => {
+  const m = e.target.closest('#moreBtn');
+  if (m) { e.preventDefault(); if (cat) { cat = ''; history.replaceState(null, '', '/#live'); } else showAll = !showAll; render(); }
+  const c = e.target.closest('[data-cat]');
+  if (c) { e.preventDefault(); cat = c.dataset.cat; history.replaceState(null, '', '/?cat=' + cat + '#live'); render(); document.getElementById('live').scrollIntoView(); }
+});
 function tick() {
   document.querySelectorAll('[data-end]').forEach((el) => { el.textContent = fmtLeft(Number(el.dataset.end) - nowMs()); });
 }
@@ -92,8 +121,6 @@ async function load() {
     syncClock(d.now); list = d.auctions; render();
   } catch (e) { $('#grid').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
 }
-// ตัวอย่างข้อมูลแถบวิ่ง (mock) — เปลี่ยนเป็นข้อมูลบิดจริงภายหลัง
-$('#tk').innerHTML = Array(2).fill(['สมชาย บิดปลาหยกฟ้า ฿1,200','นิดา บิดวาฬน้ำเงิน ฿1,500','อรุณ ชนะปูส้ม ฿650','มะลิ บิดเต่าทะเล ฿2,400'].join(' &nbsp;·&nbsp; ')).join(' &nbsp;·&nbsp; ');
 (function sim() {
   let p = 800, t = 281;
   const f = (n) => [Math.floor(n / 3600), Math.floor(n % 3600 / 60), n % 60].map((x) => String(x).padStart(2, '0')).join(':');
