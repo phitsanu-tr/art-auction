@@ -28,6 +28,7 @@ module.exports = wrap(async (req, res) => {
     await store.setJSON('user:' + user.id, user);
     return send(res, 200, { user: publicUser(user) });
   }
+  if (user) await require('../lib/social').ensureKey(user.id); // so the public page /s/<key> works even before the first listing
   const out = { devMode: devMode(), providers: { line: lineConfigured(), facebook: facebookConfigured(), google: googleConfigured(), email: emailConfigured() }, user: publicUser(user), plans: listPlans(), plansOpen: plansOpen() };
   if (user) {
     const pf = notify.prefs(user);

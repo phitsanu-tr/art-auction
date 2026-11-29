@@ -62,7 +62,8 @@ function drawHead() {
   $('#n1').textContent = nfmt(d.followers); $('#n2').textContent = nfmt(d.sold); $('#n3').textContent = nfmt(d.likes);
   $('#bio').textContent = d.bio || ''; $('#bio').hidden = !d.bio;
   $('#links').innerHTML = Object.keys(SOC).filter((k) => d.links && d.links[k]).map((k) => `<a class="xsoc" href="${esc(d.links[k].url)}" target="_blank" rel="noopener nofollow"><i>${SOC[k][0]}</i><b>${SOC[k][1]} · ${esc(d.links[k].label)}</b><small>เปิดดู ↗</small></a>`).join('');
-  $('#act').innerHTML = d.isMe ? '<a class="btn ghost" style="width:auto;padding:0 18px" href="/me#profile">แก้ไขโปรไฟล์</a>' : `<button class="xfol ${d.following ? 'on' : ''}" id="fol" type="button">${d.following ? 'กำลังติดตาม' : 'ติดตาม'}</button>`;
+  $('#act').innerHTML = '<button class="btn ghost" id="shr" type="button" style="width:auto;padding:0 14px;margin-right:6px">แชร์</button>' + (d.isMe ? '<a class="btn ghost" style="width:auto;padding:0 18px" href="/me#profile">แก้ไขโปรไฟล์</a>' : `<button class="xfol ${d.following ? 'on' : ''}" id="fol" type="button">${d.following ? 'กำลังติดตาม' : 'ติดตาม'}</button>`);
+  $('#shr').onclick = async () => { const url = location.origin + '/s/' + d.key; try { await navigator.clipboard.writeText(url); $('#shr').textContent = 'คัดลอกลิงก์แล้ว'; } catch { prompt('คัดลอกลิงก์นี้', url); } };
   const f = $('#fol');
   if (f) f.onclick = async () => {
     if (!me.user) { location.href = '/login?next=' + encodeURIComponent(location.pathname + location.search); return; }
