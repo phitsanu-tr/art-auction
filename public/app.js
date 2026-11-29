@@ -37,7 +37,7 @@ async function renderHeader() {
     <a class="brand" href="/"><i></i>${esc(SITE_NAME)}<small class="tag">${esc(TAGLINE)}</small></a>
     <nav class="nav">
       <a href="/">ประมูลที่เปิดอยู่</a>
-      <a href="/new">เปิดประมูล</a>
+      <a class="cta" href="/new">เปิดประมูล</a>
       ${u ? `<a href="/me">${esc(u.name)}</a><a href="/api/auth/logout">ออกจากระบบ</a>`
           : `<a href="/login?next=${encodeURIComponent(location.pathname + location.search)}">เข้าสู่ระบบ</a>`}
     </nav>
@@ -69,4 +69,8 @@ function showMsg(el, text, kind = 'err') {
   el.className = kind;
   el.textContent = text;
   el.hidden = !text;
+}
+
+function renderFooter() {
+  document.body.insertAdjacentHTML('beforeend', `<footer class="ftr"><span>© ${esc(SITE_NAME)} · ${esc(TAGLINE)}</span><span>ผู้ชนะโอนเงินตรงถึงศิลปิน ไม่ผ่านเว็บ</span></footer>`);
 }

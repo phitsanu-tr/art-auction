@@ -10,17 +10,39 @@
 <meta property="og:description" content="ประมูลงานแก้วทะเลจากศิลปินไทย ผู้ชนะโอนเงินตรงถึงศิลปิน">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&family=Prompt:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&family=Noto+Serif+Thai:ital,wght@1,400&family=Prompt:wght@500;700&display=swap" rel="stylesheet">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/app.css">
 </head>
 <body>
-<main class="wrap">
-  <h1>ประมูลที่เปิดอยู่</h1>
-  <p class="sub">ประมูลงานแก้วทะเลจากศิลปินไทย · ผู้ชนะโอนเงินตรงถึงศิลปิน</p>
+<section class="hero2">
+  <div class="l">
+    <h1>ศิลป์จากริมฝั่ง<br>งานแก้วทะเล<span class="em">ไทย</span></h1>
+    <p>ประมูลงานแก้วทะเลจากศิลปินไทย ผู้ชนะโอนเงินตรงถึงศิลปิน ไม่ผ่านตัวกลาง</p>
+    <div class="cta"><a class="btn" href="#live">ดูผลงาน</a><a class="btn o" href="#how">วิธีประมูล</a></div>
+    <div class="stats"><div><b>โอนตรง</b><span>เงินถึงศิลปินเต็มจำนวน</span></div><div><b>฿400</b><span>ราคาเริ่มต้น</span></div><div><b>+5 นาที</b><span>ต่อเวลาเมื่อบิดช่วงท้าย</span></div></div>
+  </div>
+  <a class="feat" id="feat" href="#live" hidden></a>
+</section>
+<main class="wrap" id="live">
+  <div class="sech"><h1 style="margin:0">ประมูลที่เปิดอยู่</h1></div>
   <div id="grid" class="grid" aria-live="polite"></div>
   <p id="empty" class="muted" hidden>ยังไม่มีประมูลที่เปิดอยู่</p>
+  <section id="how" style="margin-top:56px"><h1>ประมูลง่าย ๆ ใน 3 ขั้น</h1>
+    <div class="how"><div><b>01</b>เลือกชิ้นที่ชอบแล้วบิด ราคาที่บิดต้องลงท้ายด้วย 0</div><div><b>02</b>บิดช่วง 5 นาทีสุดท้าย เวลาจะต่อให้อีก 5 นาที</div><div><b>03</b>ผู้ชนะเห็นชื่อบัญชี PromptPay ของศิลปินก่อนโอน แล้วโอนตรง ค่าส่ง ฿100 (ห่างไกล +฿30)</div></div></section>
+  <section style="margin-top:56px"><h1>ต่างจากโพสต์ในกลุ่มเฟซบุ๊กอย่างไร</h1>
+    <div class="tw"><table><thead><tr><th></th><th>โพสต์ในกลุ่ม</th><th>ArtShore</th></tr></thead><tbody>
+    <tr><td>ราคาสูงสุด</td><td>ไล่อ่านคอมเมนต์</td><td>แสดงทันที พร้อมประวัติการบิด</td></tr>
+    <tr><td>ปิดประมูล</td><td>นับเอง</td><td>ระบบปิดตามเวลา ต่อเวลาอัตโนมัติ</td></tr>
+    <tr><td>จ่ายเงิน</td><td>ส่งเลขบัญชีในแชต</td><td>QR PromptPay พร้อมชื่อบัญชี</td></tr>
+    <tr><td>ค่าส่ง</td><td>ตกลงกันเอง</td><td>คงที่ ฿100 (ห่างไกล +฿30)</td></tr></tbody></table></div></section>
+  <section class="faq" style="margin-top:56px"><h1>คำถามที่พบบ่อย</h1>
+    <details><summary>เงินผ่านเว็บไหม</summary><p>ไม่ผ่าน ผู้ชนะโอนเข้า PromptPay ของศิลปินโดยตรง และเห็นชื่อบัญชีก่อนโอน</p></details>
+    <details><summary>ล็อกอินได้ด้วยอะไร</summary><p>LINE, Facebook, Google หรืออีเมลรับรหัสยืนยัน</p></details>
+    <details><summary>บิดได้ทีละเท่าไร</summary><p>ราคาที่บิดต้องลงท้ายด้วย 0 และต้องสูงกว่าราคาปัจจุบัน</p></details>
+  </section>
 </main>
+<section class="band"><h2>เป็นศิลปิน? เปิดประมูลงานของคุณ</h2><a class="btn" href="/new">เริ่มเลย</a></section>
 <script src="/app.js"></script>
 <script>
 let list = [];
@@ -43,6 +65,8 @@ function render() {
         </div>
       </div>
     </a>`).join('');
+  const f = open[0], fe = $('#feat');
+  if (f) { fe.hidden = false; fe.href = '/auction?id=' + encodeURIComponent(f.id); fe.innerHTML = `<div class="im"><img alt="" src="${esc(f.images[0])}"></div><div class="r"><div><b>${esc(f.title)}</b><div class="muted">โดย ${esc(f.sellerName)}</div></div><div style="text-align:right"><div class="cap">ราคาปัจจุบัน</div><div class="price">${baht(f.current)}</div></div></div>`; } else fe.hidden = true;
   tick();
 }
 function tick() {
@@ -55,6 +79,7 @@ async function load() {
   } catch (e) { $('#grid').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
 }
 renderHeader().then(load);
+renderFooter();
 setInterval(load, 10000);
 setInterval(tick, 1000);
 </script>

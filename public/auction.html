@@ -218,7 +218,7 @@ async function refresh(force) {
 }
 
 (async () => {
-  me = await renderHeader();
+  me = await renderHeader(); renderFooter();
   if (!id) return showMsg($('#err'), 'ไม่พบประมูลนี้');
   try {
     a = await api('/api/auctions/' + id);

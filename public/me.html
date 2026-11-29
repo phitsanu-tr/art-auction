@@ -32,7 +32,7 @@
 <script>
 const row = (a) => `<a class="hist" style="text-decoration:none;color:inherit" href="/auction?id=${esc(a.id)}"><span>${esc(a.title)}</span><b>${baht(a.current)}${a.status === 'open' ? '' : ' · ปิดแล้ว'}</b></a>`;
 (async () => {
-  const me = await renderHeader();
+  const me = await renderHeader(); renderFooter();
   if (!me.user) { $('#gate').innerHTML = `<div class="note">ต้องเข้าสู่ระบบก่อน</div><p><a class="btn" href="/login?next=/me">เข้าสู่ระบบ</a></p>`; return; }
   $('#main').hidden = false;
   $('#sn').value = me.user.sellerName || me.user.name;
