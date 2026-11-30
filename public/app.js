@@ -208,8 +208,8 @@ async function liveWatch(channel, onChange) {
   } catch { return false; }
 }
 
-// ---- full-screen photo viewer: openLightbox(urls, startIndex). Swipe / arrows to change, pinch / wheel / double-tap to zoom.
-function openLightbox(urls, start = 0) {
+// ---- full-screen photo viewer: openLightbox(urls, startIndex, label). Swipe / arrows to change, pinch / wheel / double-tap to zoom.
+function openLightbox(urls, start = 0, label = '') {
   if (!urls || !urls.length) return;
   let i = start, s = 1, tx = 0, ty = 0;
   const root = document.createElement('div'); root.className = 'lbx'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'ดูรูปเต็มจอ');
@@ -219,7 +219,7 @@ function openLightbox(urls, start = 0) {
   const img = root.querySelector('.li'), cnt = root.querySelector('.lc');
   const apply = () => { img.style.transform = `translate(${tx}px,${ty}px) scale(${s})`; root.classList.toggle('zoomed', s > 1); };
   const reset = () => { s = 1; tx = ty = 0; apply(); };
-  const show = (n) => { i = (n + urls.length) % urls.length; img.src = urls[i]; cnt.textContent = urls.length > 1 ? (i + 1) + ' / ' + urls.length : ''; reset(); };
+  const show = (n) => { i = (n + urls.length) % urls.length; img.src = urls[i]; img.alt = label ? label + ' · ภาพที่ ' + (i + 1) : ''; cnt.textContent = urls.length > 1 ? (i + 1) + ' / ' + urls.length : ''; reset(); };
   const close = () => { document.removeEventListener('keydown', key); root.remove(); document.body.classList.remove('lbx-open'); };
   const key = (e) => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') show(i - 1); else if (e.key === 'ArrowRight') show(i + 1); };
   document.addEventListener('keydown', key);

@@ -41,7 +41,7 @@
   </div>
   <div id="bar" class="abar" hidden><div><div class="muted">ราคาปัจจุบัน</div><b id="barp"></b></div><div><div class="muted">เหลือเวลา</div><b id="bart"></b></div><button class="btn" id="barbtn" type="button">บิท</button></div>
 </main>
-<script src="/vendor/qrcode.js"></script>
+<script>function loadQR(){return window.qrcode?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='/vendor/qrcode.js';s.onload=ok;s.onerror=no;document.head.appendChild(s);});}</script>
 <script src="/app.js"></script>
 <script>
 const id = ((/^\/art\/((?:[0-9a-z]{12}|[a-f0-9]{8}))/.exec(location.pathname)) || [])[1] || '';
@@ -76,7 +76,7 @@ function renderStatic() {
   $('#desc').textContent = a.desc || '—';
   $('#thumbs').innerHTML = Array.from({ length: a.imageCount }, (_, i) =>
     `<img data-i="${i}" alt="รูปที่ ${i + 1}" src="${esc(a.images[i])}">`).join('');
-  const openPic = () => openLightbox(a.images, cur);
+  const openPic = () => openLightbox(a.images, cur, a.title);
   $('#hero').onclick = openPic; $('#hero').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPic(); } };
   $('#thumbs').onclick = (e) => { if (e.target.dataset.i !== undefined) pick(Number(e.target.dataset.i)); };
   pick(0);
@@ -87,6 +87,7 @@ let cur = 0;
 function pick(i) {
   cur = i;
   $("#hero").src = a.images[i];
+  $("#hero").alt = (a.title ? a.title + " · " : "") + "ภาพที่ " + (i + 1);
   $("#herow").style.setProperty('--bg', `url(${a.images[i]})`);
   $("#hero").style.viewTransitionName = 'art-' + a.id;
   document.querySelectorAll('#thumbs img').forEach((el, k) => el.classList.toggle('on', k === i));
@@ -403,7 +404,7 @@ async function renderWinnerForm() {
     <button class="btn" id="paid">แจ้งว่าโอนแล้ว</button>
     <div class="note g">🛡 เว็บไม่ได้ถือเงินของคุณ การโอนเป็นระหว่างคุณกับศิลปินโดยตรง ตรวจชื่อผู้รับให้ตรงก่อนโอน</div></div>${careBox()}`;
   tick();
-  if (info.method !== 'qr') { const q = qrcode(0, 'M'); q.addData(info.payload); q.make(); $('#qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
+  if (info.method !== 'qr') await loadQR().then(() => { const q = qrcode(0, 'M'); q.addData(info.payload); q.make(); $('#qr').innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); });
   $('#rem').onchange = (e) => { remote = e.target.checked; payKey = ''; renderWinnerForm(); };
   $('#paid').onclick = async () => {
     const f = $('#slip').files[0];

@@ -219,7 +219,7 @@ function todoItems(mine, won) {
     else out.push([a, `${esc(a.title)} · รอ ${esc(a.winnerName)} โอนเงิน`, late ? '<span class="due">เกินกำหนดแล้ว</span> ถ้าไม่โอน บันทึกว่าไม่จ่ายได้' : `ครบกำหนดใน <span class="due" data-due="${p.deadline}"></span>`, late ? 'จัดการ' : 'ดูรายละเอียด', late]);
   }
   for (const a of won.filter((x) => x.payment && x.payment.status === 'awaiting'))
-    out.push([a, `${esc(a.title)} · ถึงคิวคุณโอนเงิน`, `${baht(a.current)} + ค่าส่ง ภายใน <span class="due" data-due="${a.payment.deadline}"></span>`, 'ชำระเงิน', true]);
+    out.push([a, `${esc(a.title)} · ถึงคิวคุณโอนเงิน`, `ประมาณ ${baht(a.current)} + ค่าส่ง · ยอดจริงดูในหน้าชำระเงิน ภายใน <span class="due" data-due="${a.payment.deadline}"></span>`, 'ชำระเงิน', true]);
   return out;
 }
 async function boot() {

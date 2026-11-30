@@ -17,8 +17,8 @@
     <div class="ncol">
       <section class="ns"><h2><span class="nn" data-s="1">1</span>รูปแบบการขาย</h2><p class="sub">เลือกวิธีที่เหมาะกับงานชิ้นนี้</p>
         <div class="ntype">
-          <button type="button" class="on" data-t="auction"><b>ประมูล</b><span>ผู้ซื้อบิทแข่งกัน ราคาสูงสุดชนะเมื่อหมดเวลา เหมาะกับงานที่คนอยากได้</span></button>
-          <button type="button" data-t="fixed"><b>ขายราคาคงที่</b><span>คนแรกที่กด "ซื้อเลย" ได้งานไป ไม่ต้องรอ</span></button>
+          <button type="button" class="on" data-t="auction" aria-pressed="true"><b>ประมูล</b><span>ผู้ซื้อบิทแข่งกัน ราคาสูงสุดชนะเมื่อหมดเวลา เหมาะกับงานที่คนอยากได้</span></button>
+          <button type="button" data-t="fixed" aria-pressed="false"><b>ขายราคาคงที่</b><span>คนแรกที่กด "ซื้อเลย" ได้งานไป ไม่ต้องรอ</span></button>
         </div></section>
       <section class="ns"><h2><span class="nn" data-s="2">2</span>รูปผลงาน</h2><p class="sub">1–5 รูป รูปแรกเป็นหน้าปก กด "ตั้งเป็นหน้าปก" เพื่อสลับ</p>
         <label class="drop" id="drop" for="imgs">ลากรูปมาวางที่นี่ หรือ <b>เลือกรูปจากเครื่อง</b></label>
@@ -75,15 +75,15 @@ function setEnd(hours) {
 }
 function setType(t) {
   saleType = t; const f = isFixed();
-  document.querySelectorAll('[data-t]').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
+  document.querySelectorAll('[data-t]').forEach((b) => { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   $('#startL').textContent = f ? 'ราคาขาย (ลงท้ายด้วย 0)' : 'ราคาเริ่มต้น (ลงท้ายด้วย 0)';
   $('#endL').textContent = f ? 'ลงขายถึงวันที่ (ไม่มีคนซื้อ จะหมดอายุ)' : 'ปิดประมูลเมื่อ';
   $('#rulehint').textContent = f ? 'คนแรกที่กดซื้อได้งานไปเลย ต้องโอนภายใน 24 ชั่วโมง ถ้าไม่โอนงานจะกลับมาขายต่อ · แก้ราคาได้จนกว่าจะมีคนซื้อ' : 'บิทในช่วง 3 นาทีสุดท้าย ระบบต่อเวลาให้อีก 3 นาที · ราคาและเวลาแก้ไม่ได้หลังลง';
   $('#advwrap').hidden = f;
   $('#go').textContent = $('#go2').textContent = f ? 'ลงขาย' : 'เปิดประมูล';
   $('#h1').textContent = f ? 'ลงขายงานราคาคงที่' : 'ลงงานใหม่';
-  $('#paynote').textContent = f ? 'เว็บไม่ได้ถือเงิน ผู้ซื้อโอนตรงถึงคุณ' : 'เว็บไม่ได้ถือเงิน ผู้ชนะโอนตรงถึงคุณ';
-  $('#paylabel').textContent = f ? 'ผู้ซื้อจ่าย (รวมส่ง)' : 'ผู้ชนะจ่ายอย่างน้อย (รวมส่ง)';
+  $('#paynote').textContent = (f ? 'เว็บไม่ได้ถือเงิน ผู้ซื้อโอนตรงถึงคุณ' : 'เว็บไม่ได้ถือเงิน ผู้ชนะโอนตรงถึงคุณ') + ' · ผู้ซื้ออยู่พื้นที่ห่างไกลอาจจ่ายค่าส่งเพิ่ม';
+  $('#paylabel').textContent = f ? 'ผู้ซื้อจ่าย (รวมส่งปกติ)' : 'ผู้ชนะจ่ายอย่างน้อย (รวมส่งปกติ)';
   $('#pchips').innerHTML = PCHIPS[t].map((v) => `<button type="button" data-p="${v}">${baht(v)}</button>`).join('');
   $('#pchips').onclick = (e) => { const b = e.target.closest('[data-p]'); if (b) { $('#start').value = b.dataset.p; sync(); } };
   sync();

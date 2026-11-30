@@ -9,6 +9,8 @@ const { events } = require('../../../lib/notify');
 module.exports = wrap(async (req, res) => {
   if (req.method !== 'POST') throw fail(405, 'ใช้ POST');
   const user = await requireUser(req);
+  // Same user, more than 8 bid clicks in 10 s is a script or a stuck key, not a person raising a bid.
+  if (await store.hit('rl:bid:' + user.id, 10e3) > 8) throw fail(429, 'กดบิทถี่เกินไป รอสักครู่แล้วลองใหม่');
   const body = await readBody(req);
   const amount = Number(body.amount);
   const id = req.query.id;
