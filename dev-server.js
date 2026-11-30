@@ -47,12 +47,14 @@ function createServer() {
       req.url = '/api/share?' + new URLSearchParams(req.query);
       return require('./api/share.js')(req, res);
     }
+    const st = { '/': 'index', '/how': 'how', '/about': 'about', '/artists': 'artists' }[p];
+    if (st) { req.url = '/api/share?page=' + st; return require('./api/share.js')(req, res); }
     let file = p === '/' ? '/index.html' : p;
     if (!path.extname(file)) file += '.html';
     const full = path.join(__dirname, 'public', path.normalize(file));
     if (!full.startsWith(path.join(__dirname, 'public'))) { res.statusCode = 403; return res.end(); }
     fs.readFile(full, (err, buf) => {
-      if (err) { res.statusCode = 404; return res.end('Not found'); }
+      if (err) { res.statusCode = 404; res.setHeader('Content-Type', MIME['.html']); return fs.createReadStream(path.join(__dirname, 'public', '404.html')).pipe(res); }
       res.setHeader('Content-Type', MIME[path.extname(full)] || 'application/octet-stream');
       res.end(buf);
     });

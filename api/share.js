@@ -15,6 +15,18 @@ module.exports = async (req, res) => {
   const id = (/^[a-f0-9]{8}/.exec(String(q.get('slug') || q.get('id') || '')) || [''])[0];
   const key = String(q.get('k') || '').replace(/[^a-f0-9]/g, '').slice(0, 10);
   const handle = String(q.get('h') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24);
+  const staticName = ['index', 'how', 'about', 'artists'].includes(q.get('page')) ? q.get('page') : '';
+  if (staticName) { // plain pages: only add a share picture + canonical so link previews have an image
+    let html;
+    try { html = readPage(staticName); } catch { res.statusCode = 302; res.setHeader('Location', '/'); return res.end(); }
+    const t = (/<title>([^<]*)<\/title>/.exec(html) || [])[1] || 'SiamCraft';
+    const canon = base + (staticName === 'index' ? '/' : '/' + staticName);
+    const hasOg = html.includes('og:title');
+    const meta = `${hasOg ? '' : `<meta property="og:title" content="${esc(t)}"><meta property="og:type" content="website"><meta property="og:site_name" content="SiamCraft">`}
+<meta property="og:url" content="${esc(canon)}"><meta property="og:image" content="${esc(base + '/og.png')}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">`;
+    res.statusCode = 200; res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=300, stale-while-revalidate=600');
+    return res.end(html.replace('</head>', meta + '\n</head>'));
+  }
   const page = key || handle ? 'artist' : id ? 'auction' : '';
   if (!page) { res.statusCode = 302; res.setHeader('Location', '/'); return res.end(); }
 

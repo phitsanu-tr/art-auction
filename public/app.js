@@ -1,6 +1,9 @@
 // Shared helpers for every page.
 const SITE_NAME = 'SiamCraft';
 // Contact channel shown in the footer and in terms/privacy. Fill in once the real address exists.
+// Privacy-friendly analytics (no cookies), e.g. Plausible: { src: 'https://plausible.io/js/script.js', domain: 'siamcraft.art' }. Leave src empty to disable.
+const ANALYTICS = { src: '', domain: '' };
+(function () { if (ANALYTICS.src && !/^\/(account|review|login)/.test(location.pathname)) { const s = document.createElement('script'); s.defer = true; s.src = ANALYTICS.src; if (ANALYTICS.domain) s.dataset.domain = ANALYTICS.domain; document.head.appendChild(s); } })();
 const SUPPORT = { email: '', line: '' };
 const TAGLINE = 'จากมือศิลปิน ถึงมือคุณ';
 // [key, name, group]; keep keys in sync with CATEGORIES in lib/auctions.js

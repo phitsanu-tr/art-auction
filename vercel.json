@@ -6,6 +6,10 @@
   "functions": { "api/share.js": { "includeFiles": "public/*.html" } },
   "crons": [{ "path": "/api/hub?op=cron", "schedule": "0 1 * * *" }],
   "rewrites": [
+    { "source": "/", "destination": "/api/share?page=index" },
+    { "source": "/how", "destination": "/api/share?page=how" },
+    { "source": "/about", "destination": "/api/share?page=about" },
+    { "source": "/artists", "destination": "/api/share?page=artists" },
     { "source": "/sitemap.xml", "destination": "/api/hub?op=sitemap" },
     { "source": "/account/:tab", "destination": "/account" },
     { "source": "/art/:id/edit", "destination": "/edit" },
