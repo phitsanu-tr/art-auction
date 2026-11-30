@@ -57,7 +57,7 @@
 .trk{display:flex;align-items:center;margin-top:6px}
 .trk i{width:16px;height:16px;border-radius:50%;background:#e3e3e3;flex:none;color:#fff;font-style:normal;font-size:10px;line-height:16px;text-align:center}
 .trk i.d{background:var(--teal)}.trk u{flex:1;height:2px;background:#e3e3e3;min-width:8px}.trk u.d{background:var(--teal)}
-.trl{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.trl{display:flex;justify-content:space-between;gap:2px;font-size:10px;color:var(--muted)}.trl span{flex:1;text-align:center;line-height:1.25}
 .acts{display:flex;gap:8px;margin-top:6px}
 .acts span{border:1px solid var(--line);border-radius:99px;padding:3px 14px;font-size:13px;background:#fff;cursor:pointer}.acts span:hover{border-color:var(--teal);color:var(--teal-dark)}
 .mfab{display:none}
@@ -191,13 +191,14 @@ function pill(a) {
   if (a.status === 'closed' && a.payment) return a.payment.tracking ? ['ส่งของแล้ว', 'ok'] : (PAY[a.payment.status] || ['ปิดแล้ว', '']);
   return [fx ? 'หมดอายุ' : 'ไม่มีผู้บิท', ''];
 }
-// buy/win -> pay -> confirm -> ship, with the steps that are done filled in
+// buy/win -> report payment -> seller confirms -> ship -> buyer receives
 function tracker(a) {
   const p = a.payment; if (!p || p.status === 'unpaid') return '';
-  const d = [true, ['reported', 'confirmed'].includes(p.status), p.status === 'confirmed', !!p.tracking];
-  const L = [a.type === 'fixed' ? 'ซื้อ' : 'ชนะ', 'โอน', 'ยืนยัน', 'ส่งของ'];
-  const dots = d.map((x, k) => `<i class="${x ? 'd' : ''}">${x ? '✓' : ''}</i>${k < 3 ? `<u class="${d[k + 1] ? 'd' : ''}"></u>` : ''}`).join('');
-  return `<div class="trk" aria-hidden="true">${dots}</div><div class="trl">${L.map((x) => `<span>${x}</span>`).join('')}</div>`;
+  const d = [true, ['reported', 'confirmed'].includes(p.status), p.status === 'confirmed', !!p.tracking, !!p.receivedAt];
+  const L = [a.type === 'fixed' ? 'ซื้อแล้ว' : 'ชนะแล้ว', 'แจ้งโอน', 'ยืนยัน', 'ส่งของ', 'ได้รับ'];
+  const dots = d.map((x, k) => `<i class="${x ? 'd' : ''}">${x ? '✓' : ''}</i>${k < 4 ? `<u class="${d[k + 1] ? 'd' : ''}"></u>` : ''}`).join('');
+  const progress = d.map((x, k) => `${L[k]}: ${x ? 'เสร็จแล้ว' : 'รอดำเนินการ'}`).join(' → ');
+  return `<div class="trk" aria-hidden="true">${dots}</div><div class="trl">${L.map((x) => `<span>${x}</span>`).join('')}</div><span class="sr">สถานะคำสั่งซื้อ: ${progress}</span>`;
 }
 const card = (a, who, acts) => { const [t, c] = pill(a), fx = a.type === 'fixed';
   let meta;
@@ -208,7 +209,9 @@ const card = (a, who, acts) => { const [t, c] = pill(a), fx = a.type === 'fixed'
   return `<a class="mc" href="${esc(workUrl(a))}"><span class="mp ${c}">${t}</span><div class="mi fitbg" style="--bg:url(${img0(a)})"><img alt="" loading="lazy" src="${img0(a)}"></div>
     <div class="mb"><h3>${esc(a.title)}<span class="mk">${fx ? 'ราคาคงที่' : 'ประมูล'}</span></h3><div class="mm">${meta}</div><div class="mpr">${baht(a.current)}</div>${extra}${acts || ''}</div></a>`; };
 const rowMine = (a) => card(a, 'seller', a.status === 'open' ? `<div class="acts"><span data-edit="${esc(a.id)}">แก้ไข</span><span data-share="${esc(a.id)}">แชร์</span></div>` : '');
-const rowWon = (a) => card(a, 'buyer', '');
+// buyer side: show the expected transfer while it is still owed (the exact amount is on the payment page)
+const rowWon = (a) => card(a, 'buyer', a.status === 'closed' && a.payment && ['awaiting', 'reported'].includes(a.payment.status)
+  ? `<div class="muted" style="font-size:12.5px;margin-top:6px">ยอดโดยประมาณ ${baht(a.current)} + ค่าส่ง ${baht(a.shipping)}${a.remoteExtra ? ' (+ ' + baht(a.remoteExtra) + ' ถ้าอยู่พื้นที่ห่างไกล)' : ''} · ยอดจริงดูในหน้าชำระเงิน</div>` : '');
 // "to do now": what is waiting for this person (seller side and buyer side)
 function todoItems(mine, won) {
   const out = [];
@@ -290,7 +293,7 @@ async function boot() {
   const rep = mine.filter((a) => a.payment && a.payment.status === 'reported').length, waitPay = mine.filter((a) => a.payment && a.payment.status === 'awaiting').length;
   const pct = Math.min(100, Math.round((me.quota||{used:0,limit:0}).used / Math.max(1, (me.quota||{used:0,limit:0}).limit) * 100));
   $('#stats').innerHTML = `<div class="stat"><small>กำลังขาย</small><b>${openN.length}</b><span>${openN.length - fxN} ประมูล · ${fxN} ราคาคงที่</span></div>
-    <div class="stat ${n('pay') ? 'hot' : ''}"><small>รอจัดการ</small><b>${n('pay')}</b><span>ตรวจสลิป ${rep} · รอโอน ${waitPay}</span></div>
+    <div class="stat ${n('pay') ? 'hot' : ''}"><small>รอจัดการ</small><b>${n('pay')}</b><span>ตรวจสลิป ${rep} · รอโอน ${waitPay} · รอรับเงิน ${baht(mine.filter((a) => a.payment && ['awaiting', 'reported'].includes(a.payment.status)).reduce((t, a) => t + a.current, 0))}</span></div>
     <div class="stat"><small>ขายสำเร็จ</small><b>${sold.length}</b><span>ยอดรวม ${baht(sold.reduce((t, a) => t + a.current, 0))}</span></div>
     <div class="stat ring" style="--p:${pct}"><i></i><div><small>โควตาเดือนนี้</small><b style="font-size:22px">${(me.quota||{used:0,limit:0}).used}<span style="font-size:14px"> / ${(me.quota||{used:0,limit:0}).limit}</span></b></div></div>`;
   const todo = todoItems(mine, won);

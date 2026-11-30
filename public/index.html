@@ -30,7 +30,14 @@
   <div class="xbar" role="search">
     <input id="q" type="search" placeholder="ค้นหางาน ศิลปิน วัสดุ…" aria-label="ค้นหา" autocomplete="off">
     <select id="sort" aria-label="เรียงลำดับ"><option value="end">ใกล้หมดเวลา</option><option value="new">ใหม่ล่าสุด</option><option value="low">ราคาต่ำ → สูง</option><option value="high">ราคาสูง → ต่ำ</option></select>
+    <span class="xprice"><input id="pmin" type="number" inputmode="numeric" min="0" placeholder="ราคาต่ำสุด" aria-label="ราคาต่ำสุด"><span>–</span><input id="pmax" type="number" inputmode="numeric" min="0" placeholder="ราคาสูงสุด" aria-label="ราคาสูงสุด"></span>
+    <label class="xchk"><input id="soon" type="checkbox"> ปิดภายใน 24 ชม.</label>
     <label class="xchk"><input id="vonly" type="checkbox"> เฉพาะศิลปินที่ยืนยันแล้ว</label>
+    <button id="xclear" class="xclear" type="button" hidden>ล้างตัวกรอง</button>
+  </div>
+  <div id="soonsec" hidden>
+    <div class="sech"><h2>ใกล้ปิดวันนี้</h2><span class="muted" id="soonn"></span></div>
+    <div class="xsrow" id="soonlist"></div>
   </div>
   <div id="grid" class="grid" aria-live="polite"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
   <p id="empty" class="muted" hidden>ยังไม่มีประมูลที่เปิดอยู่</p>
@@ -46,6 +53,27 @@ const CATS = CATEGORIES.map(([k, n]) => [k, n, SG[k] || []]);
 const params = new URLSearchParams(location.search);
 let cat = params.get('cat') || '', showAll = false;
 const closedOnly = params.get('closed') === '1';
+function readFilters() {
+  $('#q').value = params.get('q') || '';
+  $('#sort').value = ['end', 'new', 'low', 'high'].includes(params.get('sort')) ? params.get('sort') : 'end';
+  $('#pmin').value = params.get('min') || '';
+  $('#pmax').value = params.get('max') || '';
+  $('#soon').checked = params.get('soon') === '1';
+  $('#vonly').checked = params.get('v') === '1';
+}
+function saveFilters() {
+  const u = new URLSearchParams();
+  if (cat) u.set('cat', cat);
+  const q = $('#q').value.trim(); if (q) u.set('q', q);
+  if ($('#sort').value !== 'end') u.set('sort', $('#sort').value);
+  if ($('#pmin').value) u.set('min', $('#pmin').value);
+  if ($('#pmax').value) u.set('max', $('#pmax').value);
+  if ($('#soon').checked) u.set('soon', '1');
+  if ($('#vonly').checked) u.set('v', '1');
+  const qs = u.toString();
+  history.replaceState(null, '', (qs ? '/?' + qs : '/') + '#live');
+}
+readFilters();
 function render() {
   const grid = $('#grid');
   const open = list.filter((a) => a.status === 'open').sort((x, y) => x.endsAt - y.endsAt);
@@ -54,7 +82,8 @@ function render() {
   const cname = (CATS.find((c) => c[0] === cat) || [])[1];
   if (cname) all = all.filter((a) => a.category === cat);
   const q = ($('#q').value || '').trim().toLowerCase(), sortBy = $('#sort').value, vonly = $('#vonly').checked;
-  const filtering = !!q || vonly || sortBy !== 'end';
+  const pmin = Number($('#pmin').value) || 0, pmax = Number($('#pmax').value) || 0, soon = $('#soon').checked;
+  const filtering = !!q || vonly || sortBy !== 'end' || !!pmin || !!pmax || soon;
   if (filtering) { // search looks through everything, not just the open ones
     all = list.filter((a) => (!cat || a.category === cat) && (closedOnly ? a.status !== 'open' : true));
     if (q) all = all.filter((a) => [a.title, a.desc, a.sellerName, a.material, a.origin, a.size].join(' ').toLowerCase().includes(q));
@@ -63,6 +92,10 @@ function render() {
     const by = { end: (x, y) => live(x) - live(y) || x.endsAt - y.endsAt, new: (x, y) => y.endsAt - x.endsAt, low: (x, y) => live(x) - live(y) || x.current - y.current, high: (x, y) => live(x) - live(y) || y.current - x.current }[sortBy];
     all.sort(by);
   }
+  // price and the 24-hour switch apply to every path, after the category filter
+  const within = (a) => !soon || (a.status === 'open' && a.endsAt - nowMs() <= 864e5);
+  all = all.filter((a) => (!pmin || a.current >= pmin) && (!pmax || a.current <= pmax) && within(a));
+  $('#xclear').hidden = !(cat || q || sortBy !== 'end' || pmin || pmax || soon || vonly);
   $('#liveTitle').textContent = cname ? 'หมวด: ' + cname : (closedOnly ? 'ประมูลที่ปิดแล้ว' : 'ประมูลที่เปิดอยู่');
   const more = $('#moreBtn');
   const shown = cname || showAll || filtering ? all : all.slice(0, 8);
@@ -70,7 +103,7 @@ function render() {
   more.textContent = cname ? '← ดูทุกหมวด' : (showAll ? 'ย่อ ↑' : 'ดูทั้งหมด →');
   $('#empty').hidden = shown.length > 0;
   $('#empty').textContent = filtering ? 'ไม่พบงานที่ตรงกับคำค้น ลองเปลี่ยนคำหรือเอาตัวกรองออก' : 'ยังไม่มีประมูลที่เปิดอยู่';
-  const sig = shown.map((a) => a.id).join() + '|' + cat + closedOnly + q + sortBy + vonly;
+  const sig = shown.map((a) => a.id).join() + '|' + cat + closedOnly + q + sortBy + vonly + pmin + pmax + soon;
   const fresh = grid.dataset.sig !== sig; // only animate in when the set of cards changed, not on each 10s refresh
   grid.dataset.sig = sig;
   grid.innerHTML = shown.map((a) => `
@@ -79,7 +112,7 @@ function render() {
       ${a.status === 'open' ? (a.type === 'fixed' ? '<span class="live">● พร้อมขาย</span>' : '<span class="live">● Live</span>') : `<span class="live end">${a.type === 'fixed' && a.status === 'closed' ? 'ขายแล้ว' : 'ปิดแล้ว'}</span>`}</span>
       <div class="b">
         <div class="t">${esc(a.title)}${a.demo ? ' <span class="pill demo">ตัวอย่าง</span>' : ''}</div>
-        <div class="muted"><span class="plain">@${esc(a.sellerName)}</span></div>
+        <div class="muted"><span class="plain">@${esc(a.sellerName)}</span>${a.sellerRating && a.sellerRating.count ? ` <span class="rate">★ ${a.sellerRating.avg}</span>` : ''}</div>
         <div class="r"><div><small>${a.type === 'fixed' ? 'ราคาขาย' : 'ราคาปัจจุบัน'}</small><b>${baht(a.current)}</b></div>
           ${a.type === 'fixed' && a.status === 'open' ? '<div style="text-align:right"><small>รูปแบบ</small><b>ราคาคงที่</b></div>' : `<div style="text-align:right"><small>${a.status === 'open' ? 'เหลือเวลา' : 'สถานะ'}</small>${a.status === 'open' ? `<b data-end="${a.endsAt}"></b>` : `<b>${a.status === 'closed' ? (a.type === 'fixed' ? 'ขายแล้ว' : 'ปิดประมูลแล้ว') : (a.type === 'fixed' ? 'หมดอายุ' : 'ไม่มีผู้บิท')}</b>`}</div>`}</div>
       </div>
@@ -87,6 +120,10 @@ function render() {
   if (fresh) fxReveal(grid);
   const f = open[0], fe = $('#feat');
   if (f) { fe.hidden = false; fe.href = workUrl(f); fe.innerHTML = `<div class="im"><img alt="" src="${esc(f.images[0])}"></div><div class="r"><div><b>${esc(f.title)}</b><div class="muted">โดย ${esc(f.sellerName)}</div></div><div style="text-align:right"><div class="cap">ราคาปัจจุบัน</div><div class="price">${baht(f.current)}</div></div></div>`; } else fe.hidden = true;
+  const soonList = list.filter((a) => a.status === 'open' && a.endsAt > nowMs() && a.endsAt - nowMs() <= 864e5).sort((x, y) => x.endsAt - y.endsAt);
+  $('#soonsec').hidden = !soonList.length;
+  $('#soonn').textContent = soonList.length ? soonList.length + ' งาน ปิดภายใน 24 ชั่วโมง' : '';
+  $('#soonlist').innerHTML = soonList.slice(0, 6).map((a) => `<a class="xs" href="${esc(workUrl(a))}"><img alt="" src="${esc(a.images[0])}"><span><b>${esc(a.title)}</b><small>${baht(a.current)} · ${a.bidCount} บิด</small></span><b class="due" data-end="${a.endsAt}"></b></a>`).join('');
   // categories as compact chips
   $('#cats').innerHTML = `<a href="/#live" data-cat="" class="${cat ? '' : 'on'}">ทั้งหมด</a>` + CATS.map(([k, n]) => `<a href="/?cat=${k}#live" data-cat="${k}" class="${cat === k ? 'on' : ''}">${n} (${list.filter((a) => a.category === k).length})</a>`).join('');
   // artists (grouped from real data)
@@ -96,13 +133,17 @@ function render() {
     `<a class="ac" href="${esc(artistUrl(s))}"><span class="av">${esc(s.name.trim().charAt(0).toUpperCase())}</span><span><b>${esc(s.name)}</b><br><span class="muted">${s.n} ชิ้น · เปิดประมูลอยู่ ${s.open} ชิ้น</span></span></a>`).join('') || '<p class="muted">ยังไม่มีศิลปิน</p>';
   tick();
 }
-let qt; $('#q').addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(render, 150); });
-$('#sort').addEventListener('change', render); $('#vonly').addEventListener('change', render);
+let qt; $('#q').addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => { saveFilters(); render(); }, 150); });
+const filterChanged = () => { saveFilters(); render(); };
+$('#sort').addEventListener('change', filterChanged); $('#vonly').addEventListener('change', filterChanged); $('#soon').addEventListener('change', filterChanged);
+for (const id of ['pmin', 'pmax']) $('#' + id).addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(filterChanged, 250); });
+$('#xclear').addEventListener('click', () => { cat = ''; $('#q').value = ''; $('#sort').value = 'end'; $('#pmin').value = ''; $('#pmax').value = ''; $('#soon').checked = false; $('#vonly').checked = false; filterChanged(); });
+$('#q').addEventListener('change', saveFilters);
 document.addEventListener('click', (e) => {
   const m = e.target.closest('#moreBtn');
   if (m) { e.preventDefault(); if (cat) { cat = ''; history.replaceState(null, '', '/#live'); } else showAll = !showAll; render(); }
   const c = e.target.closest('[data-cat]');
-  if (c) { e.preventDefault(); cat = c.dataset.cat; history.replaceState(null, '', cat ? '/?cat=' + cat + '#live' : '/#live'); render(); }
+  if (c) { e.preventDefault(); cat = c.dataset.cat; saveFilters(); render(); }
 });
 function tick() {
   document.querySelectorAll('[data-end]').forEach((el) => { el.textContent = fmtLeft(Number(el.dataset.end) - nowMs()); });

@@ -45,8 +45,12 @@ module.exports = wrap(async (req, res) => {
     }
     const err = rules.validateBid(a, user, amount, now);
     if (err) { if (closed) { await events.closed(a); await require('../../../lib/realtime').auctionChanged(id); } throw fail(400, err); }
+    const perr = rules.validateProxyMax(a, amount, body.max);
+    if (perr) throw fail(400, perr);
     const prev = a.currentBidderId;
     const { extended } = rules.applyBid(a, user, amount, now);
+    if (body.max !== undefined && body.max !== null && body.max !== '') rules.setProxy(a, user, body.max);
+    rules.runProxies(a, now); // other proxy bidders answer, one step at a time, up to their maximum
     await store.setJSON('auction:' + id, a);
     return { a, extended, now, prev };
   });

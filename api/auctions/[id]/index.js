@@ -24,6 +24,7 @@ module.exports = wrap(async (req, res) => {
   if (req.query.full === '1') { // the page asks for the heavy extras once; polling skips them
     v.social = await social.counts(a.id, viewer);
     v.seller = a.demo ? null : await social.sellerCard(a.sellerId);
+    v.rating = a.demo ? { avg: 0, count: 0 } : await require('../../../lib/orders').rating(a.sellerId);
     v.followingSeller = !!(viewer && v.seller && ((await require('../../../lib/store').smembers('followers:' + a.sellerId)) || []).includes(viewer.id));
   }
   send(res, 200, v);

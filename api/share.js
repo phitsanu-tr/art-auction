@@ -31,6 +31,7 @@ module.exports = async (req, res) => {
   if (!page) { res.statusCode = 302; res.setHeader('Location', '/'); return res.end(); }
 
   let title = 'SiamCraft · จากมือศิลปิน ถึงมือคุณ', desc = 'ประมูลและซื้อขายงานศิลปะและงานคราฟต์จากศิลปินไทย', image = '', canon = base + '/';
+  let ld = null; // schema.org block: what Google reads for a rich result, never shown on the page
   try {
     if (page === 'auction') {
       const a = toView(await loadAuction(id, Date.now()), Date.now(), null);
@@ -39,6 +40,19 @@ module.exports = async (req, res) => {
       desc = `ราคาปัจจุบัน ${a.current.toLocaleString('en-US')} บาท · โดย ${a.sellerName}` + (a.status === 'open' ? ' · เปิดอยู่' : ' · ปิดแล้ว');
       image = /^https?:/.test(a.images[0] || '') ? a.images[0] : base + (a.images[0] || '');
       canon = base + '/art/' + id;
+      const rev = a.demo ? null : await require('../lib/store').getJSON('reviews:' + a.sellerId);
+      ld = {
+        '@context': 'https://schema.org', '@type': 'Product', name: a.title, sku: a.id,
+        description: String(a.desc || '').slice(0, 300), category: a.category,
+        image: image ? [image] : [], url: canon,
+        offers: {
+          '@type': 'Offer', price: String(a.current), priceCurrency: 'THB', url: canon,
+          availability: a.status === 'open' ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut',
+          priceValidUntil: new Date(a.endsAt).toISOString(),
+          seller: { '@type': 'Person', name: a.sellerName },
+        },
+      };
+      if (rev && rev.n) ld.aggregateRating = { '@type': 'AggregateRating', ratingValue: String(Math.round((rev.sum / rev.n) * 10) / 10), reviewCount: String(rev.n) };
     } else {
       const k = key || await social.keyForHandle(handle);
       const d = await social.artistPage(k, null, Date.now());
@@ -47,6 +61,7 @@ module.exports = async (req, res) => {
       const im = (d.auctions[0] || {}).images;
       image = im && im[0] ? (/^https?:/.test(im[0]) ? im[0] : base + im[0]) : '';
       canon = base + (d.handle ? '/@' + d.handle : '/artist/' + k);
+      ld = { '@context': 'https://schema.org', '@type': 'Person', name: d.name, url: canon, description: String(d.bio || '').slice(0, 300), image: image || undefined };
     }
   } catch { /* unknown or hidden: generic preview, the page itself shows the not-found message */ }
 
@@ -56,7 +71,9 @@ module.exports = async (req, res) => {
 <meta name="description" content="${esc(desc)}">`;
   let html;
   try { html = readPage(page); } catch { res.statusCode = 302; res.setHeader('Location', '/'); return res.end(); }
-  html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`).replace('</head>', meta + '\n</head>');
+  html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`);
+  const ldTag = ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : '';
+  html = html.replace('</head>', ldTag + '\n' + meta + '\n</head>');
   res.statusCode = 200;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60');

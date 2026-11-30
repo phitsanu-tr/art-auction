@@ -19,5 +19,8 @@ module.exports = wrap(async (req, res) => {
   const sids = [...new Set(shown.map((a) => a.sellerId))];
   const us = await store.mgetJSON(sids.map((i) => 'user:' + i));
   const ok = new Set(sids.filter((id, i) => us[i] && isVerified(us[i])));
-  send(res, 200, { now, auctions: shown.map((a) => ({ ...toView(a, now, viewer), sellerVerified: ok.has(a.sellerId) })) });
+  // seller rating in the same round trip, so a card can show "★ 4.8 · 12" without one request per card
+  const rs = await store.mgetJSON(sids.map((i) => 'reviews:' + i));
+  const rating = new Map(sids.map((id, i) => { const r = rs[i]; return [id, r && r.n ? { avg: Math.round((r.sum / r.n) * 10) / 10, count: r.n } : { avg: 0, count: 0 }]; }));
+  send(res, 200, { now, auctions: shown.map((a) => ({ ...toView(a, now, viewer), sellerVerified: ok.has(a.sellerId), sellerRating: rating.get(a.sellerId) })) });
 });

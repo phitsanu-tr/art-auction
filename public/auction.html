@@ -120,6 +120,7 @@ function renderBid() {
   else if (!bidOk) action = `<div class="xnote">ราคาถัดไปถึงราคาซื้อเลยแล้ว กด "ซื้อเลย" เพื่อได้งานนี้</div><button class="btn" id="buybtn">ซื้อเลย ${baht(a.buyNow)}</button>`;
   else if (customOpen) action = `<div><label>เลือกราคาที่จะบิท</label><div class="opts">${quick.map((q) => `<button class="opt ${q === amount ? 'on' : ''}" data-q="${q}">${baht(q)}</button>`).join('')}</div></div>
     <div class="field"><label for="amt">หรือใส่ราคาเอง (ต้องลงท้ายด้วย 0${canBuy ? ' · ต่ำกว่า ' + baht(a.buyNow) : ''})</label><input id="amt" type="number" inputmode="numeric" step="10" min="${a.minNext}"${canBuy ? ' max="' + (a.buyNow - 10) + '"' : ''} value="${amount}"></div>
+    <div class="field"><label for="pmax">ตั้งราคาสูงสุดให้ระบบบิทแทน (ไม่บังคับ)</label><input id="pmax" type="number" inputmode="numeric" step="10" min="${a.minNext}" placeholder="เช่น ${a.minNext + 500}" value="${proxyMax}"><div class="muted" style="font-size:12.5px;margin-top:4px">เมื่อมีคนแซง ระบบจะบิทให้ทีละขั้น (+${baht(a.minStep)}) จนถึงราคานี้ ผู้บิทคนอื่นไม่เห็นราคาสูงสุดของคุณ</div></div>
     <div class="xbtns"><button class="xbtn" id="custno">ยกเลิก</button><button class="xbtn p" id="bidbtn">บิท ${baht(amount)}</button></div>${canBuy ? `<button class="xbtn" id="buybtn">ซื้อเลย ${baht(a.buyNow)}</button>` : ''}`;
   else action = `<div class="row2b"><button class="bt" id="minbtn">${baht(a.minNext)}<small>บิทขั้นต่ำ</small></button><button class="bt p" id="custbtn">บิทราคาอื่น<small>ระบุเอง</small></button></div>${canBuy ? `<button class="xbtn" id="buybtn">ซื้อเลย ${baht(a.buyNow)}</button>` : ''}`;
   const lead = !a.bidCount ? `<div class="ldr">ยังไม่มีผู้บิท · ราคาเริ่มต้น ${baht(a.startPrice)}</div>`
@@ -143,6 +144,7 @@ function renderBid() {
   box.querySelectorAll('[data-q]').forEach((b) => b.onclick = () => { amount = Number(b.dataset.q); renderBid(); });
   const inp = $('#amt');
   if (inp) inp.oninput = () => { amount = Number(inp.value); const bb = $('#bidbtn'); if (bb) bb.textContent = 'บิท ' + baht(amount); };
+  const pmEl = $('#pmax'); if (pmEl) pmEl.oninput = () => { proxyMax = pmEl.value; };
   const bb = $('#bidbtn'); if (bb) bb.onclick = placeBid;
   const mb = $('#minbtn'); if (mb) mb.onclick = () => { amount = a.minNext; placeBid(); };
   const cb = $('#custbtn'); if (cb) cb.onclick = () => { customOpen = true; renderBid(); };
@@ -155,7 +157,7 @@ function renderBid() {
 
 // Mobile bar: shows price, time and a bid button while the bid box is scrolled out of view.
 let boxVisible = true;
-let confirmBuy = false, customOpen = false;
+let confirmBuy = false, customOpen = false, proxyMax = '';
 function renderFixed(box) {
   setBadge(); syncBar();
   let action;
@@ -227,10 +229,11 @@ async function placeBid() {
   if (btn) { btn.disabled = true; btn.textContent = 'กำลังบิท...'; }
   lastCur = amount;
   try {
-    const r = await api(`/api/auctions/${id}/bid`, { amount });
+    const usedMax = proxyMax ? Number(proxyMax) : 0;
+    const r = await api(`/api/auctions/${id}/bid`, { amount, max: usedMax || undefined });
     a = r.auction; syncClock(a.now);
-    amount = 0; customOpen = false; renderBid(); renderHist();
-    showMsg($('#bidmsg'), r.extended ? `บิทสำเร็จ เวลาถูกต่อออกไป ${a.extendMs / 60000} นาที` : 'บิทสำเร็จ', 'ok');
+    amount = 0; customOpen = false; proxyMax = ''; renderBid(); renderHist();
+    showMsg($('#bidmsg'), r.extended ? `บิทสำเร็จ เวลาถูกต่อออกไป ${a.extendMs / 60000} นาที` : (usedMax ? 'บิทสำเร็จ ระบบจะบิทแทนให้ถึงราคาสูงสุดที่ตั้งไว้' : 'บิทสำเร็จ'), 'ok');
   } catch (e) {
     if (e.status === 401) { location.href = loginUrl(); return; }
     lastCur = prevCur; // the optimistic price was wrong: count back to the real one
@@ -270,10 +273,9 @@ function tick() {
 
 // ---- payment area (winner and seller only) ----
 function steps(p) {
-  const done = (s) => ['reported', 'confirmed'].includes(p.status) && s === 1 || p.status === 'confirmed' && s === 2 || !!p.tracking && s === 3;
-  return `<ul class="steps"><li class="${done(1) ? 'done' : ''}">ผู้ชนะแจ้งโอนเงินพร้อมสลิป</li>
-    <li class="${done(2) ? 'done' : ''}">ศิลปินตรวจยอดในบัญชีและยืนยัน</li>
-    <li class="${done(3) ? 'done' : ''}">ศิลปินส่งของ${p.tracking ? ' · เลขพัสดุ ' + esc(p.tracking) : ''}</li></ul>`;
+  const done = [true, ['reported', 'confirmed'].includes(p.status), p.status === 'confirmed', !!p.tracking, !!p.receivedAt];
+  const labels = ['ชนะ/ซื้อแล้ว', 'ผู้ซื้อแจ้งโอนพร้อมสลิป', 'ศิลปินยืนยันยอดเงิน', `ศิลปินส่งของ${p.tracking ? ' · เลขพัสดุ ' + esc(p.tracking) : ''}`, 'ผู้ซื้อยืนยันว่าได้รับงาน'];
+  return `<ol class="steps" aria-label="สถานะคำสั่งซื้อ">${labels.map((label, i) => `<li class="${done[i] ? 'done' : ''}">${label}${done[i] ? ' · เสร็จแล้ว' : ''}</li>`).join('')}</ol>`;
 }
 
 function slipCheck(p) {
