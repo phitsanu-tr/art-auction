@@ -326,7 +326,7 @@ function careBox() {
   return `<div class="pane"><div class="facts"><div class="kv"><span>ค่าจัดส่ง</span><b>${baht(a.shipping)} · ผู้ซื้อจ่าย</b></div>
     <div class="kv"><span>ส่งของ</span><b>${esc(sd)}</b></div>
     <div class="kv"><span>ไม่ชำระใน 24 ชม.</span><b>ศิลปินบันทึกได้ ถ้าเกิดซ้ำ 2 ครั้ง บัญชีจะถูกจำกัดสิทธิ์บิท</b></div></div></div>
-    <div class="pane"><h2>ถ้าของไม่ตรงปก / ไม่ได้รับ</h2><div class="note w">หลังศิลปินยืนยันรับเงินแล้ว กด "แจ้งปัญหา" พร้อมรายละเอียด ศิลปินต้องชี้แจง และทีมงานจะช่วยตัดสิน (เว็บไม่ได้ถือเงินแทนทั้งสองฝ่าย) หากประกาศนี้ผิดกฎหรือเป็นงานปลอม กด "รายงานประกาศนี้" ด้านล่างได้</div></div>`;
+    <div class="pane"><h2>ถ้าของไม่ตรงปก / ไม่ได้รับ</h2><div class="note w">หลังศิลปินยืนยันรับเงินแล้ว กด "แจ้งปัญหา" พร้อมรายละเอียด (ภายใน 7 วันหลังศิลปินส่งของ) ศิลปินต้องชี้แจง และทีมงานจะช่วยตัดสิน (เว็บไม่ได้ถือเงินแทนทั้งสองฝ่าย) หากประกาศนี้ผิดกฎหรือเป็นงานปลอม กด "รายงานประกาศนี้" ด้านล่างได้</div></div>`;
 }
 
 // ---- after payment: received / dispute / review ----
@@ -451,7 +451,7 @@ function renderSeller() {
   const av = s && s.pic ? `<img alt="" referrerpolicy="no-referrer" src="${esc(s.pic)}">` : esc(String(name).trim().charAt(0).toUpperCase());
   const sc = a.social || { views: 0, likes: 0, liked: false };
   const rt = (s && s.rating) || { avg: 0, count: 0, items: [] }, sh = s && s.ship;
-  $('#seller').innerHTML = `<div class="byl">โดย <a class="nm" href="${esc(artistUrl(a))}">${esc(name)}</a>${s && s.verified ? ' <span class="xv">✓ ยืนยันแล้ว</span>' : ''}</div>`;
+  $('#seller').innerHTML = '';
   const rv = rt.items[0];
   $('#trust').innerHTML = !s ? '<div class="muted">งานตัวอย่าง</div>' : `<div class="trust"><div class="xwho"><span class="xav">${av}</span><div><a class="nm" href="${esc(artistUrl(a))}">${esc(name)}</a>${s.verified ? '<span class="xv">✓ ยืนยันแล้ว</span>' : ''}<small>${s.joinedAt ? 'เข้าร่วมเมื่อ ' + new Date(s.joinedAt).toLocaleDateString('th-TH', { month: 'short', year: 'numeric' }) : ''}</small></div>${a.isSeller || a.demo ? '' : `<button class="xfol ${a.followingSeller ? 'on' : ''}" id="folbtn" type="button">${a.followingSeller ? 'กำลังติดตาม' : 'ติดตาม'}</button>`}</div>
     <div class="tstats"><div><b>${rt.count ? '<span class="stars">★</span> ' + rt.avg.toFixed(1) : '—'}</b><small>${rt.count ? 'รีวิว ' + rt.count + ' รายการ' : 'ยังไม่มีรีวิว'}</small></div><div><b>${nfmt(s.sold)}</b><small>ขายสำเร็จ</small></div>${sh ? `<div><b>${sh.days < 1 ? '< 1' : sh.days} วัน</b><small>ส่งของเฉลี่ย</small></div>` : `<div><b>${nfmt(s.followers)}</b><small>ผู้ติดตาม</small></div>`}</div>

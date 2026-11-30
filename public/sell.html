@@ -20,7 +20,7 @@
           <button type="button" class="on" data-t="auction"><b>ประมูล</b><span>ผู้ซื้อบิทแข่งกัน ราคาสูงสุดชนะเมื่อหมดเวลา เหมาะกับงานที่คนอยากได้</span></button>
           <button type="button" data-t="fixed"><b>ขายราคาคงที่</b><span>คนแรกที่กด "ซื้อเลย" ได้งานไป ไม่ต้องรอ</span></button>
         </div></section>
-      <section class="ns"><h2><span class="nn" data-s="2">2</span>รูปผลงาน</h2><p class="sub">1–4 รูป รูปแรกเป็นหน้าปก กด "ตั้งเป็นหน้าปก" เพื่อสลับ</p>
+      <section class="ns"><h2><span class="nn" data-s="2">2</span>รูปผลงาน</h2><p class="sub">1–5 รูป รูปแรกเป็นหน้าปก กด "ตั้งเป็นหน้าปก" เพื่อสลับ</p>
         <label class="drop" id="drop" for="imgs">ลากรูปมาวางที่นี่ หรือ <b>เลือกรูปจากเครื่อง</b></label>
         <input id="imgs" type="file" accept="image/*" multiple hidden>
         <div class="nph" id="nph"></div></section>
@@ -90,11 +90,11 @@ function setType(t) {
 }
 function drawPhotos() {
   $('#nph').innerHTML = images.map((s, i) => `<div class="np"><img alt="" src="${s}">${i === 0 ? '<span class="tag">หน้าปก</span>' : `<button type="button" class="mk" data-c="${i}">ตั้งเป็นหน้าปก</button>`}<button type="button" class="rm" data-r="${i}" aria-label="เอารูปออก">×</button></div>`).join('')
-    + (images.length < 4 ? '<label class="np add" for="imgs" aria-label="เพิ่มรูป">＋</label>' : '');
+    + (images.length < 5 ? '<label class="np add" for="imgs" aria-label="เพิ่มรูป">＋</label>' : '');
 }
 async function addFiles(files) {
   try {
-    for (const f of [...files].slice(0, 4 - images.length)) images.push(await resizeToJpeg(f, 1600, 780000));
+    for (const f of [...files].slice(0, 5 - images.length)) images.push(await resizeToJpeg(f, 1600, 780000));
     showMsg($('#msg'), ''); drawPhotos(); sync();
   } catch (err) { showMsg($('#msg'), err.message); }
 }

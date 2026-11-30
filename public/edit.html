@@ -37,7 +37,7 @@
         <div class="field"><label style="display:flex;gap:8px;align-items:center;font-weight:400"><input id="afb" type="checkbox" style="width:auto"> เริ่มนับถอยหลังเมื่อมีคนบิดครั้งแรก</label>
           <select id="runh" hidden><option value="24">ปิดใน 24 ชม. หลังบิดแรก</option><option value="48" selected>ปิดใน 48 ชม. หลังบิดแรก</option><option value="72">ปิดใน 72 ชม. หลังบิดแรก</option></select>
           <div class="hint">ปิดตัวเลือกนี้ เวลาปิดจะตั้งเป็น 7 วันนับจากตอนที่บันทึก</div></div></details>
-      <div class="field"><label>รูปผลงาน (1–4 รูป รูปแรกเป็นรูปหน้าปก)</label>
+      <div class="field"><label>รูปผลงาน (1–5 รูป รูปแรกเป็นรูปหน้าปก)</label>
         <div class="prev" id="cur"></div>
         <input id="imgs" type="file" accept="image/*" multiple>
         <div class="prev" id="newp"></div>
@@ -92,7 +92,7 @@ const id = ((/^\/art\/([a-f0-9]{8})\/edit/.exec(location.pathname)) || [])[1] ||
   $('#imgs').onchange = async (e) => {
     try {
       added = [];
-      for (const f of [...e.target.files].slice(0, 4)) added.push(await resizeToJpeg(f, 1600, 780000));
+      for (const f of [...e.target.files].slice(0, 5)) added.push(await resizeToJpeg(f, 1600, 780000));
       drawPhotos(); showMsg($('#msg'), '');
     } catch (err) { showMsg($('#msg'), err.message); }
   };
