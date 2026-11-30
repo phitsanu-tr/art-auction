@@ -76,16 +76,7 @@ function renderStatic() {
   $('#desc').textContent = a.desc || '—';
   $('#thumbs').innerHTML = Array.from({ length: a.imageCount }, (_, i) =>
     `<img data-i="${i}" alt="รูปที่ ${i + 1}" src="${esc(a.images[i])}">`).join('');
-  const lbInfo = () => {
-    const open = a.status === 'open', can = open && !a.demo && !a.isSeller;
-    const left = a.endsAt - nowMs(), waiting = a.afterFirstBid && !a.bidCount && open;
-    const cta = !can ? '' : a.type === 'fixed' ? 'ซื้อเลย ' + baht(a.current) : (a.buyNow && a.minNext >= a.buyNow ? 'ซื้อเลย ' + baht(a.buyNow) : 'บิท ' + baht(a.minNext));
-    return { badge: $('#badge').textContent.replace('● ', '● '), closed: !open, title: a.title, by: a.seller ? a.seller.name : a.sellerName,
-      priceLabel: open ? (a.type === 'fixed' ? 'ราคา' : 'ราคาปัจจุบัน') : 'ราคาปิด', price: baht(a.current),
-      time: open ? (waiting ? 'เมื่อมีผู้บิทคนแรก' : fmtLeft(left)) : '', cta,
-      onCta: () => { const b = $('#bidbox'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' }); } };
-  };
-  const openPic = () => openLightbox(a.images, cur, lbInfo, a.title);
+  const openPic = () => openLightbox(a.images, cur, null, a.title);
   $('#hero').onclick = openPic; $('#hero').onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPic(); } };
   $('#thumbs').onclick = (e) => { if (e.target.dataset.i !== undefined) pick(Number(e.target.dataset.i)); };
   pick(0);
