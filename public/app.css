@@ -214,10 +214,12 @@ a.ac:hover{border-color:var(--teal)}
 @view-transition{navigation:auto}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
 .card{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
-.card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(17,17,17,.12)}
+@media(hover:hover){.card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(17,17,17,.12)}}
+.card{background:#fff;border-radius:16px}
+.card .b{padding:14px 14px 16px}
 .card .pw{overflow:hidden}
 .card .ph{transition:transform .4s ease}
-.card:hover .ph{transform:scale(1.05)}
+@media(hover:hover){.card:hover .ph{transform:scale(1.05)}}
 .btn,.opt,.chips button,.tabs button{transition:transform .12s ease,background-color .15s ease,color .15s ease}
 .btn:active,.opt:active{transform:scale(.97)}
 .card .live:not(.end){animation:livePulse 2s ease-in-out infinite}
