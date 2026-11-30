@@ -97,6 +97,7 @@ if (!window.__bellInit) {
 
 const mobileAcct = (u) => u ? `<a href="/account">บัญชีของฉัน · ${esc(u.name)}</a><a href="/account/notifications">แจ้งเตือน${u.unread ? ' (' + u.unread + ')' : ''}</a><a href="/api/auth/logout">ออกจากระบบ</a>` : `<a href="/login?next=${encodeURIComponent(location.pathname + location.search)}">เข้าสู่ระบบ</a>`;
 async function renderHeader() {
+  document.querySelectorAll('header.hdr').forEach((h) => h.remove()); // safe to call twice
   let cached = null;
   try { cached = JSON.parse(sessionStorage.getItem('as_user') || 'null'); } catch { /* ignore */ }
   document.body.insertAdjacentHTML('afterbegin', `

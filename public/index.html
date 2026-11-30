@@ -15,7 +15,6 @@
 <link rel="stylesheet" href="/app.css">
 </head>
 <body>
-<div class="tk"><div id="tk"></div></div>
 <section class="hero2">
   <div class="l">
     <h1>จากมือศิลปิน<br>ถึงมือ<span class="em">คุณ</span></h1>
@@ -95,9 +94,6 @@ function render() {
   list.forEach((a) => { (by[a.sellerKey] = by[a.sellerKey] || { name: a.sellerName, key: a.sellerKey, n: 0, open: 0 }); by[a.sellerKey].n++; if (a.status === 'open') by[a.sellerKey].open++; });
   $('#artistsList').innerHTML = Object.values(by).sort((x, y) => y.open - x.open || y.n - x.n).slice(0, 6).map((s) =>
     `<a class="ac" href="${esc(artistUrl(s))}"><span class="av">${esc(s.name.trim().charAt(0).toUpperCase())}</span><span><b>${esc(s.name)}</b><br><span class="muted">${s.n} ชิ้น · เปิดประมูลอยู่ ${s.open} ชิ้น</span></span></a>`).join('') || '<p class="muted">ยังไม่มีศิลปิน</p>';
-  // ticker (open auctions, clickable)
-  const items = open.slice(0, 8).map((a) => `<a href="${esc(workUrl(a))}">${esc(a.title)} ${baht(a.current)}</a>`);
-  if (items.length) { const t = items.join(' &nbsp;·&nbsp; '), h = t + ' &nbsp;·&nbsp; ' + t; if ($('#tk').dataset.h !== h) { $('#tk').dataset.h = h; $('#tk').innerHTML = h; } }
   tick();
 }
 let qt; $('#q').addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(render, 150); });

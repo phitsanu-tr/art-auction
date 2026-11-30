@@ -30,7 +30,6 @@ function draw() {
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (b) { f = b.dataset.f; draw(); } });
 $('#q').oninput = draw;
 (async () => { await renderHeader(); try { all = (await api('/api/hub?op=artists')).artists; } catch (e) { $('#list').innerHTML = `<div class="err">${esc(e.message)}</div>`; return; } draw(); })();
-renderHeader();
 renderFooter();
 </script>
 </body>
