@@ -110,7 +110,8 @@ function sync() {
   const checks = [[images.length > 0, 'มีรูปอย่างน้อย 1 รูป'], [t.length >= 2, 'ตั้งชื่อผลงานแล้ว'], [priceOk(), f ? 'ตั้งราคาขายแล้ว (ลงท้ายด้วย 0)' : 'ตั้งราคาเริ่มต้นแล้ว (ลงท้ายด้วย 0)'], [left >= 10 * 60e3 && left <= 14 * 864e5, 'เวลาอยู่ระหว่าง 10 นาที – 14 วัน'], [true, 'ตั้งวิธีรับเงินแล้ว']];
   const story = $('#desc').value.trim().length >= 20;
   $('#chk').innerHTML = checks.map(([ok, s]) => `<div><span class="${ok ? 'd' : 't'}">${ok ? '✓' : '○'}</span>${s}</div>`).join('') + `<div><span class="${story ? 'd' : 't'}">${story ? '✓' : '○'}</span>เล่าเรื่องของงาน (แนะนำ)</div>`;
-  $('#paytot').textContent = baht(price + ship);
+  const minTotal = price + ship, maxTotal = minTotal + (Number($('#remote').value) || 0);
+  $('#paytot').textContent = maxTotal > minTotal ? baht(minTotal) + '–' + baht(maxTotal) : baht(minTotal);
   const done = { 1: true, 2: images.length > 0, 3: t.length >= 2, 4: priceOk() && checks[3][0], 5: true };
   document.querySelectorAll('[data-s]').forEach((e) => e.classList.toggle('ok', !!done[e.dataset.s]));
   return checks.every((c) => c[0]);
