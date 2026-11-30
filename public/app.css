@@ -484,3 +484,14 @@ body.lbx-open{overflow:hidden}
 .xs .due{margin-left:auto;color:var(--teal-dark);font-weight:700;font-size:13px;white-space:nowrap}
 .rate{color:#C28A00;font-weight:700;font-size:13px}
 @media(max-width:560px){.xprice{width:100%}.xprice input{flex:1;width:auto}}
+
+/* auction page: info chips, decision-helper row, reminder button */
+a.chip2{text-decoration:none;color:inherit}a.chip2:hover{border-color:var(--teal)}
+.chip2.ver{font-weight:700}.chip2.ver:before{content:'✓ ';color:#2e7d32}
+.chip2.mono{font-variant-numeric:tabular-nums;color:var(--muted)}
+.ctxrow{display:flex;border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden;background:#fff}
+.ctxrow>div{flex:1;min-width:0;padding:11px 14px;border-right:1px solid var(--line)}.ctxrow>div:last-child{border-right:0}
+.ctxrow small{display:block;color:var(--muted);font-size:12px}.ctxrow b{font-size:16px}
+.remind{width:100%;height:44px;margin:4px 0 10px;border:1px solid var(--line);background:#fff;border-radius:999px;font:600 14px var(--fd);color:var(--ink);cursor:pointer}
+.remind:hover{border-color:var(--teal)}.remind.on{background:#fff4ee;border-color:var(--teal);color:var(--teal-dark)}
+@media(max-width:480px){.ctxrow{flex-wrap:wrap}.ctxrow>div{flex:1 1 45%;border-bottom:1px solid var(--line)}}

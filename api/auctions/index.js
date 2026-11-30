@@ -12,6 +12,7 @@ module.exports = wrap(async (req, res) => {
     const a = await createAuction(user, await readBody(req), now);
     return send(res, 201, { id: a.id });
   }
+  await require('../../lib/reminders').maybeRun(now);
   const viewer = await currentUser(req);
   const list = await listAuctions(now);
   const seeAll = isAdmin(viewer);

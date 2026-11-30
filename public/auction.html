@@ -21,6 +21,7 @@
       <div id="chips" class="chips2"></div>
       <h1 id="title"></h1>
       <div id="seller"></div><div id="xstat"></div>
+      <div id="ctx"></div>
       <div id="bidbox"></div>
       <div id="paybox"></div>
     </div>
@@ -49,11 +50,26 @@ let a = null, me = { user: null }, amount = 0, payKey = '', remote = false, busy
 
 const loginUrl = () => '/login?next=' + encodeURIComponent(location.pathname + location.search);
 
+const KIND_SHORT = { original: 'ต้นฉบับ · ชิ้นเดียว', edition: 'งานพิมพ์ · จำกัดจำนวน', reproduction: 'งานผลิตซ้ำ' };
+function renderChips() {
+  const s = a.seller, name = s ? s.name : a.sellerName;
+  const who = name ? (s && s.key ? `<a class="chip2${s.verified ? ' ver' : ''}" href="${artistUrl(s)}">${esc(name)}</a>` : `<span class="chip2">${esc(name)}</span>`) : '';
+  $('#chips').innerHTML = who + '<span class="chip2">' + esc(CAT_NAMES[a.category] || 'ผลงาน') + '</span>' + (a.type === 'fixed' ? '<span class="chip2 on">ราคาคงที่</span>' : '')
+    + (a.kind && KIND_SHORT[a.kind] ? `<span class="chip2">${KIND_SHORT[a.kind]}</span>` : '') + `<span class="chip2 mono" title="เลขที่ผลงาน">#${esc(a.id)}</span>`;
+}
+function renderCtx() {
+  const s = a.seller, cells = [];
+  if (a.bidCount) cells.push(['บิทแล้ว', a.bidCount + ' ครั้ง · ' + a.bidders + ' คน']);
+  if (s && s.sold) cells.push(['ศิลปินขายแล้ว', s.sold + ' ชิ้น']);
+  if (s && s.lastSale && s.lastSale.amount) cells.push(['งานล่าสุดของศิลปิน ขายที่', baht(s.lastSale.amount)]);
+  const el = $('#ctx'); if (!el) return;
+  el.innerHTML = cells.length && !a.demo ? '<div class="ctxrow">' + cells.map((c) => `<div><small>${c[0]}</small><b>${esc(c[1])}</b></div>`).join('') + '</div>' : '';
+}
 function renderStatic() {
   document.title = a.title + ' · ' + SITE_NAME;
   $('#title').textContent = a.title;
   renderSeller(); renderChannels();
-  $('#chips').innerHTML = '<span class="chip2">' + esc(CAT_NAMES[a.category] || 'ผลงาน') + '</span>' + (a.type === 'fixed' ? '<span class="chip2 on">ราคาคงที่</span>' : '');
+  renderChips();
   if (a.type === 'fixed') {
     $('#hist').closest('.pane').hidden = true;
     document.querySelector('.how2').innerHTML = '<li>กด "ซื้อเลย" คนแรกที่กดได้งานไป</li><li>โอนตรงให้ศิลปินภายใน 24 ชั่วโมง (PromptPay หรือ QR ของศิลปิน)</li><li>แจ้งชำระพร้อมแนบสลิป</li><li>ศิลปินตรวจยอดแล้วส่งของ</li>';
@@ -95,14 +111,14 @@ function pick(i) {
 
 let lastCur;
 function renderBid() {
-  const box = $('#bidbox');
+  const box = $('#bidbox'); renderCtx();
   if (a.demo) { box.innerHTML = `<div class="note">นี่คืองานตัวอย่าง (ข้อมูลสมมติ) ยังไม่เปิดให้บิทจริง</div><div class="muted">ราคาปัจจุบัน</div><div class="big">${baht(a.current)}</div>`; return; }
   if (a.status === 'no-bids') { setBadge(); box.innerHTML = `<div class="note">${a.type === 'fixed' ? 'หมดเวลาลงขายโดยไม่มีผู้ซื้อ' : 'ประมูลนี้ปิดโดยไม่มีผู้บิท'}</div>`; return; }
   if (a.type === 'fixed' && a.status === 'open') return renderFixed(box);
   setBadge(); syncBar();
   if (a.status === 'closed') {
     const fx = a.type === 'fixed';
-    box.innerHTML = `<div class="sum"><div class="sumtop"><div><small>${fx ? 'ขายแล้ว · ราคาขาย' : 'ปิดประมูลแล้ว · ราคาสุดท้าย'}</small><div class="big">${baht(a.current)}</div></div></div>
+  box.innerHTML = `<div class="sum"><div class="sumtop"><div><small>${fx ? 'ขายแล้ว · ราคาขาย' : 'ปิดประมูลแล้ว · ราคาสุดท้าย'}</small><div class="big">${baht(a.current)}</div></div></div>
       <div class="ldr ok">🏆 ${fx ? 'ผู้ซื้อ' : 'ผู้ชนะ'}: <b>${esc(a.winnerName)}</b>${fx ? '' : ` · บิทแล้ว ${a.bidCount} ครั้ง จาก ${a.bidders} คน`}</div></div>`;
     return;
   }
@@ -127,16 +143,22 @@ function renderBid() {
     : a.youAreTop ? `<div class="ldr ok">✓ คุณนำอยู่ตอนนี้ · บิทแล้ว ${a.bidCount} ครั้ง จาก ${a.bidders} คน</div>`
     : a.youBid ? `<div class="ldr bad">คุณถูกแซงแล้ว · ผู้นำ: <b>${esc(a.topBidder)}</b> · บิทใหม่เพื่อกลับมานำ</div>`
     : `<div class="ldr ok">🏆 ผู้นำตอนนี้: <b>${esc(a.topBidder)}</b> · บิทแล้ว ${a.bidCount} ครั้ง จาก ${a.bidders} คน</div>`;
+  const remindBtn = !a.isSeller && !waiting && a.endsAt - nowMs() > 3600e3 ? `<button class="remind${a.remindMe ? ' on' : ''}" id="remindbtn" type="button" aria-pressed="${!!a.remindMe}">${a.remindMe ? '🔔 ตั้งเตือนแล้ว · แตะเพื่อยกเลิก' : '🔔 เตือนฉันก่อนปิดประมูล 1 ชม.'}</button>` : '';
   box.innerHTML = `<div class="sum">
     <div class="sumtop"><div><small>${a.bidCount ? 'ราคาปัจจุบัน' : 'ราคาเริ่มต้น'}</small><div class="big">${baht(a.current)}</div></div>
       <div class="tm"><small>${waiting ? 'เริ่มนับถอยหลัง' : 'เหลือเวลา'}</small><b id="timer"></b></div></div>
     ${lead}
     <div class="s4"><div><small>บิทขั้นต่ำ</small><b>+${baht(a.minStep)}</b></div><div><small>ราคาเริ่มต้น</small><b>${baht(a.startPrice)}</b></div><div><small>ซื้อทันที</small><b>${a.buyNow ? baht(a.buyNow) : 'ไม่มี'}</b></div></div>
+    ${remindBtn}
     <div class="rules"><span><i>⏱</i><em>${waiting ? 'ปิดภายใน ' + a.runMs / 36e5 + ' ชม. หลังมีผู้บิทคนแรก' : 'ปิดประมูล ' + fmtDate(a.endsAt)} · มีคนบิทในช่วง ${em} นาทีสุดท้าย เวลาจะต่ออีก ${em} นาที</em></span>
       <span><i>💸</i><em>ผู้ชนะต้องโอนตรงให้ศิลปินภายใน 24 ชม. · ราคาลงท้ายด้วย 0 เท่านั้น</em></span></div>
     <div id="bidmsg" hidden></div>
     ${action}
     <div class="note g">🛡 เว็บไม่ได้ถือเงินของคุณ ศิลปินและผู้ซื้อโอนกันโดยตรง · ค่าจัดส่ง ${baht(a.shipping)} (พื้นที่ห่างไกล +${baht(a.remoteExtra)})</div></div>`;
+  const rb = $('#remindbtn');
+  if (rb) rb.onclick = () => needLogin(async () => {
+    try { const r = await api('/api/hub', { op: 'remind', id }); a.remindMe = r.remind; renderBid(); } catch (e) { showMsg($('#bidmsg'), e.message, 'err'); }
+  });
   const bigEl = box.querySelector('.big');
   if (bigEl && lastCur !== undefined && lastCur !== a.current) { fxCount(bigEl, lastCur, a.current); fxFlash(bigEl); }
   lastCur = a.current;
@@ -445,7 +467,7 @@ async function refresh(force) {
   setInterval(tick, 1000);
 })();
 
-function keepExtras(n) { return { ...n, seller: a.seller, social: a.social, followingSeller: a.followingSeller }; }
+function keepExtras(n) { return { ...n, seller: a.seller, social: a.social, followingSeller: a.followingSeller, remindMe: a.remindMe }; }
 
 const SOC = { facebook: ['f', 'Facebook'], instagram: ['ig', 'Instagram'], tiktok: ['tt', 'TikTok'], line: ['L', 'LINE'] };
 const nfmt = (n) => Number(n || 0).toLocaleString('th-TH');

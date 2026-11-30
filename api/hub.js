@@ -1,6 +1,6 @@
 // One function for the social, profile and admin endpoints (Vercel Hobby allows 12 functions in total).
 // GET  /api/hub?op=artist&k=<key> | comments&id=<id> | admin | proof&uid=<uid>&n=<n>
-// POST /api/hub  { op: follow | like | view | comment | comment-delete | report | profile | apply | decide | admin-auction | admin-ban, ... }
+// POST /api/hub  { op: follow | like | remind | view | comment | comment-delete | report | profile | apply | decide | admin-auction | admin-ban, ... }
 const store = require('../lib/store');
 const { send, readBody, wrap, fail } = require('../lib/http');
 const { currentUser, requireUser, publicUser } = require('../lib/auth');
@@ -58,6 +58,7 @@ module.exports = wrap(async (req, res) => {
   switch (b.op) {
     case 'follow': return send(res, 200, await social.followToggle(user, b.k));
     case 'like': return send(res, 200, await social.likeToggle(user, b.id));
+    case 'remind': return send(res, 200, await require('../lib/reminders').toggle(user, b.id, now));
     case 'comment': return send(res, 200, { comments: await social.addComment(user, b.id, b.text) });
     case 'comment-delete': return send(res, 200, { comments: await social.deleteComment(user, b.id, b.cid) });
     case 'report': return send(res, 200, await social.report(user, b.id, b.reason, b.detail));

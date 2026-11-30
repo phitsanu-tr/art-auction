@@ -17,6 +17,7 @@ module.exports = wrap(async (req, res) => {
     const user = await requireUser(req);
     return send(res, 200, await deleteAuction(user, req.query.id, now));
   }
+  await require('../../../lib/reminders').maybeRun(now);
   const a = await loadAuction(req.query.id, now);
   const viewer = await currentUser(req);
   if (a.hidden && !(viewer && (viewer.id === a.sellerId || isAdmin(viewer)))) throw fail(404, 'ไม่พบประมูลนี้');
@@ -25,6 +26,7 @@ module.exports = wrap(async (req, res) => {
     v.social = await social.counts(a.id, viewer);
     v.seller = a.demo ? null : await social.sellerCard(a.sellerId);
     v.rating = a.demo ? { avg: 0, count: 0 } : await require('../../../lib/orders').rating(a.sellerId);
+    v.remindMe = !!viewer && await require('../../../lib/reminders').has(viewer.id, a.id);
     v.followingSeller = !!(viewer && v.seller && ((await require('../../../lib/store').smembers('followers:' + a.sellerId)) || []).includes(viewer.id));
   }
   send(res, 200, v);
