@@ -13,9 +13,9 @@
 <body>
 <main class="sec" style="padding-bottom:0"><div class="sech"><h1 style="font-family:var(--fd);margin:0">วิธีใช้งาน</h1></div></main>
 <section class="sec" id="how" style="padding-top:0"><div class="sech"><h2>ประมูลง่าย ๆ ใน 3 ขั้น</h2></div>
-  <div class="how"><div><b>01</b>เลือกชิ้นที่ชอบแล้วบิด ราคาที่บิดต้องลงท้ายด้วย 0</div><div><b>02</b>บิดช่วง 5 นาทีสุดท้าย เวลาจะต่อให้อีก 5 นาที</div><div><b>03</b>ผู้ชนะเห็นชื่อบัญชี PromptPay ของศิลปินก่อนโอน แล้วโอนตรง</div></div></section>
+  <div class="how"><div><b>01</b>เลือกชิ้นที่ชอบแล้วบิด ราคาที่บิดต้องลงท้ายด้วย 0</div><div><b>02</b>บิดช่วง 3 นาทีสุดท้าย เวลาจะต่อให้อีก 3 นาที</div><div><b>03</b>ผู้ชนะเห็นชื่อบัญชี PromptPay ของศิลปินก่อนโอน แล้วโอนตรง</div></div></section>
 <section class="sec"><div class="sech"><h2>ลองประมูลดู</h2></div><div class="two">
-  <div class="box"><h3>ตัวจำลองการบิด</h3><p>ราคาต้องลงท้ายด้วย 0 และถ้าบิดตอนเหลือไม่เกิน 5 นาที เวลาจะเพิ่ม</p>
+  <div class="box"><h3>ตัวจำลองการบิด</h3><p>ราคาต้องลงท้ายด้วย 0 และถ้าบิดตอนเหลือไม่เกิน 3 นาที เวลาจะเพิ่ม</p>
     <div class="muted">ราคาปัจจุบัน</div><div class="bigp" id="pr">฿800</div><div class="muted">เหลือเวลา</div><div class="bigp" id="tm" style="font-size:36px">00:04:41</div>
     <div class="btns"><button type="button" data-b="50">+฿50</button><button type="button" data-b="100">+฿100</button><button type="button" data-b="200">+฿200</button></div>
     <div class="log" id="lg"><div>ตัวอย่างเท่านั้น ไม่ใช่การบิดจริง</div></div></div>
@@ -38,7 +38,7 @@
   const f = (n) => [Math.floor(n / 3600), Math.floor(n % 3600 / 60), n % 60].map((x) => String(x).padStart(2, '0')).join(':');
   document.querySelectorAll('[data-b]').forEach((b) => { b.onclick = () => {
     p += Number(b.dataset.b); let e = '';
-    if (t <= 300) { t += 300; e = ' · ต่อเวลา +5 นาที'; }
+    if (t <= 180) { t += 180; e = ' · ต่อเวลา +3 นาที'; }
     $('#pr').textContent = baht(p);
     const d = document.createElement('div'); d.textContent = 'คุณบิด ' + baht(p) + e; $('#lg').prepend(d); $('#tm').textContent = f(t);
   }; });

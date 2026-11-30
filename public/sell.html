@@ -44,7 +44,7 @@
           <div class="field"><label>การนับเวลา</label><label style="display:flex;gap:8px;align-items:center;font-weight:400"><input id="afb" type="checkbox" style="width:auto"> เริ่มนับถอยหลังเมื่อมีผู้บิทคนแรก</label>
             <select id="runh" hidden><option value="24">ปิดใน 24 ชม. หลังบิดแรก</option><option value="48" selected>ปิดใน 48 ชม. หลังบิดแรก</option><option value="72">ปิดใน 72 ชม. หลังบิดแรก</option></select></div></div>
         </details>
-        <div class="hint" id="rulehint">บิทในช่วง 5 นาทีสุดท้าย ระบบต่อเวลาให้อีก 5 นาที · ราคาและเวลาแก้ไม่ได้หลังลง</div></section>
+        <div class="hint" id="rulehint">บิทในช่วง 3 นาทีสุดท้าย ระบบต่อเวลาให้อีก 3 นาที · ราคาและเวลาแก้ไม่ได้หลังลง</div></section>
       <section class="ns"><h2><span class="nn" data-s="5">5</span>การจัดส่ง</h2>
         <div class="two2"><div class="field"><label for="ship">ค่าจัดส่ง (บาท)</label><input id="ship" type="number" inputmode="numeric" min="0" max="1000" value="100"><div class="nchips" id="schips"><button type="button" data-v="50">ส่งปกติ 50</button><button type="button" data-v="100">EMS 100</button><button type="button" data-v="0">รับเอง 0</button></div></div>
           <div class="field"><label for="remote">พื้นที่ห่างไกลเพิ่ม (บาท)</label><input id="remote" type="number" inputmode="numeric" min="0" max="1000" value="30"></div></div>
@@ -78,7 +78,7 @@ function setType(t) {
   document.querySelectorAll('[data-t]').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
   $('#startL').textContent = f ? 'ราคาขาย (ลงท้ายด้วย 0)' : 'ราคาเริ่มต้น (ลงท้ายด้วย 0)';
   $('#endL').textContent = f ? 'ลงขายถึงวันที่ (ไม่มีคนซื้อ จะหมดอายุ)' : 'ปิดประมูลเมื่อ';
-  $('#rulehint').textContent = f ? 'คนแรกที่กดซื้อได้งานไปเลย ต้องโอนภายใน 24 ชั่วโมง ถ้าไม่โอนงานจะกลับมาขายต่อ · แก้ราคาได้จนกว่าจะมีคนซื้อ' : 'บิทในช่วง 5 นาทีสุดท้าย ระบบต่อเวลาให้อีก 5 นาที · ราคาและเวลาแก้ไม่ได้หลังลง';
+  $('#rulehint').textContent = f ? 'คนแรกที่กดซื้อได้งานไปเลย ต้องโอนภายใน 24 ชั่วโมง ถ้าไม่โอนงานจะกลับมาขายต่อ · แก้ราคาได้จนกว่าจะมีคนซื้อ' : 'บิทในช่วง 3 นาทีสุดท้าย ระบบต่อเวลาให้อีก 3 นาที · ราคาและเวลาแก้ไม่ได้หลังลง';
   $('#advwrap').hidden = f;
   $('#go').textContent = $('#go2').textContent = f ? 'ลงขาย' : 'เปิดประมูล';
   $('#h1').textContent = f ? 'ลงขายงานราคาคงที่' : 'ลงงานใหม่';
