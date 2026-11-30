@@ -44,7 +44,7 @@
 <script src="/vendor/qrcode.js"></script>
 <script src="/app.js"></script>
 <script>
-const id = ((/^\/art\/([a-f0-9]{8})/.exec(location.pathname)) || [])[1] || '';
+const id = ((/^\/art\/((?:[0-9a-z]{12}|[a-f0-9]{8}))/.exec(location.pathname)) || [])[1] || '';
 let a = null, me = { user: null }, amount = 0, payKey = '', remote = false, busy = false;
 
 const loginUrl = () => '/login?next=' + encodeURIComponent(location.pathname + location.search);

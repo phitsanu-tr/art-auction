@@ -72,3 +72,20 @@ test('seller ship stats are recorded when an order ships', async () => {
   const card = (await call(null, 'GET', `/api/auctions/${id}?full=1`)).json.seller;
   assert.ok(card.ship && card.ship.n === 1);
 });
+
+test('new works get a 12-character link; old 8-character links still load', async () => {
+  const { newWorkId } = require('../lib/auctions');
+  assert.match(newWorkId(), /^[0-9a-z]{12}$/);
+  assert.ok(newWorkId(Date.now() + 5000).slice(0, 6) >= newWorkId().slice(0, 6), 'time prefix grows');
+  const seller = await login('pgSeller3');
+  await call(seller, 'POST', '/api/me', { sellerName: 'ร้านลิงก์', promptpay: '0812345678' });
+  const c = await call(seller, 'POST', '/api/auctions', { title: 'งานลิงก์ใหม่', startPrice: 100, endsAt: Date.now() + 3_600_000, images: [img()] });
+  assert.strictEqual(c.status, 201);
+  assert.match(c.json.id, /^[0-9a-z]{12}$/);
+  assert.strictEqual((await call(null, 'GET', `/api/auctions/${c.json.id}`)).status, 200);
+  const old = { ...(await store.getJSON('auction:' + c.json.id)), id: 'abcdef12' };
+  await store.setJSON('auction:abcdef12', old);
+  assert.strictEqual((await call(null, 'GET', '/api/auctions/abcdef12')).status, 200);
+  const page = await fetch(`${base}/art/${c.json.id}`);
+  assert.strictEqual(page.status, 200);
+});

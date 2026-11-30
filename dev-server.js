@@ -12,10 +12,10 @@ const routes = [
   [/^\/api\/share$/, null, './api/share.js'],
   [/^\/api\/img$/, null, './api/img.js'],
   [/^\/api\/auctions$/, null, './api/auctions/index.js'],
-  [/^\/api\/auctions\/([a-f0-9]{8})$/, 'id', './api/auctions/[id]/index.js'],
-  [/^\/api\/auctions\/([a-f0-9]{8})\/bid$/, 'id', './api/auctions/[id]/bid.js'],
-  [/^\/api\/auctions\/([a-f0-9]{8})\/pay$/, 'id', './api/auctions/[id]/pay.js'],
-  [/^\/api\/auctions\/([a-f0-9]{8})\/confirm$/, 'id', './api/auctions/[id]/confirm.js'],
+  [/^\/api\/auctions\/((?:[0-9a-z]{12}|[a-f0-9]{8}))$/, 'id', './api/auctions/[id]/index.js'],
+  [/^\/api\/auctions\/((?:[0-9a-z]{12}|[a-f0-9]{8}))\/bid$/, 'id', './api/auctions/[id]/bid.js'],
+  [/^\/api\/auctions\/((?:[0-9a-z]{12}|[a-f0-9]{8}))\/pay$/, 'id', './api/auctions/[id]/pay.js'],
+  [/^\/api\/auctions\/((?:[0-9a-z]{12}|[a-f0-9]{8}))\/confirm$/, 'id', './api/auctions/[id]/confirm.js'],
 ];
 
 const MIME = {
@@ -39,7 +39,7 @@ function createServer() {
       res.statusCode = 404;
       return res.end('{"error":"not found"}');
     }
-    if (/^\/art\/[a-f0-9]{8}\/edit$/.test(p)) { res.setHeader('Content-Type', MIME['.html']); return fs.createReadStream(path.join(__dirname, 'public', 'edit.html')).pipe(res); }
+    if (/^\/art\/(?:[0-9a-z]{12}|[a-f0-9]{8})\/edit$/.test(p)) { res.setHeader('Content-Type', MIME['.html']); return fs.createReadStream(path.join(__dirname, 'public', 'edit.html')).pipe(res); }
     if (/^\/account\/[a-z]+$/.test(p)) { res.setHeader('Content-Type', MIME['.html']); return fs.createReadStream(path.join(__dirname, 'public', 'account.html')).pipe(res); }
     const pretty = /^\/art\/([^/]+)$/.exec(p) || /^\/artist\/([a-f0-9]+)$/.exec(p) || /^\/@([^/]+)$/.exec(p);
     if (pretty) {

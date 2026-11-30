@@ -12,7 +12,7 @@ const readPage = (name) => fs.readFileSync(path.join(process.cwd(), 'public', na
 module.exports = async (req, res) => {
   const q = new URL(req.url, 'http://x').searchParams;
   const base = process.env.BASE_URL || `https://${req.headers.host}`;
-  const id = (/^[a-f0-9]{8}/.exec(String(q.get('slug') || q.get('id') || '')) || [''])[0];
+  const id = (/^(?:[0-9a-z]{12}|[a-f0-9]{8})/.exec(String(q.get('slug') || q.get('id') || '')) || [''])[0];
   const key = String(q.get('k') || '').replace(/[^a-f0-9]/g, '').slice(0, 10);
   const handle = String(q.get('h') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24);
   const staticName = ['index', 'how', 'about', 'artists'].includes(q.get('page')) ? q.get('page') : '';

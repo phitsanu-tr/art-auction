@@ -59,7 +59,7 @@
 <script src="/app.js"></script>
 <script>
 $('#cat').innerHTML = catOptions();
-const id = ((/^\/art\/([a-f0-9]{8})\/edit/.exec(location.pathname)) || [])[1] || '';
+const id = ((/^\/art\/((?:[0-9a-z]{12}|[a-f0-9]{8}))\/edit/.exec(location.pathname)) || [])[1] || '';
 (async () => {
   const hp = renderHeader(); renderFooter(); const me = await hp;
   const gate = $('#gate');
