@@ -460,22 +460,18 @@ async function printLabel(x) {
   const w = window.open('', '_blank'); if (!w) return showMsg($('#admsg'), 'เบราว์เซอร์บล็อกหน้าต่างพิมพ์ กรุณาอนุญาตป๊อปอัป', 'err');
   let sd = {}; try { sd = (await api('/api/hub', { op: 'sender-get' })).sender || {}; } catch (e) { /* label still prints with name only */ }
   const from = esc(sd.name || (a.seller ? a.seller.name : a.sellerName || ''));
-  const fromExtra = (sd.phone ? '<br>โทร ' + esc(sd.phone) : '') + (sd.line ? '<br>' + esc(sd.line) : '');
   w.document.write(`<!doctype html><html lang="th"><head><meta charset="utf-8"><title>ใบปะหน้า ${esc(ref)}</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700&display=swap" rel="stylesheet">
 <style>@page{size:100mm 150mm;margin:0}*{box-sizing:border-box;margin:0}html,body{background:#fff}body{font-family:'Noto Sans Thai',sans-serif;color:#000}
 .lb{width:100mm;height:150mm;padding:5mm;display:flex;flex-direction:column;page-break-after:always;border:.4mm solid #000}
 .hd{display:flex;justify-content:space-between;align-items:center;border-bottom:1mm solid #000;padding-bottom:3mm}.logo{display:flex;align-items:center;gap:2mm;font-weight:700;font-size:6mm}.logo i{width:8mm;height:8mm;border-radius:2mm;background:#000;color:#fff;font:700 5mm/8mm 'Noto Sans Thai';text-align:center;font-style:normal}
-.tag{font-size:3mm;text-align:right;line-height:1.3}.to small{background:#000;color:#fff;padding:.5mm 2mm;border-radius:1mm;font-size:3.2mm;font-weight:700}.to{margin-top:4mm}
-.nm{font-size:6.6mm;font-weight:700;margin-top:2mm;line-height:1.2}.ph{font-size:5mm;font-weight:700}.ad{font-size:4.5mm;line-height:1.45;margin-top:2mm}
-.zip{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end}.zb{border:.6mm solid #000;border-radius:1.5mm;padding:1.5mm 3mm}.zb small{display:block;font-size:3mm}.zb b{font-size:9mm;letter-spacing:1.6mm}
-
-.from{border-top:.5mm dashed #000;margin-top:3mm;padding-top:2.5mm;font-size:3.3mm;line-height:1.4;display:flex;justify-content:space-between;gap:2mm}.from b{font-size:3.7mm}.ft{font-size:2.6mm;text-align:center;margin-top:2mm;color:#333}</style></head><body>
+.tag{font-size:3mm;text-align:right;line-height:1.3}.to{margin-top:7mm}.to>small{background:#000;color:#fff;padding:.5mm 2mm;border-radius:1mm;font-size:3.2mm;font-weight:700}
+.nm{font-size:8mm;font-weight:700;margin-top:3mm;line-height:1.2}.ph{font-size:5.8mm;font-weight:700;margin-top:.5mm}.ad{font-size:5.5mm;line-height:1.5;margin-top:3.5mm}
+.zb{display:inline-block;border:.4mm solid #000;border-radius:1.4mm;padding:.8mm 2.6mm;margin-top:4mm;font-size:5.4mm;font-weight:700;letter-spacing:.8mm}.zb small{font-size:2.8mm;font-weight:400;letter-spacing:0;margin-right:2mm}
+.from{border-top:.5mm dashed #000;margin-top:auto;padding-top:2.5mm;font-size:3.4mm;line-height:1.45}.from small{background:#000;color:#fff;padding:.3mm 1.6mm;border-radius:.8mm;font-weight:700}.from b{font-size:3.9mm}.nt{margin-top:2mm;font-size:2.9mm}</style></head><body>
 <div class="lb"><div class="hd"><div class="logo"><i>S</i>${esc(SITE_NAME)}</div><div class="tag">จากมือศิลปิน ถึงมือคุณ<br>อ้างอิง ${esc(ref)}</div></div>
-<div class="to"><small>ส่งถึง</small><div class="nm">${esc(x.name)}</div><div class="ph">โทร ${esc(x.phone)}</div><div class="ad">${esc(x.line)} ${esc(x.province)}</div></div>
-<div class="zip"><div class="zb"><small>รหัสไปรษณีย์</small><b>${esc(x.zip)}</b></div></div>
-<div class="from"><div><small>ผู้ส่ง</small><br><b>${from}</b>${fromExtra}${fromExtra ? '' : '<br>สินค้า: งานศิลปะ/งานคราฟต์'}</div><div style="text-align:right;font-size:3mm">ระวังแตกหักง่าย<br>กรุณาถ่ายวิดีโอตอนเปิดกล่อง</div></div>
-<div class="ft">ใบปะหน้านี้สร้างจาก ${esc(SITE_NAME)} · ข้อมูลที่อยู่ใช้เพื่อการจัดส่งเท่านั้น</div></div></body></html>`);
+<div class="to"><small>ส่งถึง</small><div class="nm">${esc(x.name)}</div><div class="ph">โทร ${esc(x.phone)}</div><div class="ad">${esc(x.line)} ${esc(x.province)}</div><div class="zb"><small>รหัสไปรษณีย์</small>${esc(x.zip)}</div></div>
+<div class="from"><small>ผู้ส่ง</small><br><b>${from}</b>${sd.phone ? ' · โทร ' + esc(sd.phone) : ''}${sd.line ? '<br>' + esc(sd.line) : ''}<div class="nt">ระวังแตกหักง่าย · กรุณาถ่ายวิดีโอตอนเปิดกล่อง</div></div></div></body></html>`);
   w.document.close();
   const go = () => { try { w.focus(); w.print(); } catch (e) {} };
   (w.document.fonts && w.document.fonts.ready ? Promise.race([w.document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]) : Promise.resolve()).then(() => setTimeout(go, 200));
