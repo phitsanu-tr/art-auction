@@ -28,7 +28,11 @@
         <div class="field"><label for="title">ชื่อผลงาน</label><input id="title" type="text" maxlength="80" autocomplete="off"></div>
         <div class="two2"><div class="field"><label for="cat">หมวดงาน</label><select id="cat"></select></div>
           <div class="field"><label for="size">ขนาด (ไม่บังคับ)</label><input id="size" type="text" maxlength="60" placeholder="เช่น 30 × 40 ซม."></div></div>
-        <details class="xadv"><summary>เพิ่มวัสดุและแหล่งที่มา (ไม่บังคับ)</summary><div class="two2"><div class="field"><label for="material">วัสดุ (ไม่บังคับ)</label><input id="material" type="text" maxlength="60" placeholder="เช่น สีน้ำมันบนผ้าใบ, แก้วทะเล"></div>
+        <div class="two2"><div class="field"><label for="kind">ประเภทงาน (ไม่บังคับ)</label><select id="kind"><option value="">เลือกประเภทงาน</option><option value="original">ผลงานต้นฉบับ ชิ้นเดียว</option><option value="edition">งานพิมพ์/จำกัดจำนวน (Edition)</option><option value="reproduction">งานผลิตซ้ำ/สำเนา</option></select></div>
+          <div class="field"><label for="cond">สภาพ (ไม่บังคับ)</label><select id="cond"><option value="">เลือกสภาพ</option><option value="new">ใหม่ ไม่เคยใช้</option><option value="likenew">สภาพดีมาก</option><option value="used">มือสอง มีร่องรอยใช้งาน</option></select></div></div>
+        <details class="xadv"><summary>เพิ่มเทคนิค ปีที่ทำ วัสดุ แหล่งที่มา (ไม่บังคับ)</summary><div class="two2"><div class="field"><label for="tech">เทคนิค (ไม่บังคับ)</label><input id="tech" type="text" maxlength="60" placeholder="เช่น เจียรมือ, สีน้ำ"></div>
+          <div class="field"><label for="year">ปีที่ทำ (พ.ศ. หรือ ค.ศ.)</label><input id="year" type="text" inputmode="numeric" maxlength="4" placeholder="เช่น 2569"></div></div>
+          <div class="two2"><div class="field"><label for="material">วัสดุ (ไม่บังคับ)</label><input id="material" type="text" maxlength="60" placeholder="เช่น สีน้ำมันบนผ้าใบ, แก้วทะเล"></div>
           <div class="field"><label for="origin">แหล่งที่มา (ไม่บังคับ)</label><input id="origin" type="text" maxlength="60" placeholder="เช่น หาดหัวหิน, เชียงใหม่"></div></div>
         </details>
         <div class="field"><label for="desc">เรื่องราวของงาน</label><textarea id="desc" maxlength="1000" placeholder="เล่าที่มา แรงบันดาลใจ วิธีทำ งานที่มีเรื่องเล่ามักได้รับความสนใจมากกว่า"></textarea><div class="hint"><span id="dc">0</span>/1000</div></div></section>
@@ -43,7 +47,8 @@
         <div class="hint" id="rulehint">บิทในช่วง 5 นาทีสุดท้าย ระบบต่อเวลาให้อีก 5 นาที · ราคาและเวลาแก้ไม่ได้หลังลง</div></section>
       <section class="ns"><h2><span class="nn" data-s="5">5</span>การจัดส่ง</h2>
         <div class="two2"><div class="field"><label for="ship">ค่าจัดส่ง (บาท)</label><input id="ship" type="number" inputmode="numeric" min="0" max="1000" value="100"><div class="nchips" id="schips"><button type="button" data-v="50">ส่งปกติ 50</button><button type="button" data-v="100">EMS 100</button><button type="button" data-v="0">รับเอง 0</button></div></div>
-          <div class="field"><label for="remote">พื้นที่ห่างไกลเพิ่ม (บาท)</label><input id="remote" type="number" inputmode="numeric" min="0" max="1000" value="30"></div></div></section>
+          <div class="field"><label for="remote">พื้นที่ห่างไกลเพิ่ม (บาท)</label><input id="remote" type="number" inputmode="numeric" min="0" max="1000" value="30"></div></div>
+        <div class="field"><label for="shipd">ส่งของภายใน (หลังศิลปินยืนยันรับเงิน)</label><select id="shipd"><option value="">ไม่ระบุ</option><option value="1">ภายใน 1 วัน</option><option value="2">ภายใน 2 วัน</option><option value="3">ภายใน 3 วัน</option><option value="5">ภายใน 5 วัน</option><option value="7">ภายใน 7 วัน</option></select></div></section>
     </div>
     <aside class="nprev" id="nprev">
       <div class="muted">ตัวอย่างที่ผู้ซื้อจะเห็น</div>
@@ -150,7 +155,7 @@ function sync() {
     try {
       const r = await api('/api/auctions', {
         type: saleType, price: Number($('#start').value), startPrice: Number($('#start').value), title: $('#title').value, category: $('#cat').value, desc: $('#desc').value,
-        size: $('#size').value, material: $('#material').value, origin: $('#origin').value,
+        size: $('#size').value, material: $('#material').value, origin: $('#origin').value, kind: $('#kind').value, condition: $('#cond').value, technique: $('#tech').value, year: $('#year').value, shipDays: $('#shipd') ? $('#shipd').value : '',
         buyNow: isFixed() ? undefined : ($('#buynow').value ? Number($('#buynow').value) : undefined), afterFirstBid: !isFixed() && $('#afb').checked, runHours: Number($('#runh').value),
         endsAt: new Date($('#end').value).getTime(), shipping: Number($('#ship').value), remoteExtra: Number($('#remote').value), images,
       });

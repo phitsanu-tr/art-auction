@@ -28,6 +28,9 @@
       <div class="field"><label for="desc">รายละเอียด (ขนาด วัสดุ กรอบ ฯลฯ)</label><textarea id="desc" maxlength="1000"></textarea></div>
       <div class="two"><div class="field"><label for="size">ขนาด (ไม่บังคับ)</label><input id="size" type="text" maxlength="60"></div><div class="field"><label for="material">วัสดุ (ไม่บังคับ)</label><input id="material" type="text" maxlength="60"></div></div>
       <div class="field"><label for="origin">แหล่งที่มา (ไม่บังคับ)</label><input id="origin" type="text" maxlength="60"></div>
+      <div class="two"><div class="field"><label for="kind">ประเภทงาน</label><select id="kind"><option value="">เลือกประเภทงาน</option><option value="original">ผลงานต้นฉบับ ชิ้นเดียว</option><option value="edition">งานพิมพ์/จำกัดจำนวน (Edition)</option><option value="reproduction">งานผลิตซ้ำ/สำเนา</option></select></div><div class="field"><label for="cond">สภาพ</label><select id="cond"><option value="">เลือกสภาพ</option><option value="new">ใหม่ ไม่เคยใช้</option><option value="likenew">สภาพดีมาก</option><option value="used">มือสอง มีร่องรอยใช้งาน</option></select></div></div>
+      <div class="two"><div class="field"><label for="tech">เทคนิค</label><input id="tech" type="text" maxlength="60"></div><div class="field"><label for="year">ปีที่ทำ</label><input id="year" type="text" inputmode="numeric" maxlength="4"></div></div>
+      <div class="field"><label for="shipd">ระยะเวลาส่งของ</label><select id="shipd"><option value="">ไม่ระบุ</option><option value="1">ภายใน 1 วัน</option><option value="2">ภายใน 2 วัน</option><option value="3">ภายใน 3 วัน</option><option value="5">ภายใน 5 วัน</option><option value="7">ภายใน 7 วัน</option></select></div>
       <div class="field" id="priceRow" hidden><label for="price">ราคาขาย (ลงท้ายด้วย 0)</label><input id="price" type="number" step="10" min="10"></div>
       <details class="xadv" id="advRow" hidden open><summary>ราคาซื้อเลย และการนับเวลา</summary>
         <div class="field"><label for="buynow">ราคาซื้อเลย (ลงท้ายด้วย 0, เว้นว่างเพื่อไม่มี)</label><input id="buynow" type="number" inputmode="numeric" step="10" min="30"></div>
@@ -74,7 +77,7 @@ const id = ((/^\/art\/([a-f0-9]{8})\/edit/.exec(location.pathname)) || [])[1] ||
     $('#newp').innerHTML = added.map((s) => `<img alt="" src="${s}">`).join('');
   };
   if (hasBids) {
-    $('#mode').textContent = `มีคนบิท ${a.bidCount} ครั้งแล้ว จึงแก้ชื่อ รูป ราคา และเวลาไม่ได้ เพิ่มได้เฉพาะข้อความต่อท้ายรายละเอียด`;
+    $('#mode').textContent = `มีคนบิท ${a.bidCount} ครั้งแล้ว จึงแก้ชื่อ รูป ราคา และเวลาไม่ได้ เพิ่มได้เฉพาะข้อความต่อท้ายรายละเอียด ข้อความที่เพิ่มจะแสดงเป็น "ประวัติการแก้ไข" ให้ผู้บิทเห็นพร้อมเวลา`;
     $('#full').hidden = true; $('#append').hidden = false; $('#curdesc').textContent = a.desc || '(ยังไม่มีรายละเอียด)';
   } else {
     const fixed = a.type === 'fixed';
@@ -82,7 +85,7 @@ const id = ((/^\/art\/([a-f0-9]{8})\/edit/.exec(location.pathname)) || [])[1] ||
     if (fixed) { $('#priceRow').hidden = false; $('#price').value = a.current; }
     else { $('#advRow').hidden = false; $('#buynow').value = a.buyNow || ''; $('#afb').checked = !!a.afterFirstBid; $('#runh').value = String(a.runMs ? a.runMs / 36e5 : 48); $('#runh').hidden = !a.afterFirstBid; $('#afb').onchange = () => { $('#runh').hidden = !$('#afb').checked; }; }
     $('#title').value = a.title; $('#cat').value = a.category || 'animals'; $('#desc').value = a.desc || '';
-    $('#size').value = a.size || ''; $('#material').value = a.material || ''; $('#origin').value = a.origin || '';
+    $('#size').value = a.size || ''; $('#material').value = a.material || ''; $('#origin').value = a.origin || ''; $('#kind').value = a.kind || ''; $('#cond').value = a.condition || ''; $('#tech').value = a.technique || ''; $('#year').value = a.year || ''; $('#shipd').value = a.shipDays || '';
     drawPhotos();
     $('#del').hidden = false; $('#delnote').hidden = false;
   }
@@ -98,7 +101,7 @@ const id = ((/^\/art\/([a-f0-9]{8})\/edit/.exec(location.pathname)) || [])[1] ||
     const btn = $('#go'); btn.disabled = true;
     try {
       const body = hasBids ? { appendDesc: $('#extra').value }
-        : { title: $('#title').value, category: $('#cat').value, desc: $('#desc').value, size: $('#size').value, material: $('#material').value, origin: $('#origin').value, keep: a.images.map((_, i) => i).filter((i) => !off.has(i)), add: added };
+        : { title: $('#title').value, category: $('#cat').value, desc: $('#desc').value, size: $('#size').value, material: $('#material').value, origin: $('#origin').value, kind: $('#kind').value, condition: $('#cond').value, technique: $('#tech').value, year: $('#year').value, shipDays: $('#shipd').value, keep: a.images.map((_, i) => i).filter((i) => !off.has(i)), add: added };
       if (a.type === 'fixed' && !hasBids) body.price = Number($('#price').value);
       if (a.type !== 'fixed' && !hasBids) { body.buyNow = $('#buynow').value ? Number($('#buynow').value) : null; body.afterFirstBid = $('#afb').checked; body.runHours = Number($('#runh').value); }
       await api('/api/auctions/' + a.id, body, 'PUT');

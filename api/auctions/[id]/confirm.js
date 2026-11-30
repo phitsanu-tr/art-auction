@@ -41,6 +41,7 @@ module.exports = wrap(async (req, res) => {
       const t = String(b.tracking || '').trim().slice(0, 40);
       if (!t) throw fail(400, 'กรุณาใส่เลขพัสดุ');
       p.tracking = t; p.shippedAt = now;
+      if (p.confirmedAt) await store.withLock('shipstat:' + cur.sellerId, async () => { const r = (await store.getJSON('shipstat:' + cur.sellerId)) || { n: 0, ms: 0 }; r.n += 1; r.ms += Math.max(0, now - p.confirmedAt); await store.setJSON('shipstat:' + cur.sellerId, r); });
     } else {
       throw fail(400, 'คำสั่งไม่ถูกต้อง');
     }

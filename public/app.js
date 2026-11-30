@@ -41,6 +41,18 @@ function fmtLeft(ms) {
   const ss = String(s % 60).padStart(2, '0');
   return (d ? d + ' วัน ' : '') + `${hh}:${mm}:${ss}`;
 }
+// "2 นาทีที่แล้ว", "เมื่อวาน 21:40", "3 วันก่อน" (uses the server-synced clock when the page has one)
+function fmtAgo(t) {
+  const now = typeof nowMs === 'function' ? nowMs() : Date.now(), d = Math.max(0, now - t), m = Math.floor(d / 60000);
+  if (m < 1) return 'เมื่อสักครู่';
+  if (m < 60) return m + ' นาทีที่แล้ว';
+  if (m < 1440) return Math.floor(m / 60) + ' ชั่วโมงที่แล้ว';
+  const day = (x) => { const y = new Date(x); return Date.UTC(y.getFullYear(), y.getMonth(), y.getDate()); };
+  const days = Math.round((day(now) - day(t)) / 864e5);
+  if (days === 1) return 'เมื่อวาน ' + new Date(t).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+  if (days < 7) return days + ' วันก่อน';
+  return new Date(t).toLocaleDateString('th-TH', { dateStyle: 'medium' });
+}
 const fmtDate = (t) => new Date(t).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
 
 // The header is drawn at once (nav links are static); only the login area waits for /api/me.
