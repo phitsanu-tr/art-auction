@@ -38,10 +38,11 @@ module.exports = wrap(async (req, res) => {
       if (cur.type === 'fixed') require('../../../lib/rules').relist(cur, now); // back on sale
     } else if (action === 'shipped') {
       if (p.status !== 'confirmed') throw fail(400, 'ต้องยืนยันรับเงินก่อน');
+      if (p.addrRequired && !p.addressAt) throw fail(400, 'ผู้ซื้อยังไม่ได้กรอกที่อยู่จัดส่ง');
       const t = String(b.tracking || '').trim().slice(0, 40);
       if (!t) throw fail(400, 'กรุณาใส่เลขพัสดุ');
       p.tracking = t; p.shippedAt = now;
-      if (p.confirmedAt) await store.withLock('shipstat:' + cur.sellerId, async () => { const r = (await store.getJSON('shipstat:' + cur.sellerId)) || { n: 0, ms: 0 }; r.n += 1; r.ms += Math.max(0, now - p.confirmedAt); await store.setJSON('shipstat:' + cur.sellerId, r); });
+      if (p.confirmedAt) await store.withLock('shipstat:' + cur.sellerId, async () => { const r = (await store.getJSON('shipstat:' + cur.sellerId)) || { n: 0, ms: 0 }; r.n += 1; r.ms += Math.max(0, now - Math.max(p.confirmedAt, p.addressAt || 0)); await store.setJSON('shipstat:' + cur.sellerId, r); });
     } else {
       throw fail(400, 'คำสั่งไม่ถูกต้อง');
     }

@@ -111,6 +111,12 @@ test('full auction flow: create, bid, close, pay, confirm, ship', async () => {
   assert.strictEqual((await call(buyer, 'POST', `/api/auctions/${id}/confirm`, { action: 'received' })).status, 403);
   assert.strictEqual((await call(seller, 'POST', `/api/auctions/${id}/confirm`, { action: 'shipped', tracking: 'TH123' })).status, 400);
   assert.strictEqual((await call(seller, 'POST', `/api/auctions/${id}/confirm`, { action: 'received' })).status, 200);
+  // shipping is blocked until the buyer gives an address; the seller cannot read it before confirming (here already confirmed) and strangers never can
+  assert.strictEqual((await call(seller, 'POST', `/api/auctions/${id}/confirm`, { action: 'shipped', tracking: 'TH123' })).status, 400);
+  assert.strictEqual((await call(seller, 'GET', `/api/auctions/${id}/pay?addr=1`)).json.address, null);
+  assert.strictEqual((await call(seller, 'POST', `/api/auctions/${id}/pay`, { action: 'address', name: 'ผู้ซื้อ ทดสอบ', phone: '0812345678', line: '99/9 ซอยทดสอบ แขวงทดสอบ เขตทดสอบ', province: 'กรุงเทพมหานคร', zip: '10110' })).status, 403);
+  assert.strictEqual((await call(rival, 'POST', `/api/auctions/${id}/pay`, { action: 'address', name: 'ผู้ซื้อ ทดสอบ', phone: '0812345678', line: '99/9 ซอยทดสอบ แขวงทดสอบ เขตทดสอบ', province: 'กรุงเทพมหานคร', zip: '10110' })).status, 200);
+  assert.strictEqual((await call(seller, 'GET', `/api/auctions/${id}/pay?addr=1`)).json.address.zip, '10110');
   r = await call(seller, 'POST', `/api/auctions/${id}/confirm`, { action: 'shipped', tracking: 'TH123' });
   assert.strictEqual(r.json.payment.tracking, 'TH123');
 });

@@ -308,7 +308,7 @@ function slipCheck(p) {
 async function renderPay() {
   const box = $('#paybox');
   if (a.status !== 'closed' || !a.payment) { box.innerHTML = ''; payKey = ''; return; }
-  const key = a.payment.status + '|' + (a.payment.tracking || '') + '|' + (nowMs() >= a.payment.deadline) + '|' + (a.payment.receivedAt || 0) + '|' + (a.dispute ? a.dispute.status + (a.dispute.reply ? 'r' : '') : '') + '|' + (a.review ? 1 : 0);
+  const key = a.payment.status + '|' + (a.payment.tracking || '') + '|' + (nowMs() >= a.payment.deadline) + '|' + (a.payment.receivedAt || 0) + '|' + (a.dispute ? a.dispute.status + (a.dispute.reply ? 'r' : '') : '') + '|' + (a.review ? 1 : 0) + '|' + (a.payment.addressAt || 0);
   if (key === payKey && !document.hidden) return; // don't wipe a form the user is filling in
   payKey = key;
   const p = a.payment;
@@ -319,6 +319,7 @@ async function renderPay() {
       ${p.status === 'confirmed' ? '<div class="ok">ศิลปินยืนยันรับเงินแล้ว</div>' : ''}
       ${p.status === 'unpaid' ? '<div class="err">รายการนี้ถูกบันทึกว่าไม่ได้ชำระเงิน</div>' : ''}
       ${steps(p)}</div>`;
+    box.querySelector('.pane').insertAdjacentHTML('afterend', '<div id="adrbox"></div>'); renderAddr();
     box.insertAdjacentHTML('beforeend', afterSale(p)); bindAfter();
     box.insertAdjacentHTML('beforeend', careBox());
   } else if (a.isSeller) {
@@ -334,9 +335,11 @@ async function renderPay() {
       ${hasSlip ? `<div><label>สลิปที่ผู้ชนะแนบ (ยอดที่แจ้ง ${bahtX(p.amount)})</label><a href="/api/img?id=${esc(a.id)}&slip=1" target="_blank" rel="noopener"><img alt="สลิป" style="max-width:240px;border-radius:12px;border:1px solid var(--line)" src="/api/img?id=${esc(a.id)}&slip=1"></a></div>` : ''}
       <div id="smsg" hidden></div>
       ${p.status === 'reported' ? '<button class="btn" id="b-received">ได้รับเงินแล้ว</button>' : ''}
-      ${p.status === 'confirmed' && !p.tracking ? `<div class="field"><label for="trk">เลขพัสดุ</label><input id="trk" type="text" maxlength="40"></div><button class="btn" id="b-shipped">บันทึกการส่งของ</button>` : ''}
+      ${p.status === 'confirmed' && !p.tracking && p.addrRequired && !p.addressAt ? '<div class="note">ใส่เลขพัสดุได้หลังผู้ซื้อกรอกที่อยู่จัดส่ง</div>' : ''}
+      ${p.status === 'confirmed' && !p.tracking && !(p.addrRequired && !p.addressAt) ? `<div class="field"><label for="trk">เลขพัสดุ</label><input id="trk" type="text" maxlength="40"></div><button class="btn" id="b-shipped">บันทึกการส่งของ</button>` : ''}
       ${['awaiting', 'reported'].includes(p.status) && overdue ? '<button class="btn warn" id="b-unpaid">ผู้ชนะไม่จ่าย (เกินกำหนดแล้ว)</button>' : ''}
       <div class="note">ถ้าบันทึกว่าไม่จ่าย ระบบจะจำกัดสิทธิ์บิทของผู้ซื้อเมื่อเกิดซ้ำ 2 ครั้ง</div></div>`;
+    box.querySelector('.pane').insertAdjacentHTML('beforeend', '<div id="adrbox"></div>'); renderAddr();
     for (const act of ['received', 'unpaid', 'shipped']) {
       const b = $('#b-' + act);
       if (b) b.onclick = () => sellerAct(act);
@@ -395,6 +398,86 @@ function bindAfter() {
   on('#b-rv', () => post({ action: 'review', stars, text: $('#rvt').value }, '#rmsg'));
 }
 
+let addrEdit = false;
+const ADR_STEPS = (p) => {
+  const paid = ['reported', 'confirmed'].includes(p.status), has = !!p.addressAt, sent = !!p.tracking;
+  const c = [paid ? 'd' : 'n', paid ? (has ? 'd' : 'n') : '', sent ? 'd' : (paid && has ? 'n' : '')];
+  return '<div class="stp">' + ['โอนเงิน', 'แจ้งที่อยู่', 'ศิลปินส่งของ'].map((t, i) => `<div class="${c[i]}"><b>${c[i] === 'd' ? '✓' : i + 1}</b>${t}</div>`).join('') + '</div>';
+};
+const adrText = (r) => `${r.name} · ${r.phone}\n${r.line}\n${r.province} ${r.zip}`;
+async function renderAddr() {
+  const el = $('#adrbox'); if (!el || !a || !a.payment) return;
+  const p = a.payment;
+  if (!p.addrRequired) { el.remove(); return; } // orders made before this feature
+  try {
+    if (a.isWinner && ['reported', 'confirmed'].includes(p.status)) {
+      const r = await api(`/api/auctions/${id}/pay?addr=1`);
+      if (!$('#adrbox')) return;
+      const cur = r.address, v = cur || r.saved || {};
+      const locked = !!p.tracking;
+      if (cur && !addrEdit) {
+        el.innerHTML = `<div class="adrc">${ADR_STEPS(p)}<h3>ที่อยู่จัดส่งของคุณ</h3><div class="adrbox">${esc(cur.name)} · ${esc(cur.phone)}<br>${esc(cur.line)}<br>${esc(cur.province)} ${esc(cur.zip)}</div>${locked ? '<div class="note">ศิลปินส่งของแล้ว แก้ที่อยู่ไม่ได้</div>' : '<button class="btn o" id="adr-edit" type="button">แก้ไขที่อยู่</button>'}</div>`;
+        const eb = $('#adr-edit'); if (eb) eb.onclick = () => { addrEdit = true; renderAddr(); };
+        return;
+      }
+      const f = (k) => esc(v[k] || '');
+      el.innerHTML = `<div class="adrc">${ADR_STEPS(p)}<h3>${cur ? 'แก้ไขที่อยู่จัดส่ง' : 'ขั้นต่อไป: แจ้งที่อยู่จัดส่ง'}</h3><div class="sub">ศิลปินจะเห็นที่อยู่นี้หลังยืนยันว่าได้รับเงินแล้วเท่านั้น</div>
+        <div class="g2"><div class="field"><label for="ad-name">ชื่อผู้รับ</label><input id="ad-name" maxlength="60" autocomplete="name" value="${f('name')}"></div><div class="field"><label for="ad-phone">เบอร์โทร</label><input id="ad-phone" inputmode="tel" maxlength="14" autocomplete="tel" value="${f('phone')}"></div></div>
+        <div class="field"><label for="ad-line">ที่อยู่ (บ้านเลขที่ ซอย ถนน แขวง/ตำบล เขต/อำเภอ)</label><textarea id="ad-line" rows="2" maxlength="200" autocomplete="street-address">${f('line')}</textarea></div>
+        <div class="g2"><div class="field"><label for="ad-prov">จังหวัด</label><input id="ad-prov" maxlength="40" autocomplete="address-level1" value="${f('province')}"></div><div class="field"><label for="ad-zip">รหัสไปรษณีย์</label><input id="ad-zip" inputmode="numeric" maxlength="5" autocomplete="postal-code" value="${f('zip')}"></div></div>
+        <label class="chk"><input type="checkbox" id="ad-rem" ${r.saved || cur ? 'checked' : ''}> จำที่อยู่นี้ไว้ใช้ครั้งต่อไป</label>
+        <div class="note g">🔒 ที่อยู่ถูกลบอัตโนมัติหลังออเดอร์เสร็จสิ้น 90 วัน และใช้เพื่อการจัดส่งเท่านั้น</div>
+        <div id="admsg" hidden></div><button class="btn" id="adr-save" type="button">บันทึกที่อยู่</button>${cur ? '<button class="btn o" id="adr-cancel" type="button" style="margin-top:8px">ยกเลิก</button>' : '<div class="note w">ศิลปินจะส่งของหลังได้รับที่อยู่ กรุณากรอกภายใน 3 วันหลังโอน</div>'}</div>`;
+      const c = $('#adr-cancel'); if (c) c.onclick = () => { addrEdit = false; renderAddr(); };
+      $('#adr-save').onclick = async () => {
+        const btn = $('#adr-save'); btn.disabled = true;
+        try {
+          await api(`/api/auctions/${id}/pay`, { action: 'address', name: $('#ad-name').value, phone: $('#ad-phone').value, line: $('#ad-line').value, province: $('#ad-prov').value, zip: $('#ad-zip').value, remember: $('#ad-rem').checked });
+          addrEdit = false; await refresh(true);
+        } catch (e) { showMsg($('#admsg'), e.message, 'err'); btn.disabled = false; }
+      };
+    } else if (a.isSeller && p.status === 'confirmed') {
+      if (!p.addressAt) {
+        el.innerHTML = `<div class="adrc">${ADR_STEPS(p)}<h3>ที่อยู่จัดส่ง</h3><div class="note w">ผู้ซื้อยังไม่ได้กรอกที่อยู่</div><div id="admsg" hidden></div><button class="btn o" id="adr-nudge" type="button">🔔 ส่งเตือนผู้ซื้อให้กรอกที่อยู่</button></div>`;
+        $('#adr-nudge').onclick = async () => { try { await api(`/api/auctions/${id}/pay`, { action: 'nudge' }); showMsg($('#admsg'), 'ส่งเตือนผู้ซื้อแล้ว', 'ok'); } catch (e) { showMsg($('#admsg'), e.message, 'err'); } };
+        return;
+      }
+      const r = await api(`/api/auctions/${id}/pay?addr=1`);
+      if (!$('#adrbox')) return;
+      const x = r.address;
+      el.innerHTML = x ? `<div class="adrc">${ADR_STEPS(p)}<h3>ที่อยู่จัดส่ง</h3><div class="adrbox">${esc(x.name)} · ${esc(x.phone)}<br>${esc(x.line)}<br>${esc(x.province)} ${esc(x.zip)}</div>
+        <div class="row2b"><button class="btn o" id="adr-copy" type="button">คัดลอกที่อยู่</button><button class="btn" id="adr-print" type="button">🖨 พิมพ์ใบปะหน้า</button></div><div id="admsg" hidden></div></div>`
+        : `<div class="adrc">${ADR_STEPS(p)}<h3>ที่อยู่จัดส่ง</h3><div class="note">ที่อยู่ถูกลบตามระยะเวลาเก็บข้อมูลแล้ว</div></div>`;
+      if (x) {
+        $('#adr-copy').onclick = async () => { try { await navigator.clipboard.writeText(adrText(x)); showMsg($('#admsg'), 'คัดลอกแล้ว', 'ok'); } catch { showMsg($('#admsg'), 'คัดลอกไม่ได้ ลองเลือกข้อความเอง', 'err'); } };
+        $('#adr-print').onclick = () => printLabel(x);
+      }
+    } else el.remove();
+  } catch (e) { const m = $('#adrbox'); if (m) m.innerHTML = ''; }
+}
+async function printLabel(x) {
+  const ref = String(id).slice(-4).toUpperCase(); // short reference for the artist to match parcel and order; no link, no work name on the label
+  const w = window.open('', '_blank'); if (!w) return showMsg($('#admsg'), 'เบราว์เซอร์บล็อกหน้าต่างพิมพ์ กรุณาอนุญาตป๊อปอัป', 'err');
+  const from = esc(a.seller ? a.seller.name : a.sellerName || '');
+  w.document.write(`<!doctype html><html lang="th"><head><meta charset="utf-8"><title>ใบปะหน้า ${esc(ref)}</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700&display=swap" rel="stylesheet">
+<style>@page{size:100mm 150mm;margin:0}*{box-sizing:border-box;margin:0}html,body{background:#fff}body{font-family:'Noto Sans Thai',sans-serif;color:#000}
+.lb{width:100mm;height:150mm;padding:5mm;display:flex;flex-direction:column;page-break-after:always;border:.4mm solid #000}
+.hd{display:flex;justify-content:space-between;align-items:center;border-bottom:1mm solid #000;padding-bottom:3mm}.logo{display:flex;align-items:center;gap:2mm;font-weight:700;font-size:6mm}.logo i{width:8mm;height:8mm;border-radius:2mm;background:#000;color:#fff;font:700 5mm/8mm 'Noto Sans Thai';text-align:center;font-style:normal}
+.tag{font-size:3mm;text-align:right;line-height:1.3}.to small{background:#000;color:#fff;padding:.5mm 2mm;border-radius:1mm;font-size:3.2mm;font-weight:700}.to{margin-top:4mm}
+.nm{font-size:6.6mm;font-weight:700;margin-top:2mm;line-height:1.2}.ph{font-size:5mm;font-weight:700}.ad{font-size:4.5mm;line-height:1.45;margin-top:2mm}
+.zip{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end}.zb{border:.6mm solid #000;border-radius:1.5mm;padding:1.5mm 3mm}.zb small{display:block;font-size:3mm}.zb b{font-size:9mm;letter-spacing:1.6mm}
+
+.from{border-top:.5mm dashed #000;margin-top:3mm;padding-top:2.5mm;font-size:3.3mm;line-height:1.4;display:flex;justify-content:space-between;gap:2mm}.from b{font-size:3.7mm}.ft{font-size:2.6mm;text-align:center;margin-top:2mm;color:#333}</style></head><body>
+<div class="lb"><div class="hd"><div class="logo"><i>S</i>${esc(SITE_NAME)}</div><div class="tag">จากมือศิลปิน ถึงมือคุณ<br>อ้างอิง ${esc(ref)}</div></div>
+<div class="to"><small>ส่งถึง</small><div class="nm">${esc(x.name)}</div><div class="ph">โทร ${esc(x.phone)}</div><div class="ad">${esc(x.line)} ${esc(x.province)}</div></div>
+<div class="zip"><div class="zb"><small>รหัสไปรษณีย์</small><b>${esc(x.zip)}</b></div></div>
+<div class="from"><div><small>ผู้ส่ง</small><br><b>${from}</b><br>สินค้า: งานศิลปะ/งานคราฟต์</div><div style="text-align:right;font-size:3mm">ระวังแตกหักง่าย<br>กรุณาถ่ายวิดีโอตอนเปิดกล่อง</div></div>
+<div class="ft">ใบปะหน้านี้สร้างจาก ${esc(SITE_NAME)} · ข้อมูลที่อยู่ใช้เพื่อการจัดส่งเท่านั้น</div></div></body></html>`);
+  w.document.close();
+  const go = () => { try { w.focus(); w.print(); } catch (e) {} };
+  (w.document.fonts && w.document.fonts.ready ? Promise.race([w.document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]) : Promise.resolve()).then(() => setTimeout(go, 200));
+}
 async function sellerAct(action) {
   try {
     const body = { action };

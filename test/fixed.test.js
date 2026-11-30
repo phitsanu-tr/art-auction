@@ -45,6 +45,7 @@ test('fixed price: first buyer wins, others rejected, normal pay flow follows', 
   const pay = await call(b1, 'POST', `/api/auctions/${id}/pay`, { slip: IMG });
   assert.strictEqual(pay.status, 200);
   assert.strictEqual((await call(seller, 'POST', `/api/auctions/${id}/confirm`, { action: 'received' })).status, 200);
+  assert.strictEqual((await call(b1, 'POST', `/api/auctions/${id}/pay`, { action: 'address', name: 'ผู้ซื้อ ทดสอบ', phone: '0812345678', line: '99/9 ซอยทดสอบ แขวงทดสอบ เขตทดสอบ', province: 'กรุงเทพมหานคร', zip: '10110' })).status, 200);
   assert.strictEqual((await call(seller, 'POST', `/api/auctions/${id}/confirm`, { action: 'shipped', tracking: 'TH123' })).status, 200);
 });
 

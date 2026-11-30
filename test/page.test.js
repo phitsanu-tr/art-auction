@@ -66,6 +66,7 @@ test('seller ship stats are recorded when an order ships', async () => {
   await call(buyer, 'GET', `/api/auctions/${id}`);
   await call(buyer, 'POST', `/api/auctions/${id}/pay`, { slip: IMG });
   await call(seller, 'POST', `/api/auctions/${id}/confirm`, { action: 'received' });
+  assert.strictEqual((await call(buyer, 'POST', `/api/auctions/${id}/pay`, { action: 'address', name: 'ผู้ซื้อ ทดสอบ', phone: '0812345678', line: '99/9 ซอยทดสอบ แขวงทดสอบ เขตทดสอบ', province: 'กรุงเทพมหานคร', zip: '10110' })).status, 200);
   assert.strictEqual((await call(seller, 'POST', `/api/auctions/${id}/confirm`, { action: 'shipped', tracking: 'TH123' })).status, 200);
   const st = await store.getJSON('shipstat:' + a.sellerId);
   assert.strictEqual(st.n, 1);

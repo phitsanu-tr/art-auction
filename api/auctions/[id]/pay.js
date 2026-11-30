@@ -53,7 +53,7 @@ module.exports = wrap(async (req, res) => {
       if (cur.payment.status === 'confirmed') throw fail(400, 'ศิลปินยืนยันรับเงินแล้ว');
       if (cur.payment.status === 'unpaid') throw fail(400, 'รายการนี้ถูกบันทึกว่าไม่ได้ชำระ');
       const chk = await slipLib.analyze(b.slip, id);
-      cur.payment = { ...cur.payment, status: 'reported', remote: !!b.remote, amount: amountFor(cur, !!b.remote), reportedAt: Date.now(), check: { status: chk.status, at: Date.now() } };
+      cur.payment = { ...cur.payment, status: 'reported', remote: !!b.remote, amount: amountFor(cur, !!b.remote), addrRequired: true, reportedAt: Date.now(), check: { status: chk.status, at: Date.now() } };
       const url = await files.saveSlip(id, b.slip);
       if (url) cur.slipUrl = url; else delete cur.slipUrl;
       await store.setJSON('auction:' + id, cur);
@@ -64,6 +64,7 @@ module.exports = wrap(async (req, res) => {
     return send(res, 200, { payment: out.payment });
   }
 
+  if (new URL(req.url, 'http://x').searchParams.get('addr') === '1') { res.setHeader('Cache-Control', 'private, no-store'); return send(res, 200, await require('../../../lib/address').read(user, id)); }
   const remote = new URL(req.url, 'http://x').searchParams.get('remote') === '1';
   const holdUntil = isWinner ? payoutLib.holdUntil(seller) : 0;
   if (holdUntil) {
