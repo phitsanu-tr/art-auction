@@ -58,3 +58,15 @@ test('purge deletes the address after retention, keeps it during a dispute', asy
   assert.strictEqual(await store.getJSON('addr:' + a.id), null);
   assert.strictEqual((await address.read({ id: 'w1' }, a.id)).address, null);
 });
+
+test('sender details are private, validated and clearable', async () => {
+  const address = require('../lib/address');
+  const u = { id: 'sndr-' + Date.now() };
+  assert.deepEqual(await address.senderGet(u), { name: '', phone: '', line: '' });
+  await assert.rejects(address.senderSave(u, { phone: '123' }));
+  const v = await address.senderSave(u, { name: ' ร้านทดสอบ ', phone: '089-123-4567', line: '1/2 ถ.ทดสอบ' });
+  assert.equal(v.phone, '0891234567');
+  assert.equal((await address.senderGet(u)).name, 'ร้านทดสอบ');
+  await address.senderSave(u, {});
+  assert.equal((await address.senderGet(u)).phone, '');
+});

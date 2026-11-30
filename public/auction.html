@@ -458,7 +458,9 @@ async function renderAddr() {
 async function printLabel(x) {
   const ref = String(id).slice(-4).toUpperCase(); // short reference for the artist to match parcel and order; no link, no work name on the label
   const w = window.open('', '_blank'); if (!w) return showMsg($('#admsg'), 'เบราว์เซอร์บล็อกหน้าต่างพิมพ์ กรุณาอนุญาตป๊อปอัป', 'err');
-  const from = esc(a.seller ? a.seller.name : a.sellerName || '');
+  let sd = {}; try { sd = (await api('/api/hub', { op: 'sender-get' })).sender || {}; } catch (e) { /* label still prints with name only */ }
+  const from = esc(sd.name || (a.seller ? a.seller.name : a.sellerName || ''));
+  const fromExtra = (sd.phone ? '<br>โทร ' + esc(sd.phone) : '') + (sd.line ? '<br>' + esc(sd.line) : '');
   w.document.write(`<!doctype html><html lang="th"><head><meta charset="utf-8"><title>ใบปะหน้า ${esc(ref)}</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700&display=swap" rel="stylesheet">
 <style>@page{size:100mm 150mm;margin:0}*{box-sizing:border-box;margin:0}html,body{background:#fff}body{font-family:'Noto Sans Thai',sans-serif;color:#000}
@@ -472,7 +474,7 @@ async function printLabel(x) {
 <div class="lb"><div class="hd"><div class="logo"><i>S</i>${esc(SITE_NAME)}</div><div class="tag">จากมือศิลปิน ถึงมือคุณ<br>อ้างอิง ${esc(ref)}</div></div>
 <div class="to"><small>ส่งถึง</small><div class="nm">${esc(x.name)}</div><div class="ph">โทร ${esc(x.phone)}</div><div class="ad">${esc(x.line)} ${esc(x.province)}</div></div>
 <div class="zip"><div class="zb"><small>รหัสไปรษณีย์</small><b>${esc(x.zip)}</b></div></div>
-<div class="from"><div><small>ผู้ส่ง</small><br><b>${from}</b><br>สินค้า: งานศิลปะ/งานคราฟต์</div><div style="text-align:right;font-size:3mm">ระวังแตกหักง่าย<br>กรุณาถ่ายวิดีโอตอนเปิดกล่อง</div></div>
+<div class="from"><div><small>ผู้ส่ง</small><br><b>${from}</b>${fromExtra}${fromExtra ? '' : '<br>สินค้า: งานศิลปะ/งานคราฟต์'}</div><div style="text-align:right;font-size:3mm">ระวังแตกหักง่าย<br>กรุณาถ่ายวิดีโอตอนเปิดกล่อง</div></div>
 <div class="ft">ใบปะหน้านี้สร้างจาก ${esc(SITE_NAME)} · ข้อมูลที่อยู่ใช้เพื่อการจัดส่งเท่านั้น</div></div></body></html>`);
   w.document.close();
   const go = () => { try { w.focus(); w.print(); } catch (e) {} };

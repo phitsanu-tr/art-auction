@@ -146,6 +146,13 @@
             <div class="field"><label>ช่องทางที่เห็นผลงานของคุณ</label>
               <input id="lfb" maxlength="120" placeholder="Facebook: ลิงก์เพจหรือโปรไฟล์" aria-label="Facebook"><input id="lig" maxlength="60" placeholder="Instagram: @ชื่อบัญชี" aria-label="Instagram" style="margin-top:6px"><input id="ltt" maxlength="60" placeholder="TikTok: @ชื่อบัญชี" aria-label="TikTok" style="margin-top:6px"><input id="lln" maxlength="40" placeholder="LINE ID (ไม่บังคับ)" aria-label="LINE" style="margin-top:6px"></div>
             <div id="pmsg" hidden></div><button class="btn" id="psave" type="button">บันทึกโปรไฟล์</button></div>
+          <div class="pane" id="senderpane" data-g="artist"><h2>ข้อมูลผู้ส่งพัสดุ (สำหรับใบปะหน้า)</h2>
+            <div class="muted">กรอกครั้งเดียว ใช้กับทุกใบปะหน้า · ไม่แสดงในหน้าสาธารณะ ไม่กรอกก็พิมพ์ได้</div>
+            <div class="field"><label for="snm">ชื่อผู้ส่ง <span class="muted">(ถ้าเว้นว่างใช้ชื่อที่แสดง)</span></label><input id="snm" maxlength="60" autocomplete="off"></div>
+            <div class="field"><label for="sph">เบอร์โทรผู้ส่ง</label><input id="sph" type="tel" inputmode="numeric" maxlength="12" placeholder="08x-xxx-xxxx"></div>
+            <div class="field"><label for="sad">ที่อยู่ผู้ส่ง</label><textarea id="sad" maxlength="200" rows="3"></textarea></div>
+            <div class="note">🔒 เห็นเฉพาะคุณ และพิมพ์ลงใบปะหน้าเท่านั้น ผู้ซื้อไม่เห็น ลบได้โดยล้างช่องแล้วบันทึก</div>
+            <div id="smsg2" hidden></div><button class="btn" id="ssave2" type="button">บันทึกข้อมูลผู้ส่ง</button></div>
           <div class="pane" id="sellerpane" data-g="artist"><h2>ยืนยันตัวตนศิลปิน</h2><div id="sbox"></div></div>
           <div class="pane" data-g="acct"><h2>ช่องทางเข้าสู่ระบบ</h2><div id="logins"></div><div class="note">เชื่อมหลายช่องทางเข้ากับบัญชีเดียว จะได้ใช้ประวัติ แพ็กเกจ และเบอร์รับเงินร่วมกัน</div></div>
         </div>
@@ -377,6 +384,10 @@ async function boot() {
   const linksNow = () => ({ facebook: $('#lfb').value, instagram: $('#lig').value, tiktok: $('#ltt').value, line: $('#lln').value });
   $('#psave').onclick = async () => {
     try { const r = await api('/api/hub', { op: 'profile', handle: $('#phandle').value, bio: $('#pbio').value, place: $('#pplace').value, links: linksNow() }); u.profile = r.user.profile; showMsg($('#pmsg'), 'บันทึกแล้ว', 'ok'); } catch (err) { showMsg($('#pmsg'), err.message); }
+  };
+  api('/api/hub', { op: 'sender-get' }).then((r) => { $('#snm').value = r.sender.name || ''; $('#sph').value = r.sender.phone || ''; $('#sad').value = r.sender.line || ''; }).catch(() => {});
+  $('#ssave2').onclick = async () => {
+    try { await api('/api/hub', { op: 'sender-save', name: $('#snm').value, phone: $('#sph').value, line: $('#sad').value }); showMsg($('#smsg2'), 'บันทึกแล้ว', 'ok'); } catch (err) { showMsg($('#smsg2'), err.message); }
   };
   $('#myid').textContent = u.id; $('#adminbox').hidden = !(u.seller && u.seller.isAdmin);
   let S = u.seller || {}; const proof = [null, null];

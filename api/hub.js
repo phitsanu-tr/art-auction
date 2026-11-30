@@ -62,6 +62,8 @@ module.exports = wrap(async (req, res) => {
     case 'comment': return send(res, 200, { comments: await social.addComment(user, b.id, b.text) });
     case 'comment-delete': return send(res, 200, { comments: await social.deleteComment(user, b.id, b.cid) });
     case 'report': return send(res, 200, await social.report(user, b.id, b.reason, b.detail));
+    case 'sender-get': return send(res, 200, { sender: await require('../lib/address').senderGet(user) });
+    case 'sender-save': return send(res, 200, { sender: await require('../lib/address').senderSave(user, b) });
     case 'profile': { await sellers.saveProfile(user, b); await social.ensureKey(user.id); return send(res, 200, { user: publicUser(user) }); }
     case 'apply': {
       if (user.blocked) throw fail(403, 'บัญชีของคุณถูกจำกัดสิทธิ์');
