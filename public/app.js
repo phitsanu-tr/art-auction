@@ -135,8 +135,7 @@ function showMsg(el, text, kind = 'err') {
 
 function renderFooter() {
   document.body.insertAdjacentHTML('beforeend', `<footer><div class="ft2">
-    <div><div class="flogo">${esc(SITE_NAME)}</div><p class="muted" style="max-width:320px">${esc(TAGLINE)} ประมูลและซื้อขายงานศิลปะและงานคราฟต์จากศิลปินไทย ผู้ชนะโอนเงินตรงถึงศิลปิน</p>
-      <a class="btn o" style="display:inline-block;width:auto;padding:0 22px" href="https://www.facebook.com/groups/1811870232826503/" target="_blank" rel="noopener">กลุ่ม Sea Glass Thailand</a></div>
+    <div><div class="flogo">${esc(SITE_NAME)}</div><p class="muted" style="max-width:320px">${esc(TAGLINE)} ประมูลและซื้อขายงานศิลปะและงานคราฟต์จากศิลปินไทย ผู้ชนะโอนเงินตรงถึงศิลปิน</p></div>
     <div><b>ตลาด</b><a href="/#live">ประมูลที่เปิดอยู่</a><a href="/?closed=1#live">ปิดแล้ว</a><a href="/artists">ศิลปินทั้งหมด</a></div>
     <div><b>${esc(SITE_NAME)}</b><a href="/about">เกี่ยวกับเรา</a><a href="/how">วิธีประมูล</a><a href="/how#faq">คำถามที่พบบ่อย</a><a href="/plans">แพ็กเกจผู้ขาย</a><a href="/help">ช่วยเหลือ</a><a href="/help#report">แจ้งงานละเมิด</a><a href="/terms">เงื่อนไขการใช้งาน</a><a href="/privacy">ความเป็นส่วนตัว</a></div>
     <div><b>ติดต่อเรา</b>${SUPPORT.email ? `<a href="mailto:${esc(SUPPORT.email)}">${esc(SUPPORT.email)}</a>` : ''}${SUPPORT.line ? `<a href="${esc(SUPPORT.line.startsWith('http') ? SUPPORT.line : 'https://line.me/R/ti/p/' + SUPPORT.line)}" target="_blank" rel="noopener">LINE ${esc(SUPPORT.line.startsWith('http') ? '' : SUPPORT.line)}</a>` : ''}<a href="/help#report">ศูนย์ช่วยเหลือ</a></div>

@@ -44,8 +44,14 @@
 
   <h2>ติดต่อเรา</h2>
   <div class="pane">
-    <p>ปัญหาบัญชี ผลงานละเมิด หรือข้อเสนอแนะ แจ้งได้ที่กลุ่ม Facebook ของชุมชน</p>
-    <a class="btn" href="https://www.facebook.com/groups/1811870232826503/" target="_blank" rel="noopener">เปิดกลุ่ม Sea Glass Thailand</a>
+    <p id="supportTxt">ปัญหาบัญชี ผลงานละเมิด หรือข้อเสนอแนะ แจ้งงานที่ผิดปกติได้ด้วยปุ่ม "แจ้งงานนี้" ในหน้างานนั้น</p>
+    <div class="mebtns" id="supportBtns"></div>
+    <script>document.addEventListener('DOMContentLoaded', function () {
+      const b = document.getElementById('supportBtns'), t = document.getElementById('supportTxt');
+      if (SUPPORT.email || SUPPORT.line) t.textContent = 'ปัญหาบัญชี ผลงานละเมิด หรือข้อเสนอแนะ ติดต่อเราได้ที่:';
+      if (SUPPORT.email) b.insertAdjacentHTML('beforeend', `<a class="btn" href="mailto:${esc(SUPPORT.email)}">${esc(SUPPORT.email)}</a>`);
+      if (SUPPORT.line) b.insertAdjacentHTML('beforeend', `<a class="btn ghost" target="_blank" rel="noopener" href="${esc(SUPPORT.line.startsWith('http') ? SUPPORT.line : 'https://line.me/R/ti/p/' + SUPPORT.line)}">LINE</a>`);
+    });</script>
   </div>
 </main>
 <script src="/app.js"></script>
